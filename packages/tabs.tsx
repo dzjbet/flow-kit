@@ -58,13 +58,22 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
             e.preventDefault();
             const node = list.current!;
             const box = node.getBoundingClientRect();
-            const pitch = e.currentTarget.parentElement!.offsetWidth;
-            const origin = e.clientX - node.scrollLeft;
+            const slot = e.currentTarget.parentElement!.getBoundingClientRect();
+            const pitch = slot.width;
+            if (!pitch) return;
+            // Catch a moving tab at its displayed position, not its logical slot.
+            const startX = e.clientX;
+            const grabX = startX - slot.left;
+            let moved = false;
+            let to = i;
             start(e, p => {
-              const x = p.clientX - origin + node.scrollLeft;
+              moved ||= Math.abs(p.clientX - startX) >= 2;
+              const x = p.clientX - grabX - box.left + node.scrollLeft;
               const inside = p.clientX >= box.left && p.clientX <= box.right && p.clientY >= box.top && p.clientY <= box.bottom;
-              const to = inside ? Math.max(0, Math.min(items.length - 1, i + Math.round(x / pitch))) : i;
-              return { from: i, to, offset: Math.max(-i, Math.min(items.length - 1 - i, x / pitch)) };
+              const position = Math.max(0, Math.min(items.length - 1, x / pitch));
+              if (!inside || !moved) to = i;
+              else if (Math.abs(position - to) > .56) to = Math.round(position);
+              return { from: i, to, offset: position - i };
             });
           }}>⠿</span>}
           <button type="button" role="tab" id={`${id}-${i}`} aria-selected={selected === i}

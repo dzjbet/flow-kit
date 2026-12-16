@@ -34,6 +34,12 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   useEffect(() => { setPointer(null); }, [disabled, min, max, step, snap]);
   const nearest = (n: number) => ticks.reduce((a, b) => Math.abs(n - b) < Math.abs(n - a) ? b : a, ticks[0] ?? n);
   const dragging = pointer !== null && !disabled;
+  useEffect(() => {
+    if (!dragging) return;
+    const cancel = () => setPointer(null);
+    window.addEventListener("blur", cancel);
+    return () => window.removeEventListener("blur", cancel);
+  }, [dragging]);
   const follow = dragging ? { duration: 0 } : transition;
   const tactile = dragging && !reduced;
   const progressive = snap === "progressive";

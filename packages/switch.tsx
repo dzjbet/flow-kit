@@ -69,8 +69,8 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
         const next = offset(delta) >= .5;
         if (next !== checked && !disabled) onChange(next);
       }}
-      onLostPointerCapture={cancel}
-      onPointerCancel={cancel}
+      onLostPointerCapture={e => { if (gesture.current?.id === e.pointerId) cancel(); }}
+      onPointerCancel={e => { if (gesture.current?.id === e.pointerId) cancel(); }}
       onBlur={cancel}
       onKeyDown={e => {
         if (gesture.current && e.key === "Escape") { e.stopPropagation(); cancel(); }

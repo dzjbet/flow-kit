@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlowCommand, FlowNumberField, FlowRangeSlider, FlowTabs, SplitPane } from "../packages";
+import { FlowButton, FlowCommand, FlowNumberField, FlowRangeSlider, FlowTabs, SplitPane } from "../packages";
 
 const songs = [
   { id: "glow", label: "余晖", title: "Afterglow", artist: "Mira Lane", seconds: 222 },
@@ -34,22 +34,23 @@ export function ClipStudio() {
   }
   return <div style={{ width: "100%", minWidth: 0, display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)" }}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-      <button type="button" aria-expanded={width !== 0} onClick={() => resize(width ? 0 : 28)}>
+      <FlowButton variant="ghost" size="small" aria-expanded={width !== 0} onClick={() => resize(width ? 0 : 28)}>
         {width ? "收起曲目" : "展开曲目"}
-      </button>
+      </FlowButton>
       <FlowCommand label="打开曲目" trigger="打开曲目" open={open} onChange={show}
         items={songs.map(s => ({ id: s.id, label: `${s.label} · ${s.title}`, keywords: s.artist }))} onSelect={visit} />
     </div>
     <SplitPane label="曲目栏宽度" value={width} onChange={resize}
       first={<div style={{ display: "grid", gap: 6, padding: 4 }}>
         {songs.map(s => <button key={s.id} type="button" aria-pressed={active === s.id} onClick={() => visit(s.id)}
-          style={{ padding: "12px 4px", color: "inherit", border: 0, borderRadius: 10, cursor: "pointer",
+          style={{ padding: "12px 4px", color: active === s.id ? "var(--flow-accent, #6850ed)" : "inherit",
+            font: "inherit", fontWeight: active === s.id ? 600 : 400, border: 0, borderRadius: 10, cursor: "pointer",
             background: active === s.id ? "var(--flow-soft, #f1efff)" : "transparent" }}>{s.label}</button>)}
       </div>}
-      second={<div style={{ minWidth: 222, padding: 10 }}>
+      second={<div style={{ minWidth: 152, padding: 10, boxSizing: "border-box" }}>
         <FlowTabs label="剪辑页签" items={tabs} value={active} onReorder={setTabs}
           onChange={select} onClose={tabs.length > 1 ? close : undefined}>
-          <div key={active} style={{ display: "grid", gap: 18, marginTop: 18 }}>
+          <div key={active} style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, marginTop: 12 }}>
             <strong>{song.title} · {song.artist}</strong>
             <svg aria-hidden="true" viewBox="0 0 360 52" preserveAspectRatio="none" style={{ width: "100%", height: 52 }}>
               {Array.from({ length: 90 }, (_, i) => {
@@ -63,10 +64,10 @@ export function ClipStudio() {
               onChange={range => update({ ...clip, range })} />
             <FlowNumberField label="倍速" min={.5} max={2} step={.05} value={clip.speed}
               onChange={speed => update({ ...clip, speed })} />
-            <div role="status" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {clock(from)} – {clock(to)} · 预计 {((to - from) / clip.speed).toFixed(1)} 秒
+            <div role="status" style={{ fontVariantNumeric: "tabular-nums", fontSize: 13, lineHeight: 1.6, color: "var(--flow-muted, inherit)" }}>
+              {clock(from)} – {clock(to)} · <span style={{ whiteSpace: "nowrap" }}>预计 {((to - from) / clip.speed).toFixed(1)} 秒</span>
             </div>
-            <button type="button" onClick={() => update(defaults)}>还原当前选段与倍速</button>
+            <FlowButton variant="secondary" size="small" onClick={() => update(defaults)}>还原当前选段与倍速</FlowButton>
           </div>
         </FlowTabs>
       </div>} />

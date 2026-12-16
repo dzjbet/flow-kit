@@ -59,24 +59,26 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
       const x = e.clientX;
       start(e, p => at(base + (p.clientX - x) / 8));
     }}>↔ {label}</span>
-    <button type="button" aria-label={`减少${label}`} disabled={disabled || base <= 0 || preview !== null}
-      onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base - 1))}>−</button>
-    <input ref={input} role="spinbutton" aria-label={label} inputMode="decimal" disabled={disabled}
-      aria-valuemin={min} aria-valuemax={max} aria-valuenow={preview ?? (valid ? parsed : value)}
-      aria-invalid={!valid} value={preview ?? draft ?? value} readOnly={preview !== null}
-      onChange={e => edit(e.target.value)}
-      onBlur={() => { if (draft !== null && preview === null) commit(parsed); }}
-      onKeyDown={e => {
-        if (e.nativeEvent.isComposing || preview !== null) return;
-        const keys = { ArrowUp: base + 1, ArrowDown: base - 1, Home: 0, End: count };
-        if (Object.hasOwn(keys, e.key)) commit(at(keys[e.key as keyof typeof keys]));
-        else if (e.key === "Enter") commit(parsed);
-        else if (e.key === "Escape" && draft !== null) { edit(null); e.stopPropagation(); }
-        else return;
-        e.preventDefault();
-      }} />
-    <button type="button" aria-label={`增加${label}`} disabled={disabled || base >= count || preview !== null}
-      onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base + 1))}>+</button>
+    <div className="fk-stepper">
+      <button type="button" aria-label={`减少${label}`} disabled={disabled || base <= 0 || preview !== null}
+        onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base - 1))}>−</button>
+      <input ref={input} role="spinbutton" aria-label={label} inputMode="decimal" disabled={disabled}
+        aria-valuemin={min} aria-valuemax={max} aria-valuenow={preview ?? (valid ? parsed : value)}
+        aria-invalid={!valid} value={preview ?? draft ?? value} readOnly={preview !== null}
+        onChange={e => edit(e.target.value)}
+        onBlur={() => { if (draft !== null && preview === null) commit(parsed); }}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing || preview !== null) return;
+          const keys = { ArrowUp: base + 1, ArrowDown: base - 1, Home: 0, End: count };
+          if (Object.hasOwn(keys, e.key)) commit(at(keys[e.key as keyof typeof keys]));
+          else if (e.key === "Enter") commit(parsed);
+          else if (e.key === "Escape" && draft !== null) { edit(null); e.stopPropagation(); }
+          else return;
+          e.preventDefault();
+        }} />
+      <button type="button" aria-label={`增加${label}`} disabled={disabled || base >= count || preview !== null}
+        onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base + 1))}>+</button>
+    </div>
   </div>;
 }
 

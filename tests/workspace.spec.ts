@@ -85,6 +85,29 @@ test("tabs preview, cancel, reorder and close without losing the selected identi
   await expect(tabs.last()).toBeInViewport();
 });
 
+test("tab neighbours hold their slot across midpoint jitter in both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#workspace");
+  const grips = page.locator(".fk-tab-grip");
+  const first = (await grips.first().boundingBox())!;
+  const second = (await grips.nth(1).boundingBox())!;
+  const pitch = second.x - first.x;
+  const move = (fraction: number) => page.mouse.move(first.x + first.width / 2 + pitch * fraction, first.y + 15);
+  const neighbour = () => grips.nth(1).evaluate(el => el.getBoundingClientRect().left);
+  await move(0);
+  await page.mouse.down();
+  for (const [cross, target] of [[.51, second.x], [.6, first.x], [.4, second.x]]) {
+    await move(cross);
+    await expect.poll(neighbour).toBeCloseTo(target, 0);
+    for (const step of [.49, .51, .49, .51, .49]) await move(step);
+    await expect.poll(neighbour).toBeCloseTo(target, 0);
+  }
+  await move(.65);
+  await move(.49);
+  await page.mouse.up();
+  await expect(page.getByRole("tab").nth(1)).toHaveText("收藏");
+});
+
 test("command shortcut, disabled items, nested escape and keyboard selection", async ({ page }) => {
   await page.goto("/#command");
   const trigger = page.getByRole("button", { name: /查找命令/ });

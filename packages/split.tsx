@@ -80,8 +80,8 @@ export function SplitPane({ first, second, value, onChange, label }: {
         setGrab(null);
         if (end !== grab.origin && next !== value) onChange(next);
       }}
-      onPointerCancel={() => setGrab(null)}
-      onLostPointerCapture={() => setGrab(null)}
+      onPointerCancel={e => { if (grab?.pointer === e.pointerId) setGrab(null); }}
+      onLostPointerCapture={e => { if (grab?.pointer === e.pointerId) setGrab(null); }}
     >
       {moved && <span aria-hidden data-edge={target === 0}>
         {target === 0 ? "松手折叠" : target === 50 ? "等分" : `${target}%`}
