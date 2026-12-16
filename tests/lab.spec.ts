@@ -1,4 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+async function fillsRow(highlight: Locator, row: Locator) {
+  const bar = await highlight.boundingBox();
+  const box = await row.boundingBox();
+  return !!bar && !!box && Math.abs(bar.x - box.x) < 1 && Math.abs(bar.width - box.width) < 1
+    && Math.abs(bar.height - box.height) < 1 && Math.abs(bar.y - box.y) < 1;
+}
 
 test("select previews separately from the committed choice", async ({ page }) => {
   await page.goto("/");
@@ -9,10 +16,14 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await select.click();
   const speaker = page.getByRole("option", { name: "客厅音响" });
   const highlight = page.locator(".fk-options > .fk-selection");
+  const selected = page.getByRole("option", { name: "无线耳机" });
+  await expect.poll(() => fillsRow(highlight, selected)).toBe(true);
   await speaker.hover({ position: { x: 25, y: 8 } });
   await expect.poll(async () => (await highlight.boundingBox())!.y - (await speaker.boundingBox())!.y).toBeLessThan(-1);
   await speaker.hover({ position: { x: 25, y: 35 } });
   await expect.poll(async () => (await highlight.boundingBox())!.y - (await speaker.boundingBox())!.y).toBeGreaterThan(1);
+  await speaker.hover();
+  await expect.poll(() => fillsRow(highlight, speaker)).toBe(true);
   await expect(select).toHaveText("无线耳机");
   expect(await position()).toBeCloseTo(top, 0);
   await select.press("ArrowDown");
@@ -27,6 +38,25 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await page.getByRole("option", { name: "客厅音响" }).click();
   await expect(select).toHaveText("客厅音响");
   expect(await position()).toBeCloseTo(top, 0);
+});
+
+test("select highlight fills the active row with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#select");
+  const select = page.getByRole("combobox");
+  await select.click();
+  const highlight = page.locator(".fk-options .fk-selection");
+  for (const name of ["客厅音响", "书房音箱"]) {
+    const row = page.getByRole("option", { name });
+    await row.hover();
+    await expect.poll(() => fillsRow(highlight, row)).toBe(true);
+  }
+  await select.press("ArrowUp");
+  await expect.poll(async () => {
+    const bar = await highlight.boundingBox();
+    const row = await page.getByRole("option", { name: "客厅音响" }).boundingBox();
+    return !!bar && !!row && Math.abs(bar.y - row.y) < 1;
+  }).toBe(true);
 });
 
 test("dialog returns focus to trigger after Escape and backdrop", async ({ page }) => {

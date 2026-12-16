@@ -471,6 +471,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-select[data-reveal=true][data-above=true] [role=listbox] { clip-path: inset(var(--fk-cut) -48px -48px -48px round 14px) }
 .fk-select[data-floating=true] .fk-options { padding: 0 }
 .fk-options { position: relative; padding-top: 8px }
+.fk-options .fk-selection {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 9px;
+}
+.fk-options > [role=option] { z-index: 1 }
 .fk-options span { position: relative }
 .fk-options [aria-selected=true] { color: var(--fk-color); font-weight: 600 }
 .fk-popover {
