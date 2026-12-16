@@ -4,7 +4,9 @@
 
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.9.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.10.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+
+Browse 19 component entries (`#sort`), six interaction experiments (`#dock`), three composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
 Try `#table` for a complete music library. `FlowSearch`, `FlowFilters` and `FlowMultiSelect` feed a locally sorted and paginated `FlowTable`. Selection uses stable IDs; select-all only changes enabled rows on this page. Build a separate playlist snapshot and rearrange it with `SortableTree`. Use standalone `FlowPagination` with one-based pages for server-side data.
 
@@ -18,7 +20,7 @@ Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList 
 
 Use the palette button for eight color schemes, a custom accent, transition choices and desktop sidebar modes. Apply `themeStyle({ palette: "forest", dark: true })` to a container to scope colors. Add `adaptive: false` to the motion config for uniform springs. Try the dashboard, icon morphs and skeleton loading in the feedback section.
 
-Try [text input](http://127.0.0.1:4319/#input) and [sortable table](http://127.0.0.1:4319/#table). Table sorting uses the column comparator, selection uses stable IDs, and filtering belongs to the host. Other examples include card expansion, nested sorting, docking panels, split panes, swipe actions and shared-element transitions.
+Try [text input](http://127.0.0.1:4319/#input) and [sortable table](http://127.0.0.1:4319/#basic-table). Table sorting uses the column comparator, selection uses stable IDs, and filtering belongs to the host. Other examples include card expansion, nested sorting, docking panels, split panes, swipe actions and shared-element transitions.
 
 Copy the whole `skills/flow-interaction` directory into a project's `.opencode/skills/` or add the absolute path to the repository's `skills` directory to the OpenCode `skills` array. Invoke `@flow-interaction`. No Node runtime is needed for the skill.
 
