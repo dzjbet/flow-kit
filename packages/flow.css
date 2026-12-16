@@ -243,6 +243,18 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-card [aria-expanded=true] .fk-artwork { grid-column: 1/-1; justify-self: center; width: min(184px, 100%) }
 .fk-card [aria-expanded=true] strong { grid-column: span 2 }
 .fk-card-content { padding-top: 12px }
+.fk-pagination, .fk-page-window { display: flex; justify-content: center; position: relative; min-width: 0 }
+.fk-pagination {
+  --fk-soft: var(--flow-soft, #f1efff);
+  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.fk-pagination button {
+  position: relative; width: 36px; min-width: 0; height: 36px; border: none; border-radius: 10px;
+  font: inherit; background: transparent; color: inherit; padding: 0; cursor: pointer;
+}
+.fk-pagination > button { flex: none; font-size: 22px }
+.fk-pagination button:disabled { opacity: .4; cursor: default }
+.fk-pagination button[aria-current] { color: var(--flow-accent, #6850ed); font-weight: 650 }
 .fk-table {
   overflow: auto;
   max-width: 100%;

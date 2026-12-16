@@ -36,6 +36,7 @@ import { common } from "./common";
 import { advanced } from "./advanced";
 import { feedback } from "./feedback";
 import { physics } from "./physics";
+import { data } from "./data";
 import { Appearance } from "./appearance";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
@@ -45,7 +46,7 @@ import "./style.css";
 const groups = [
   { title: "Flow Physics", items: physics },
   { title: "动态反馈", items: feedback },
-  { title: "输入与数据", items: common },
+  { title: "输入与数据", items: [...common, ...data] },
   { title: "空间与手势", items: advanced },
   { title: "布局与导航", items: original.slice(0, 3) },
   { title: "控件与反馈", items: original.slice(3, 6) },
