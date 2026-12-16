@@ -9,7 +9,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
   items: readonly string[];
   value: number;
   onChange: (index: number) => void;
-  floating?: boolean;
+  floating?: boolean | "reveal";
   disabled?: boolean;
   disabledIndices?: readonly number[];
   name?: string;
@@ -18,6 +18,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
 }) {
   const { transition, reduced } = useFlow("FlowSelect");
   const tactile = !reduced;
+  const reveal = floating === "reveal" && tactile;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);
@@ -102,7 +103,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
     if (index !== value) onChange(index);
   }
   return (
-    <div ref={root} className="fk-select" data-floating={floating} data-above={above}>
+    <div ref={root} className="fk-select" data-floating={!!floating} data-above={above}>
       {name && available(value) &&
         <input type="hidden" name={name} value={formValue ?? items[value]} disabled={blocked} />}
       <button type="button" role="combobox" disabled={blocked}
@@ -147,7 +148,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
           e.preventDefault();
         }}>
         {tactile ? (
-          <motion.span key={value} initial={{ y: 5, opacity: .7 }}
+          <motion.span key={value} initial={{ y: reveal && above ? -8 : 5, opacity: .7 }}
             animate={{ y: 0, opacity: 1 }} transition={transition}>
             {items[value] ?? placeholder}
           </motion.span>
@@ -158,8 +159,12 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
       <motion.div key={String(floating)} ref={menu} role="listbox" id={id} aria-label={label}
         inert={!open} aria-hidden={!open} initial={false}
         animate={floating ? {
-          opacity: open ? 1 : 0, scale: open || reduced ? 1 : .95,
-          y: open || reduced ? 0 : above ? 7 : -7,
+          opacity: open ? 1 : 0, scale: open || reduced ? 1 : reveal ? .98 : .95,
+          scaleY: reveal && !open ? .84 : 1,
+          y: open || reduced ? 0 : (above ? 1 : -1) * (reveal ? 16 : 7),
+          clipPath: !reveal ? "none" : !open
+            ? `inset(${above ? 84 : 0}% 2% ${above ? 0 : 84}% 2% round 14px)`
+            : "inset(-60% -30% -60% -30% round 14px)",
         } : { height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
         transition={transition}>
         <div className="fk-options" onPointerLeave={() => {
