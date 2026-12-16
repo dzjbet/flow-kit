@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+test("switch drag is provisional, cancels with Escape, and releases exactly once", async ({ page }) => {
+  await page.goto("/#switch");
+  const toggle = page.getByRole("switch", { name: "自动播放" });
+  const box = (await toggle.boundingBox())!;
+  for (const cancel of [true, false]) {
+    await page.mouse.move(box.x + 34, box.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 14, box.y + 14, { steps: 5 });
+    await expect(toggle).toBeChecked();
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(toggle).toBeChecked({ checked: cancel });
+  }
+  await toggle.press("Space");
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+});
+
 test("invalid button submit focuses the native input and count matches maxLength units", async ({ page }) => {
   await page.goto("/#input");
   const field = page.getByRole("textbox");

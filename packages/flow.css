@@ -686,6 +686,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-switch {
   display: block;
+  flex: none;
   box-sizing: border-box;
   background: var(--fk-edge);
   width: 48px;
@@ -694,6 +695,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   padding: 4px;
   transition: background 0.16s;
 }
+.fk-switch[data-drag=true] { touch-action: pan-y; user-select: none }
+.fk-switch:disabled { opacity: .55; cursor: not-allowed }
 .fk-switch[aria-checked="true"] {
   background: var(--fk-color);
 }

@@ -18,6 +18,7 @@ export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
+export { FlowSwitch } from "./switch.js";
 export { BottomSheet, FlowDialog } from "./overlays.js";
 export { ToastStack } from "./toast.js";
 export { FlowSelect } from "./select.js";
@@ -45,7 +46,6 @@ type ShiftProps = {
   x?: string;
   y?: number | string;
   direct?: boolean;
-  inline?: boolean;
   className: string;
   children?: ReactNode;
   style?: CSSProperties;
@@ -59,12 +59,10 @@ function Shift({
   className,
   children,
   style,
-  inline,
 }: ShiftProps) {
   const { transition } = useFlow(profile);
-  const Animated = inline ? motion.span : motion.div;
   return (
-    <Animated
+    <motion.div
       className={className}
       style={style}
       initial={false}
@@ -72,7 +70,7 @@ function Shift({
       transition={direct ? { duration: 0 } : transition}
     >
       {children}
-    </Animated>
+    </motion.div>
   );
 }
 
@@ -115,29 +113,6 @@ export function FlowSelector({
         </button>
       ))}
     </div>
-  );
-}
-
-export function FlowSwitch({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      className="fk-switch"
-      aria-label={label}
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-    >
-      <Shift profile="FlowSwitch" inline className="fk-knob" x={checked ? "100%" : "0%"} />
-    </button>
   );
 }
 
