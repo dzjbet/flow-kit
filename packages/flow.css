@@ -408,7 +408,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-options { position: relative; padding-top: 8px }
 .fk-options span { position: relative }
 .fk-options [aria-selected=true] { color: var(--fk-color); font-weight: 600 }
-.fk-floating {
+.fk-popover {
   position: fixed; inset: auto; margin: 0; box-sizing: border-box; border: 0;
   max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
   overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;

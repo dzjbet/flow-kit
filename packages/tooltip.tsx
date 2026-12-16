@@ -11,7 +11,7 @@ function Bubble({ anchor, text, placement = "top" }: Tip & { anchor: RefObject<H
   const present = useIsPresent();
   const { transition, reduced } = useFlow("FlowTooltip");
   const hidden = { opacity: 0, scale: reduced ? 1 : .92 };
-  return <motion.div ref={ref} popover="manual" role="tooltip" className="fk-floating fk-tooltip"
+  return <motion.div ref={ref} popover="manual" role="tooltip" className="fk-popover fk-tooltip"
     aria-hidden={!present} inert={!present}
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden}
     transition={transition}>{text}</motion.div>;

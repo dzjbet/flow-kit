@@ -55,7 +55,7 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
   }, [present, point, close, panel, anchor]);
   const hidden = { opacity: 0, scale: reduced ? 1 : .94 };
   return <motion.div popover="manual" ref={panel} id={id} role="menu" aria-label={label}
-    inert={!present} aria-hidden={!present} className="fk-floating fk-context"
+    inert={!present} aria-hidden={!present} className="fk-popover fk-context"
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
     onContextMenu={e => e.preventDefault()}
     onBlur={e => {
