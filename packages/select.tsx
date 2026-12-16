@@ -184,8 +184,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
                 }
               }}
               onClick={() => choose(i)}>
-              {!tactile && cursor === i && <motion.div className="fk-selection"
-                layoutId={id} transition={transition} />}
+              {!tactile && cursor === i && <div className="fk-selection" />}
               <motion.span initial={false} transition={transition}
                 animate={{ x: floating && tactile && cursor === i ? 4 : 0 }}>{text}</motion.span>
               <motion.span aria-hidden initial={false} transition={transition}

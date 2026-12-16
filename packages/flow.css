@@ -603,14 +603,18 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   position: relative; height: 52px; overflow-x: auto; overflow-y: hidden;
   scrollbar-width: thin; overscroll-behavior-x: contain; isolation: isolate;
 }
-.fk-tabs > [role=tablist] > [role=presentation] {
+.fk-tabs > [role=tablist] > :is([role=presentation], i) {
   position: absolute; top: 0; left: 0; width: 132px; height: 42px; display: flex;
-  align-items: center; border-radius: 12px; background: var(--fk-paper); isolation: isolate;
+  align-items: center; border-radius: 12px;
 }
 .fk-tabs > [role=tablist] > [data-selected=true] { color: var(--fk-color); font-weight: 600 }
-.fk-tabs > [role=tablist] > [data-held=true] { z-index: 2; box-shadow: 0 4px 14px #17153325 }
-.fk-tabs > [role=tablist] > [role=presentation] > i {
-  position: absolute; inset: 0 2px; border-radius: inherit; background: var(--fk-soft); z-index: -1;
+.fk-tabs > [role=tablist] > [data-held=true] {
+  z-index: 2; box-shadow: 0 4px 14px #17153325; background: var(--fk-paper);
+}
+.fk-tabs > [role=tablist] > [data-held=true][data-selected=true] { background: var(--fk-soft) }
+.fk-tabs > [role=tablist] > i {
+  pointer-events: none; background: var(--fk-soft); z-index: -1;
+  clip-path: inset(0 2px round 12px);
 }
 .fk-tabs > [role=tablist] button {
   font: inherit; color: inherit; cursor: pointer; background: none; border: 0; border-radius: 8px;

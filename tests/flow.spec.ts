@@ -19,6 +19,23 @@ test("wheel marks only signal feedback, switching physics keeps the accepted val
   await page.getByText("刻度音 · 开").click();
 });
 
+test("wheel brakes on pixel reversal and accepts a fresh line step after focus loss", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  await wheel.hover();
+  const initial = Number(await wheel.getAttribute("aria-valuenow"));
+  for (const dy of [16, 16, -16, -16]) await page.mouse.wheel(0, dy);
+  await page.waitForTimeout(150);
+  await expect(wheel).toHaveAttribute("aria-valuenow", String(initial));
+  await page.mouse.wheel(0, 32);
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await wheel.evaluate(el => el.dispatchEvent(new WheelEvent("wheel", {
+    bubbles: true, cancelable: true, deltaY: -1, deltaMode: WheelEvent.DOM_DELTA_LINE,
+  })));
+  await page.waitForTimeout(150);
+  await expect(wheel).toHaveAttribute("aria-valuenow", String(initial - 1));
+});
+
 test("stationary edge drag scrolls and commits once, comparison retains order", async ({ page }) => {
   await page.goto("/#sort");
   await page.getByText("试试长列表", { exact: true }).click();

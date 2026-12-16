@@ -17,9 +17,8 @@ type Commands = {
   onSelect: (id: string) => void;
 };
 
-function CommandList({ items, onSelect }: Commands) {
+function CommandList({ id, items, onSelect }: Commands & { id: string }) {
   const { reduced, transition } = useFlow("FlowContextMenu");
-  const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState<string[]>([]);
   const [query, setQuery] = useState("");
@@ -97,6 +96,8 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, o
   onChange: (open: boolean) => void;
   shortcut?: boolean;
 }) {
+  // Keep the highlight identity across openings, while resetting the query on close.
+  const id = useId();
   useEffect(() => {
     if (!shortcut) return;
     function key(e: KeyboardEvent) {
@@ -109,6 +110,6 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, o
     return () => window.removeEventListener("keydown", key);
   }, [shortcut, open, onChange]);
   return <FlowDialog label={label} trigger={trigger} open={open} onChange={onChange} fromTrigger={false}>
-    <CommandList items={items} onSelect={key => { onChange(false); onSelect(key); }} />
+    <CommandList id={id} items={items} onSelect={key => { onChange(false); onSelect(key); }} />
   </FlowDialog>;
 }

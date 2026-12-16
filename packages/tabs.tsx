@@ -19,7 +19,7 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
 }) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
-  const { transition, reduced } = useFlow("FlowSelector");
+  const { transition } = useFlow("FlowSelector");
   const keys = JSON.stringify(items.map(item => item.id));
   const selected = items.findIndex(item => item.id === value);
   const tab = (i: number) => list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i];
@@ -42,18 +42,22 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
     tab(i === selected ? (i + 1 < items.length ? i + 1 : i - 1) : selected)?.focus();
     onClose(items[i].id);
   }
+  function placement(i: number) {
+    const held = preview?.from === i;
+    let position = i;
+    if (preview) {
+      if (held) position += preview.offset;
+      else if (i > preview.from && i <= preview.to) position--;
+      else if (i < preview.from && i >= preview.to) position++;
+    }
+    return { initial: false as const, animate: { x: `${position * 100}%` }, transition: held ? { duration: 0 } : transition };
+  }
   return <div className="fk-tabs">
     <div role="tablist" aria-label={label} ref={list} {...events}>
       {items.map((item, i) => {
         const held = preview?.from === i;
-        let position = i;
-        if (preview) {
-          if (held) position += preview.offset;
-          else if (i > preview.from && i <= preview.to) position--;
-          else if (i < preview.from && i >= preview.to) position++;
-        }
         return <motion.div key={item.id} role="presentation" data-held={held} data-selected={selected === i}
-          initial={false} animate={{ x: `${position * 100}%` }} transition={held ? { duration: 0 } : transition}>
+          {...placement(i)}>
           {onReorder && <span aria-hidden className="fk-tab-grip" onPointerDown={e => {
             e.preventDefault();
             const node = list.current!;
@@ -92,9 +96,9 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
               if (selected !== next) onChange(items[next].id);
             }}>{item.label}</button>
           {onClose && <button type="button" aria-label={`关闭${item.label}`} tabIndex={-1} onClick={() => close(i)}>×</button>}
-          {selected === i && <motion.i aria-hidden layoutId={reduced ? undefined : id} transition={transition} />}
         </motion.div>;
       })}
+      {selected >= 0 && <motion.i aria-hidden {...placement(selected)} />}
     </div>
     {selected >= 0 && <div role="tabpanel" tabIndex={0} id={`${id}-panel`} aria-labelledby={`${id}-${selected}`}>{children}</div>}
   </div>;

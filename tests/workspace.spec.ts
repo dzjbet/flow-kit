@@ -108,6 +108,21 @@ test("tab neighbours hold their slot across midpoint jitter in both directions",
   await expect(page.getByRole("tab").nth(1)).toHaveText("收藏");
 });
 
+test("tab highlight follows the last selection through reversal, scrolling and reordering", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 810 });
+  await page.goto("/#workspace");
+  const selected = page.getByRole("tab", { selected: true });
+  const highlight = page.locator(".fk-tabs > [role=tablist] > i");
+  for (const key of ["End", "Home", "End", "Home", "End", "Alt+ArrowLeft"]) await selected.press(key);
+  await expect(selected).toHaveText("下载");
+  await expect(selected).toBeInViewport();
+  await expect.poll(async () => {
+    const light = (await highlight.boundingBox())!;
+    const tab = (await selected.locator("..").boundingBox())!;
+    return Math.abs(light.x - tab.x);
+  }).toBeLessThan(1);
+});
+
 test("command shortcut, disabled items, nested escape and keyboard selection", async ({ page }) => {
   await page.goto("/#command");
   const trigger = page.getByRole("button", { name: /查找命令/ });
