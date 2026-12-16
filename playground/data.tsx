@@ -15,7 +15,7 @@ function Artists({ enhanced }: { enhanced: boolean }) {
   </div>;
 }
 
-function Filters() {
+function Filters({ enhanced }: { enhanced: boolean }) {
   const [ids, set] = useState<string[]>([]);
   const options = [
     { id: "ambient", label: "氛围", count: 14 }, { id: "pop", label: "流行", count: 25 },
@@ -24,7 +24,7 @@ function Filters() {
   const total = options.reduce((n, item) => n + (!ids.length || ids.includes(item.id) ? item.count : 0), 0);
   return <div className="demo-card">
     <h3>按风格筛选</h3>
-    <FlowFilters label="音乐风格" options={options} value={ids} onChange={set} />
+    <FlowFilters ink={enhanced} label="音乐风格" options={options} value={ids} onChange={set} />
     <p role="status" className="data-summary">匹配 {total} 首 · {ids.length ? `已选 ${ids.length} 种` : "全部风格"}</p>
     <button className="reset-filter" disabled={!ids.length} onClick={() => set([])}>清除筛选</button>
   </div>;
@@ -65,10 +65,11 @@ export const data = [
   },
   {
     id: "filters", name: "筛选器", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
-    detail: "点选多个风格，计数立即更新。勾选位置提前保留，连续操作时按钮不跳动。",
+    compare: ["标准", "描边填色"],
+    detail: "连续点选风格，看勾线和底色一起展开。按钮位置固定，匹配数量立即更新。",
     hint: "重复点按取消 · 空格切换 · 清除筛选恢复全部",
-    code: `const [ids, set] = useState<string[]>([]);
-  return <FlowFilters label="音乐风格" options={[
+    code: (enhanced: boolean) => `const [ids, set] = useState<string[]>([]);
+  return <FlowFilters${enhanced ? " ink" : ""} label="音乐风格" options={[
     { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
   ]} value={ids} onChange={set} />;`,
   },

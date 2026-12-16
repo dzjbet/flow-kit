@@ -304,6 +304,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-soft, #f1efff); color: var(--flow-accent, #6850ed); border-color: currentColor;
 }
 .fk-filters button:disabled { opacity: .5; cursor: not-allowed }
+.fk-filters[data-ink=true] button { position: relative; isolation: isolate; background: var(--flow-surface, white) }
+.fk-filters[data-ink=true] button > i {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--flow-soft, #f1efff); transform-origin: left;
+}
 .fk-filters button span { width: 12px; height: 12px; display: grid; place-content: center }
 .fk-filters button small { font-variant-numeric: tabular-nums; opacity: .8 }
 .fk-pagination, .fk-page-window { display: flex; justify-content: center; position: relative; min-width: 0 }
