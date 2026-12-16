@@ -11,6 +11,8 @@ import {
 import { motion } from "motion/react";
 import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
+import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
+export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
@@ -76,12 +78,14 @@ export function FlowSelector({
   value,
   onChange,
   vertical = false,
+  indicator,
   label,
 }: {
   items: readonly ReactNode[];
   value: number;
   onChange: (index: number) => void;
   vertical?: boolean;
+  indicator?: IndicatorStyle;
   label: string;
 }) {
   return (
@@ -91,12 +95,12 @@ export function FlowSelector({
       aria-label={label}
       style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
     >
-      <Shift
+      {indicator ? <FlowIndicator value={value} vertical={vertical} variant={indicator} /> : <Shift
         profile="FlowSelector"
         className="fk-selection"
         x={`${vertical ? 0 : value * 100}%`}
         y={`${vertical ? value * 100 : 0}%`}
-      />
+      />}
       {items.map((item, i) => (
         <button
           type="button"

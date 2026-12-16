@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
-import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
@@ -27,7 +26,7 @@ import {
   presets,
   defaults,
   componentPhysics,
-  useReducedMotion,
+  FlowIndicator, type IndicatorStyle,
   palettes, themeStyle, type FlowTheme,
   changeTheme, type ThemeEffect,
   type FlowConfig,
@@ -237,7 +236,11 @@ function Laboratory({
   theme: FlowTheme;
   change: (c: FlowConfig) => void;
 }) {
-  const reduced = useReducedMotion();
+  const styles = ["slide", "stretch", "liquid"] as const;
+  const [indicator, selectIndicator] = useState<IndicatorStyle>(() => {
+    try { return styles.find(s => s === localStorage.getItem("flowkit.indicator")) ?? "stretch"; }
+    catch { return "stretch"; }
+  });
   const [id, setId] = useState(currentDemo);
   const catalog = useRef<HTMLElement>(null);
   const [code, setCode] = useState(false);
@@ -279,7 +282,7 @@ import { FlowProvider, themeStyle, ${demo.api} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 
 function Example() {
-  ${typeof demo.code === "function" ? demo.code(enhanced) : demo.code}
+  ${typeof demo.code === "function" ? demo.code(enhanced, indicator) : demo.code}
 }
 
 export default function Demo() {
@@ -300,6 +303,7 @@ export default function Demo() {
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
       </button>
       <nav className="catalog" ref={catalog} aria-label="组件">
+        <FlowIndicator key={String(compact)} className="nav-light" value={id} vertical={!compact} variant={indicator} />
         {groups.map(({ title, items }) => (
           <section key={title}>
             <h3 data-rail-label>{title}</h3>
@@ -315,15 +319,6 @@ export default function Demo() {
                   setCode(false);
                 }}
               >
-                {d.id === id && (
-                  <motion.span
-                    className="nav-light"
-                    layoutId="component"
-                    transition={
-                      reduced ? { duration: 0 } : { ...config, type: "spring" }
-                    }
-                  />
-                )}
                 <d.icon />
                 <span data-rail-label>{d.name}</span>
                 {d.id === id && <ChevronRight data-rail-label className="arrow" />}
@@ -341,6 +336,13 @@ export default function Demo() {
             <code>{demo.api}</code>
           </h1>
           <p>{demo.detail}</p>
+          {id === "nav" && <FlowProvider config={config}>
+            <FlowSelector label="导航手感" items={["丝滑", "拉伸", "流体"]} value={styles.indexOf(indicator)}
+              onChange={i => {
+                selectIndicator(styles[i]);
+                try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
+              }} />
+          </FlowProvider>}
           {"compare" in demo && demo.compare && <FlowProvider config={config}>
             <FlowSelector label="交互对比" items={demo.compare} value={enhanced ? 1 : 0}
               onChange={index => setVariants({ ...variants, [id]: index === 1 })} />
@@ -373,7 +375,7 @@ export default function Demo() {
             </header>
             <div className="canvas" hidden={code}>
               <FlowProvider config={config}>
-                <Example key={id + version} enhanced={enhanced} />
+                <Example key={id + version} enhanced={enhanced} indicator={indicator} />
               </FlowProvider>
             </div>
             {code ? (

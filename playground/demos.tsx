@@ -30,6 +30,7 @@ import {
   FlowSelector,
   FlowSwitch,
   SortableList,
+  type IndicatorStyle,
   WheelPicker,
   FlowSlider,
   BottomSheet,
@@ -79,13 +80,14 @@ function Playlist() {
   );
 }
 
-function Navigation() {
+function Navigation({ indicator }: { indicator: IndicatorStyle }) {
   const [value, set] = useState(0);
   return (
     <div className="demo-card nav-example">
       <h3>音乐资料库</h3>
       <FlowSelector
         vertical
+        indicator={indicator}
         label="音乐资料库"
         value={value}
         onChange={set}
@@ -307,10 +309,10 @@ export const demos = [
     api: "FlowSelector",
     icon: PanelLeft,
     example: Navigation,
-    detail: "选中背景在菜单之间滑动，途中改选会直接转向。",
+    detail: "试试首尾跳转、半途反向。这里的手感也会同步到实验室目录。",
     hint: "快速切换首尾两项，观察滑块反向",
-    code: `const [value, set] = useState(0);
-  return <FlowSelector vertical label="资料库" value={value} onChange={set}
+    code: (_: boolean, indicator: IndicatorStyle) => `const [value, set] = useState(0);
+  return <FlowSelector vertical indicator="${indicator}" label="资料库" value={value} onChange={set}
     items={["最近播放", "我的收藏", "专辑", "艺人", "电台"]} />;`,
   },
   {

@@ -191,6 +191,8 @@ h1 code {
   min-height: calc(100dvh - 72px);
 }
 .catalog {
+  position: relative;
+  isolation: isolate;
   background: var(--paper);
   border-right: 1px solid var(--line);
   padding: 38px 16px;
@@ -234,7 +236,7 @@ h1 code {
   margin: 4px 0;
   color: var(--muted);
 }
-.catalog button:hover {
+.catalog button:hover:not([aria-pressed=true]) {
   background: var(--tile);
 }
 .catalog button {
@@ -243,7 +245,7 @@ h1 code {
 }
 .nav-light {
   position: absolute;
-  inset: 0;
+  pointer-events: none;
   border-radius: 10px;
   background: var(--soft);
   z-index: -1;
