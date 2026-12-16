@@ -309,7 +309,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border-color: var(--fk-color);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--fk-color) 12%, transparent);
 }
-.fk-hint { margin: 6px 4px 0; font-size: 12px; opacity: .75 }
+.fk-input:has(:disabled) { opacity: .58; cursor: not-allowed }
+.fk-input input:disabled { cursor: inherit }
+.fk-input label { max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.fk-field-footer { display: flex; justify-content: space-between; gap: 10px }
+.fk-hint, .fk-count { margin: 6px 4px 0; font-size: 12px; opacity: .75 }
+.fk-hint { overflow-wrap: anywhere }
+.fk-count { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap }
 .fk-hint:empty { display: none }
 .fk-valid { color: var(--flow-success, #136948); padding-right: 12px; font-weight: 700 }
 .fk-field[data-invalid=true] { --fk-color: var(--flow-error, #d34255) }

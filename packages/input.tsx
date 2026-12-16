@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentPropsWithRef } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
-type InputProps = Omit<ComponentPropsWithoutRef<"input">,
+type InputProps = Omit<ComponentPropsWithRef<"input">,
   "type" | "value" | "defaultValue" | "onChange"> & {
   label: string;
   value: string;
@@ -15,15 +15,17 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">,
   rejection?: number;
   success?: string;
   clearable?: boolean;
+  showCount?: boolean;
 };
 
 export function FlowInput({
-  label, value, onChange, hint, error, clearable, rejection, success, ...input
+  label, value, onChange, hint, error, clearable, rejection, success, showCount, ref: forwarded, ...input
 }: InputProps) {
   const { transition, reduced } = useFlow("FlowInput");
   const generated = useId();
   const id = input.id ?? generated;
   const ref = useRef<HTMLInputElement>(null);
+  useImperativeHandle(forwarded, () => ref.current!, []);
   const [focused, setFocused] = useState(false);
   const raised = focused || !!value || !!input.placeholder;
   const message = error || success || hint;
@@ -33,7 +35,7 @@ export function FlowInput({
     const rejected = rejection !== undefined && rejection !== last.current;
     last.current = rejection;
     if (reduced || !error || !rejected) x.jump(0);
-    else if (rejected) animate(x, [0, -5, 4, -2, 1, 0], { duration: .3, ease: "easeInOut" });
+    else animate(x, [0, -5, 4, -2, 1, 0], { duration: .3, ease: "easeInOut" });
     return () => x.stop();
   }, [rejection, error, reduced, x]);
   return <div className="fk-field" data-invalid={!!error}>
@@ -53,8 +55,11 @@ export function FlowInput({
         <motion.button type="button" aria-label={`清空${label}`}
           initial={reduced ? false : { scale: .6 }} animate={{ scale: 1 }} transition={transition}
           onMouseDown={e => e.preventDefault()}
-          onClick={() => { ref.current?.focus(); onChange(""); }}>×</motion.button>}
+          onClick={() => { x.jump(0); ref.current?.focus(); onChange(""); }}>×</motion.button>}
     </motion.div>
-    <div className="fk-hint" id={`${id}-hint`} aria-live="polite">{message}</div>
+    <div className="fk-field-footer">
+      <div className="fk-hint" id={`${id}-hint`} aria-live="polite">{message}</div>
+      {showCount && <small className="fk-count">{value.length}{input.maxLength != null && ` / ${input.maxLength}`}</small>}
+    </div>
   </div>;
 }

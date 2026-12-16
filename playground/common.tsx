@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Table2, TextCursorInput } from "lucide-react";
 import { FlowInput, FlowTable } from "../packages";
 
 function PlaylistName({ enhanced }: { enhanced: boolean }) {
+  const field = useRef<HTMLInputElement>(null);
   const [text, set] = useState("");
   const [checked, check] = useState(false);
   const [failures, reject] = useState(0);
@@ -12,10 +13,13 @@ function PlaylistName({ enhanced }: { enhanced: boolean }) {
     e.preventDefault();
     check(true);
     if (text.trim()) confirm(true);
-    else if (enhanced) reject(n => n + 1);
+    else {
+      field.current?.focus();
+      if (enhanced) reject(n => n + 1);
+    }
   }}>
     <h3>新建歌单</h3>
-    <FlowInput label="歌单名称" clearable value={text} onChange={v => { set(v); confirm(false); }}
+    <FlowInput ref={field} name="title" label="歌单名称" showCount clearable value={text} onChange={v => { set(v); confirm(false); }}
       rejection={failures} success={valid ? "名称校验通过" : undefined}
       onBlur={() => check(true)} maxLength={24}
       error={error} hint="最多 24 个字符" />
@@ -66,7 +70,7 @@ export const common = [
     if (value.trim()) confirm(true);
     ${enhanced ? "else reject(n => n + 1);" : ""}
   }}>
-    <FlowInput label="歌单名称" clearable value={value} onChange={v => { set(v); confirm(false); }}
+    <FlowInput label="歌单名称" name="title" showCount clearable value={value} onChange={v => { set(v); confirm(false); }}
       rejection={${enhanced ? "failures" : "undefined"}} onBlur={() => check(true)} maxLength={24}
       success={valid ? "名称校验通过" : undefined} hint="最多 24 个字符"
       error={checked && !value.trim() ? "请填写歌单名称" : undefined} />

@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+test("invalid button submit focuses the native input and count matches maxLength units", async ({ page }) => {
+  await page.goto("/#input");
+  const field = page.getByRole("textbox");
+  await page.getByText("检查名称").click();
+  await expect(field).toBeFocused();
+  await field.fill("夜航🎵");
+  await expect(page.locator(".fk-count")).toHaveText("4 / 24");
+  await expect(field).toHaveAccessibleDescription("最多 24 个字符");
+  await page.getByRole("button", { name: "清空歌单名称" }).click();
+  await expect(page.locator(".fk-count")).toHaveText("0 / 24");
+});
+
 test("a busy button retains width and accessible name and blocks activation", async ({ page }) => {
   await page.goto("/#press");
   const action = page.getByRole("button", { name: "加入收藏" });
