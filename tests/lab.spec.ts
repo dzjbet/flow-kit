@@ -97,6 +97,120 @@ test("wheel snaps, cancels and respects bounds", async ({ page }) => {
   await expect(wheel).toHaveAttribute("aria-valuetext", "10 分钟");
 });
 
+test("wheel comparison preserves the chosen time and exports the displayed feel", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  await wheel.press("ArrowDown");
+  for (const [name, feel] of [["V1 · 原版", "classic"], ["V2 · 精修", "inertia"]]) {
+    await page.getByRole("button", { name }).click();
+    await expect(wheel).toHaveAttribute("aria-valuetext", "35 分钟");
+    await page.getByRole("button", { name: "代码", exact: true }).click();
+    await expect(page.locator("pre")).toContainText(`feel="${feel}"`);
+    await page.getByRole("button", { name: "预览", exact: true }).click();
+  }
+});
+
+test("wheel drum projects by distance, follows the finger and accepts a foreshortened tap", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  const center = wheel.getByText("30 分钟", { exact: true });
+  const near = wheel.getByText("35 分钟", { exact: true });
+  const far = wheel.getByText("40 分钟", { exact: true });
+  const height = async (row: typeof center) => (await row.boundingBox())!.height;
+  expect(await height(center)).toBeGreaterThan(await height(near));
+  expect(await height(near)).toBeGreaterThan(await height(far));
+  const box = (await wheel.boundingBox())!;
+  await page.mouse.move(box.x + 80, box.y + 105);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 63, { steps: 5 });
+  await expect.poll(async () => await height(near) - await height(center)).toBeGreaterThan(0);
+  await expect(wheel).toHaveAttribute("aria-valuetext", "30 分钟");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect.poll(() => height(center)).toBeGreaterThan(46);
+  const target = (await far.boundingBox())!;
+  await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+  await expect(wheel).toHaveAttribute("aria-valuetext", "40 分钟");
+});
+
+test("wheel V2 fling can be caught mid-flight without selecting the finger's row", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  const box = (await wheel.boundingBox())!;
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + 145);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + 61, { steps: 3 });
+  await page.mouse.up();
+  const target = Number(await wheel.getAttribute("aria-valuenow"));
+  expect(target).toBeGreaterThan(8);
+  const rows = wheel.locator("> div");
+  const offset = () => rows.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
+  await expect.poll(offset).toBeLessThan(-7 * 42 - 2);
+  await page.mouse.down();
+  const caught = await offset();
+  expect(caught).toBeGreaterThan(-target * 42 + 21);
+  await page.evaluate(() => new Promise<void>(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await offset()).toBeCloseTo(caught, 0);
+  await page.mouse.up();
+  await expect(wheel).toHaveAttribute("aria-valuenow", String(Math.round(-caught / 42)));
+  await expect.poll(offset).toBeCloseTo(-42 * Math.round(-caught / 42), 0);
+});
+
+test("wheel V2 resists overscroll and does not fling after holding still", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  const box = (await wheel.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const offset = () => wheel.locator("> div").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
+  await wheel.press("Home");
+  await expect.poll(offset).toBeCloseTo(0, 0);
+  await page.mouse.move(x, box.y + 70);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + 155, { steps: 5 });
+  await expect.poll(offset).toBeGreaterThan(0);
+  expect(await offset()).toBeLessThan(42);
+  await page.mouse.up();
+  await expect.poll(offset).toBeCloseTo(0, 0);
+  await page.mouse.down();
+  await page.mouse.move(x, box.y + 71, { steps: 3 });
+  await expect(wheel).toHaveAttribute("aria-valuenow", "0");
+  // Deliberately hold longer than the velocity sampling window.
+  await page.waitForTimeout(130);
+  await page.mouse.up();
+  await expect(wheel).toHaveAttribute("aria-valuenow", "2");
+});
+
+test("wheel fine scrolling settles once and is cancelled by changing versions", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  await wheel.hover();
+  await page.mouse.wheel(0, 16);
+  await page.mouse.wheel(0, 16);
+  await expect(wheel).toHaveAttribute("aria-valuenow", "6");
+  await wheel.evaluate((el) => {
+    el.dispatchEvent(new WheelEvent("wheel", { deltaY: 35, cancelable: true }));
+    document.querySelectorAll<HTMLButtonElement>(".wheel-demo .fk-selector button")[0].click();
+  });
+  await expect(page.getByRole("button", { name: "V1 · 原版" })).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(140);
+  await expect(wheel).toHaveAttribute("aria-valuenow", "6");
+});
+
+test("wheel reduced motion never adds momentum", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  const box = (await wheel.boundingBox())!;
+  await page.mouse.move(box.x + 90, box.y + 145);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 90, box.y + 61, { steps: 3 });
+  await page.mouse.up();
+  await expect(wheel).toHaveAttribute("aria-valuenow", "7");
+  await expect(wheel.locator("[data-selected=true]")).toHaveText("40 分钟");
+});
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`${reducedMotion} drag preview, escape and keyboard`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });

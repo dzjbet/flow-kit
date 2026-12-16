@@ -211,14 +211,22 @@ function Press() {
   );
 }
 
-function TimerWheel() {
+function TimerWheel({ refined, setRefined }: {
+  refined: boolean;
+  setRefined: (next: boolean) => void;
+}) {
   const [value, set] = useState(5);
   const times = Array.from({ length: 24 }, (_, i) => `${(i + 1) * 5} 分钟`);
-  return <div className="demo-card nav-example">
-    <h3>定时关闭</h3>
-    <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />
-    <p className="quality"><Timer />{times[value]}后停止播放</p>
-  </div>;
+  return (
+    <div className="demo-card wheel-demo">
+      <h3>定时关闭</h3>
+      <FlowSelector label="滚轮手感" items={["V1 · 原版", "V2 · 精修"]}
+        value={refined ? 1 : 0} onChange={(next) => setRefined(next === 1)} />
+      <WheelPicker key={String(refined)} feel={refined ? "inertia" : "classic"}
+        items={times} label="定时关闭" value={value} onChange={set} />
+      <p className="quality"><Timer />{times[value]}后停止播放</p>
+    </div>
+  );
 }
 
 function Volume() {
@@ -362,11 +370,12 @@ export const demos = [
   },
   {
     id: "wheel", name: "惯性滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
-    detail: "上下拨动定时器，松手后沿惯性滑向最近的刻度。",
-    hint: "快速拨动再按住刹停 · 也可点击、滚轮或 ↑ ↓ 微调",
-    code: `const [value, set] = useState(5);
+    detail: "V1 平面滚动，V2 像转动滚筒，刻度转向两侧时逐渐缩小，松手后随惯性减速。",
+    hint: "快拨后按住刹停 · 慢拖一格 · 拉过首尾再松手",
+    code: (refined: boolean) => `const [value, set] = useState(5);
   const times = Array.from({ length: 24 }, (_, i) => (i + 1) * 5 + " 分钟");
-  return <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />;`,
+  return <WheelPicker feel="${refined ? "inertia" : "classic"}"
+    items={times} label="定时关闭" value={value} onChange={set} />;`,
   },
   {
     id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,

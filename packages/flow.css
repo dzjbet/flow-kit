@@ -263,6 +263,23 @@
   pointer-events: none;
 }
 .fk-wheel [data-selected=true] { color: var(--fk-color); font-weight: 650 }
+@supports (transform: translateY(calc(1px * sin(1rad)))) {
+  .fk-wheel[data-drum=true]::after { display: none }
+  .fk-wheel[data-drum=true] > div > div {
+    /* Only the track offset changes each frame. Project rows onto a cylinder. */
+    --row: calc(var(--fk-row) + var(--fk-shift));
+    --depth: max(var(--row), calc(-1 * var(--row)));
+    --angle: clamp(-90deg, calc(var(--row) * var(--fk-arc)), 90deg);
+    --lift: clamp(0, calc(1 - var(--depth)), 1);
+    transform:
+      translateY(calc(var(--fk-radius) * sin(var(--angle)) - var(--fk-pitch) * var(--row)))
+      perspective(320px) rotateX(calc(-1 * var(--angle)))
+      scale(calc(.70 + .30 * cos(var(--angle)) + .10 * var(--lift)));
+    opacity: clamp(0, calc(1 - .12 * var(--depth) - .08 * var(--depth) * var(--depth)), 1);
+    color: color-mix(in srgb, var(--fk-color) calc(100% * var(--lift)), currentColor);
+    font-weight: calc(450 + 200 * var(--lift));
+  }
+}
 .fk-selector {
   display: flex;
   position: relative;
