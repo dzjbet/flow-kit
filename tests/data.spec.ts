@@ -1,5 +1,22 @@
 import { test, expect } from "@playwright/test";
 
+test("select-all affects only this page, global sort returns to page one", async ({ page }) => {
+  await page.goto("/#table");
+  const all = page.getByRole("checkbox", { name: "全选本页" });
+  await page.getByLabel("选择 Afterglow").check();
+  expect(await all.evaluate(el => (el as HTMLInputElement).indeterminate)).toBe(true);
+  await page.getByLabel("第 2 页").click();
+  await all.check();
+  await expect(page.locator(".table-summary")).toContainText("已选 5 首");
+  await all.uncheck();
+  await expect(page.locator(".table-summary")).toContainText("已选 1 首");
+  await page.getByRole("button", { name: "播放次数" }).click();
+  await expect(page.locator(".fk-pagination [aria-current]")).toHaveText("1");
+  await expect(page.locator("tbody tr").nth(1)).toContainText("Drift");
+  await page.getByRole("button", { name: "播放次数" }).click();
+  await expect(page.getByLabel("选择 Afterglow")).toBeChecked();
+});
+
 test("pager has a bounded window and a short last page", async ({ page }) => {
   await page.goto("/#pagination");
   const pager = page.getByRole("navigation", { name: "分页" });

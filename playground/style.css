@@ -396,6 +396,9 @@ h1 code {
   width: 100%; margin-top: 16px; padding: 12px; border-radius: 14px;
   color: var(--accent); background: var(--soft); font-size: 14px;
 }
+.table-summary { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px }
+.table-summary button { color: var(--accent) }
+.table-summary button:disabled { opacity: .5 }
 .data-summary { margin: 12px 0 20px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
 .library-demo {
   width: min(100%, 510px);

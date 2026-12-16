@@ -264,6 +264,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-table table { width: 100%; border-spacing: 0; text-align: left; white-space: nowrap }
 .fk-table th, .fk-table td { padding: 13px 12px }
+.fk-table[data-compact=true] :is(th, td) { padding: 8px 10px }
+.fk-table input:disabled { cursor: not-allowed }
+.fk-table:has(input) tr > :first-child { position: sticky; left: 0; background: var(--fk-paper); z-index: 1 }
+.fk-table tr[data-selected=true] > :first-child { background: var(--fk-soft) }
 .fk-table td { border-top: 1px solid var(--fk-edge) }
 .fk-table th { font-size: .92em; font-weight: 550 }
 .fk-table th[aria-sort] { color: var(--fk-color) }

@@ -34,16 +34,26 @@ const tracks = [
   { title: "Blue Hour", artist: "Theo Vale", count: 125 },
   { title: "Soft Focus", artist: "June Park", count: 8 },
   { title: "Night Drive", artist: "Sol Atlas", count: 46 },
+  { title: "Daybreak", artist: "Theo Vale", count: 26 },
+  { title: "Tides", artist: "June Park", count: 50 },
+  { title: "Satellite", artist: "Sol Atlas", count: 60 },
+  { title: "Echo", artist: "Mira Lane", count: 87 },
+  { title: "Drift", artist: "June Park", count: 17 },
+  { title: "Slow Light", artist: "Theo Vale", count: 85 },
+  { title: "Dusk", artist: "Sol Atlas", count: 29 },
+  { title: "Moonrise", artist: "Mira Lane", count: 53 },
 ];
 
-function Library() {
+function Library({ enhanced }: { enhanced: boolean }) {
   const [query, search] = useState("");
+  const [page, turn] = useState(1);
   const [ids, select] = useState<string[]>([]);
+  const rows = tracks.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="library-demo">
-    <FlowInput label="搜索歌曲或艺人" value={query} onChange={search} clearable />
+    <FlowInput label="搜索歌曲或艺人" value={query} onChange={v => { search(v); turn(1); }} clearable />
     <FlowTable label="播放记录" rowKey={row => row.title}
-      rows={tracks.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(query.trim().toLowerCase()))}
-      selection={{ ids, onChange: select, label: row => `选择 ${row.title}` }}
+      rows={rows} compact={enhanced} pagination={{ page, pageSize: 4, onChange: turn }}
+      selection={{ ids, onChange: select, selectAll: true, label: row => `选择 ${row.title}` }}
       empty="没有匹配的歌曲"
       columns={[
         { id: "title", title: "曲名", cell: t => <strong>{t.title}</strong>,
@@ -52,7 +62,8 @@ function Library() {
         { id: "plays", title: "播放次数", numeric: true, cell: t => t.count,
           compare: (a, b) => a.count - b.count },
       ]} />
-    <small>共 {tracks.length} 首 · 已选 {ids.length} 首</small>
+    <div className="table-summary"><span>匹配 {rows.length} 首 · 跨页已选 {ids.length} 首</span>
+      <button disabled={!ids.length} onClick={() => select([])}>清空选择</button></div>
   </div>;
 }
 
@@ -89,12 +100,15 @@ export const common = [
   },
   {
     id: "table", name: "数据表格", api: "FlowTable", icon: Table2,
+    compare: ["舒展", "紧凑"],
     example: Library, detail: "点击列标题排序，勾选状态跟随歌曲，搜索时保留选择。",
     hint: "勾选一首歌，再按播放次数升降序切换 · 窄屏可横滑",
-    code: `const [ids, set] = useState<string[]>([]);
+    code: (enhanced: boolean) => `const [ids, set] = useState<string[]>([]);
+  const [page, turn] = useState(1);
   const rows = [{ name: "Afterglow", plays: 92 }, { name: "Blue Hour", plays: 125 }];
   return <FlowTable label="播放记录" rows={rows} rowKey={r => r.name}
-    selection={{ ids, onChange: set, label: r => r.name }}
+    compact={${enhanced}} pagination={{ page, pageSize: 4, onChange: turn }}
+    selection={{ ids, onChange: set, selectAll: true, label: r => r.name }}
     columns={[
       { id: "name", title: "歌曲", cell: r => r.name },
       { id: "plays", title: "播放次数", cell: r => r.plays,
