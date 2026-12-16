@@ -1,5 +1,16 @@
 import { test, expect } from "@playwright/test";
 
+test("free slider retains near-mark input and changing the mode never commits", async ({ page }) => {
+  await page.goto("/#slider");
+  await page.getByText("自由", { exact: true }).click();
+  const slider = page.getByRole("slider", { name: "耳机音量" });
+  const box = (await slider.boundingBox())!;
+  await page.mouse.click(box.x + box.width * .51, box.y + 20);
+  await expect(slider).toHaveValue("51");
+  await page.getByText("刻度磁吸", { exact: true }).click();
+  await expect(slider).toHaveValue("51");
+});
+
 test("select ignores offline options for mouse and keyboard", async ({ page }) => {
   await page.goto("/#select");
   const select = page.getByRole("combobox");

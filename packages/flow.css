@@ -529,6 +529,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   touch-action: pan-y;
 }
 .fk-slider:has(:focus-visible) { outline: 2px solid var(--fk-color); outline-offset: 8px }
+.fk-slider[data-disabled=true] { opacity: .55 }
+.fk-slider input[type=range]:disabled { cursor: not-allowed }
 .fk-rail {
   position: absolute;
   inset: 19px 0;
@@ -555,6 +557,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   box-shadow: 0 2px 8px #15104833;
 }
 .fk-thumb span {
+  white-space: nowrap;
   position: absolute;
   bottom: 26px;
   left: 50%;
