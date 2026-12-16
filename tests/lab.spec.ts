@@ -55,9 +55,11 @@ test("toast swipes out only the targeted message", async ({ page }) => {
   await add.click();
   await add.click();
   const middle = page.getByText("正在播放 · Blue Hour", { exact: true });
+  const below = page.getByText("正在播放 · Soft Focus", { exact: true });
+  // The lower toast enters independently of the one being dragged.
+  await expect(page.locator(".fk-toast").filter({ has: below })).toHaveCSS("transform", "none");
   await middle.hover();
   const box = (await middle.boundingBox())!;
-  const below = page.getByText("正在播放 · Soft Focus", { exact: true });
   const before = (await below.boundingBox())!.y;
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 18, box.y + 10, { steps: 5 });
