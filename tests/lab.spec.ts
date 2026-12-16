@@ -94,10 +94,22 @@ test("slider snaps pointer but allows single keyboard steps", async ({ page }) =
   await page.mouse.move(box.x + box.width * .65, box.y + 20);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * .51, box.y + 20, { steps: 5 });
+  const thumb = page.locator(".fk-thumb");
+  await expect(thumb).toHaveText("50%");
+  await expect.poll(async () => (await thumb.boundingBox())!.width).toBeGreaterThan(24);
+  await page.mouse.move(box.x + box.width * .45, box.y + 20, { steps: 4 });
+  await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(48);
+  await page.mouse.move(box.x + box.width * .49, box.y + 20, { steps: 4 });
   await page.mouse.up();
   await expect(slider).toHaveValue("50");
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("51");
+  await page.getByRole("button", { name: "V1 · 原版" }).click();
+  await expect(slider).toHaveValue("51");
+  await page.getByRole("button", { name: "代码", exact: true }).click();
+  await expect(page.locator("pre")).not.toContainText("refined");
+  await page.getByRole("button", { name: "V2 · 精修" }).click();
+  await expect(page.locator("pre")).toContainText("<FlowSlider refined");
 });
 
 test("wheel snaps, cancels and respects bounds", async ({ page }) => {

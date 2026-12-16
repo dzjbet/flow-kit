@@ -224,11 +224,11 @@ function TimerWheel() {
   );
 }
 
-function Volume() {
+function Volume({ refined }: { refined: boolean }) {
   const [value, set] = useState(65);
   return <div className="demo-card">
     <h3>耳机音量</h3>
-    <FlowSlider value={value} onChange={set} label="耳机音量" />
+    <FlowSlider refined={refined} value={value} onChange={set} label="耳机音量" />
     <p className="quality"><Volume2 />{value ? `当前音量 ${value}%` : "已静音"}</p>
   </div>;
 }
@@ -374,9 +374,9 @@ export const demos = [
   {
     id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,
     detail: "拖动音量滑块，靠近四分之一刻度时自动吸附。",
-    hint: "拖到 50% 附近，再用 ← → 精调",
-    code: `const [value, set] = useState(65);
-  return <FlowSlider label="耳机音量" value={value} onChange={set} />;`,
+    hint: "慢慢拉过 50%，感受吸附和脱离 · ← → 精调",
+    code: (refined: boolean) => `const [value, set] = useState(65);
+  return <FlowSlider${refined ? " refined" : ""} label="耳机音量" value={value} onChange={set} />;`,
   },
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,

@@ -76,6 +76,8 @@ export function Quality() {
 
 [底部抽屉](http://127.0.0.1:4319/#sheet) 的 V2 顶部可继续拉伸，遮罩随高度变化。停稳后松手就近停靠，快甩时速度最多额外推动半个抽屉高度。
 
+[磁吸滑块](http://127.0.0.1:4319/#slider) 的 V2 在靠近刻度时放大刻度、抬起气泡，吸附期间滑块仍有少量弹性位移。数值仍按 ±2 吸附，键盘逐点精调。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：
