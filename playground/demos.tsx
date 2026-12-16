@@ -21,6 +21,7 @@ import {
   Volume2,
   PanelBottom,
   MessageSquare,
+  Maximize2,
 } from "lucide-react";
 import {
   FlowButton,
@@ -32,6 +33,7 @@ import {
   FlowSlider,
   BottomSheet,
   ToastStack,
+  FlowDialog,
 } from "../packages";
 
 const songs = [
@@ -260,6 +262,19 @@ function Notifications() {
   </div>;
 }
 
+function AlbumDialog() {
+  const [open, set] = useState(false);
+  return <div className="demo-card album-demo">
+    <div className="cover art-1"><i /><b /></div>
+    <div className="track"><strong>Blue Hour</strong><small>Theo Vale</small></div>
+    <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
+      <div className="cover art-1"><i /><b /></div>
+      <p className="quality">Blue Hour · Theo Vale</p>
+      <p className="quality"><AudioLines />04:18 · 24 bit / 96 kHz</p>
+    </FlowDialog>
+  </div>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -366,5 +381,14 @@ export const demos = [
     code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
   return <ToastStack items={items}
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
+  },
+  {
+    id: "dialog", name: "空间弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
+    detail: "从详情按钮展开曲目信息，关闭后回到原来的位置。",
+    hint: "点击详情 · 按 Esc 或点击遮罩返回",
+    code: `const [open, set] = useState(false);
+  return <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
+    Blue Hour · Theo Vale
+  </FlowDialog>;`,
   },
 ];

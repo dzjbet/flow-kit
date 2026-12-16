@@ -59,6 +59,32 @@
   width: 32px;
   height: 32px;
 }
+.fk-dialog-trigger {
+  cursor: pointer;
+  font: inherit;
+  color: var(--flow-accent, #6850ed);
+  background: var(--flow-soft, #f1efff);
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 20px;
+}
+.fk-dialog {
+  position: relative;
+  box-sizing: border-box;
+  width: min(420px, 92vw);
+  max-height: 86dvh;
+  overflow: auto;
+  background: var(--fk-paper);
+  padding: 24px;
+  border-radius: 22px;
+  box-shadow: 0 20px 80px #11112944;
+}
+.fk-dialog > strong {
+  display: block;
+  padding-right: 32px;
+  margin-bottom: 20px;
+  font-size: 17px;
+}
 .fk-modal {
   position: fixed;
   inset: 0;

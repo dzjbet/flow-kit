@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
@@ -9,7 +9,7 @@ function ModalFrame({ label, dismiss, children }: {
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
@@ -21,6 +21,45 @@ function ModalFrame({ label, dismiss, children }: {
       {children}
     </dialog>
   );
+}
+
+export function FlowDialog({ trigger, label, open, onChange, children }: {
+  trigger: ReactNode;
+  label: string;
+  open: boolean;
+  onChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  const { transition, reduced } = useFlow();
+  const [origin, setOrigin] = useState({ x: 0, y: 0 });
+  const closed = reduced ? { opacity: 0 } : { ...origin, scale: .25, opacity: 0 };
+  return <>
+    <button type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        setOrigin({
+          x: box.left + box.width / 2 - window.innerWidth / 2,
+          y: box.top + box.height / 2 - window.innerHeight / 2,
+        });
+        onChange(true);
+      }}>
+      {trigger}
+    </button>
+    <AnimatePresence>
+      {open && (
+        <ModalFrame key="dialog" label={label} dismiss={() => onChange(false)}>
+          <motion.section className="fk-dialog" initial={closed} exit={closed}
+            animate={{ x: 0, y: 0, scale: 1, opacity: 1 }} transition={transition}>
+            <strong>{label}</strong>
+            <button type="button" className="fk-close" aria-label="关闭"
+              onClick={() => onChange(false)}>×</button>
+            {children}
+          </motion.section>
+        </ModalFrame>
+      )}
+    </AnimatePresence>
+  </>;
 }
 
 type Snap = 0 | 1 | 2;

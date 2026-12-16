@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
 
+test("dialog returns focus to trigger after Escape and backdrop", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "空间弹窗" }).click();
+  const trigger = page.getByRole("button", { name: "详情" });
+  const dialog = page.getByRole("dialog", { name: "曲目信息" });
+  for (const escape of [true, false]) {
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    if (escape) await page.keyboard.press("Escape");
+    else await page.mouse.click(10, 10);
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test("toast swipes out only the targeted message", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "灵动通知" }).click();
