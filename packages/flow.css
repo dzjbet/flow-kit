@@ -658,6 +658,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   position: relative;
   isolation: isolate;
 }
+.fk-scroll-list { overflow: hidden auto; overscroll-behavior: contain; padding-inline: 10px }
 .fk-row,
 .fk-slot {
   position: absolute;

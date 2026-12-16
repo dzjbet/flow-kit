@@ -382,6 +382,7 @@ h1 code {
   margin: 0 4px 12px;
   font-size: 15px;
 }
+.playlist-heading button { font-size: 12px; color: var(--accent) }
 .playlist-heading svg {
   color: var(--accent);
   width: 20px;

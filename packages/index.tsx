@@ -2,6 +2,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -230,6 +231,11 @@ type Drag = {
   pending: boolean;
   offset: number;
   grab: number;
+  balance: number;
+  tilt: number;
+  time: number;
+  clientX: number;
+  clientY: number;
 };
 
 /** Fixed-pitch sortable list. Only a valid release or keyboard action commits. */
@@ -240,6 +246,8 @@ export function SortableList<T>({
   renderItem,
   onChange,
   pitch = 80,
+  magnetic = false,
+  visibleRows,
 }: {
   items: readonly T[];
   itemKey: (item: T) => string;
@@ -247,6 +255,8 @@ export function SortableList<T>({
   renderItem: (item: T) => ReactNode;
   onChange: (next: T[]) => void;
   pitch?: number;
+  magnetic?: boolean;
+  visibleRows?: number;
 }) {
   const [press, setPress] = useState<Drag | null>(null);
   const pending = press?.pending ? press : null;
@@ -254,10 +264,12 @@ export function SortableList<T>({
   const [message, setMessage] = useState("");
   const { reduced, transition } = useFlow("SortableList");
   const tactile = !reduced;
+  const magnet = magnetic && tactile;
+  const viewport = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
   const keys = JSON.stringify(items.map(itemKey));
-  useEffect(() => setPress(null), [keys, pitch]);
+  useEffect(() => setPress(null), [keys, pitch, magnetic, visibleRows]);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => {
@@ -298,14 +310,15 @@ export function SortableList<T>({
     onChange(moveItem(items, from, to));
     setMessage(`${label(items[from])} → ${to + 1} / ${items.length}`);
   }
-  function position(event: ReactPointerEvent, active: Drag) {
+  function position(event: Pick<ReactPointerEvent, "clientX" | "clientY" | "timeStamp">, active: Drag) {
     const box = list.current!.getBoundingClientRect();
+    const clip = viewport.current?.getBoundingClientRect() ?? box;
     const offset = event.clientY - box.top - active.grab;
     const valid =
       event.clientX >= box.left &&
       event.clientX <= box.right &&
-      event.clientY >= box.top &&
-      event.clientY <= box.bottom;
+      event.clientY >= Math.max(box.top, clip.top) &&
+      event.clientY <= Math.min(box.bottom, clip.bottom);
     const nearest = Math.min(
       items.length - 1,
       Math.max(0, Math.round(offset / pitch)),
@@ -319,6 +332,10 @@ export function SortableList<T>({
     const extra = offset - edge;
     return {
       ...active,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      time: event.timeStamp,
+      tilt: magnet ? Math.tanh((event.clientY - active.clientY) / Math.max(5, event.timeStamp - active.time)) : 0,
       to,
       outside: !valid,
       pull: tactile ? Math.tanh((event.clientX - active.startX) / 64) : 0,
@@ -328,7 +345,45 @@ export function SortableList<T>({
         : Math.max(-pitch / 3, Math.min(box.height - (pitch * 2) / 3, offset)),
     };
   }
-  return (
+  useEffect(() => {
+    if (!drag?.tilt) return;
+    const timer = setTimeout(() => setPress(p => p === drag ? { ...p, tilt: 0 } : p), 55);
+    return () => clearTimeout(timer);
+  }, [drag]);
+  const currentDrag = useRef(drag);
+  useLayoutEffect(() => { currentDrag.current = drag; });
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node || !drag) return;
+    let last = performance.now();
+    let remainder = 0;
+    let frame = requestAnimationFrame(scroll);
+    function scroll(now: number) {
+      const active = currentDrag.current;
+      if (!node || !active) return;
+      frame = requestAnimationFrame(scroll);
+      const dt = Math.max(0, Math.min(32, now - last));
+      last = now;
+      if (active.outside || Math.abs(active.clientY - active.start) <= 4) return;
+      const rect = node.getBoundingClientRect();
+      const edge = Math.min(56, rect.height / 4);
+      const speed = Math.max(0, 1 - (rect.bottom - active.clientY) / edge) ** 2
+        - Math.max(0, 1 - (active.clientY - rect.top) / edge) ** 2;
+      if (!speed) return;
+      remainder += speed * dt * .65;
+      const step = Math.trunc(remainder);
+      remainder -= step;
+      if (!step) return;
+      const before = node.scrollTop;
+      node.scrollTop += step;
+      if (before !== node.scrollTop) {
+        const next = position({ ...active, timeStamp: now }, active);
+        setPress(p => p === active ? next : p);
+      }
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [drag?.id, magnet, pitch, items.length]);
+  const rows = (
     <div
       ref={list}
       className="fk-list"
@@ -355,17 +410,23 @@ export function SortableList<T>({
         const held = drag?.key === key;
         const lifted = held && tactile;
         let target = index;
+        const delta = drag ? drag.offset / pitch - drag.to : 0;
+        let preview = 0;
         if (drag && !held) {
           if (index > drag.from && index <= drag.to) target--;
           if (index < drag.from && index >= drag.to) target++;
+          if (magnet && !drag.outside && target === drag.to + Math.sign(delta))
+            preview = -Math.sign(delta) * Math.min(.18, delta * delta * .62) * pitch;
         }
+        const snap = magnet && held && !drag.outside && Math.abs(delta) < .5
+          ? -Math.sin(delta * 2 * Math.PI) * pitch * .038 : 0;
         return (
           <Shift
             profile="SortableList"
             key={key}
             className={`fk-row${held ? " fk-held" : ""}`}
             style={{ height: pitch }}
-            y={held ? drag.offset : target * pitch}
+            y={held ? drag.offset + snap : target * pitch + preview}
             direct={held}
           >
             <motion.div
@@ -373,12 +434,16 @@ export function SortableList<T>({
               className="fk-item"
               initial={false}
               animate={{
-                scale: lifted && !drag.outside ? 1.035 : 1,
+                scale: lifted && !drag.outside ? (magnet ? 1.025 : 1.035) : 1,
                 x: lifted ? drag.pull * 10 : 0,
-                rotate: lifted ? drag.pull * 1.6 + .65 * Math.tanh(drag.offset / pitch - drag.from) : 0,
+                rotate: !lifted ? 0 : magnet
+                  ? drag.pull * 1.45 + drag.balance * (.85 + 1.55 * drag.tilt)
+                  : drag.pull * 1.6 + .65 * Math.tanh(drag.offset / pitch - drag.from),
                 opacity: held && drag.outside ? .72 : 1,
               }}
-              transition={transition}
+              transition={magnet && !held && "damping" in transition
+                ? { ...transition, scale: { ...transition, damping: transition.damping * .72 } }
+                : transition}
               onPointerDown={(e) => {
                 if (press || e.button !== 0 || !e.isPrimary) return;
                 const target = e.target as Element;
@@ -387,8 +452,7 @@ export function SortableList<T>({
                   "a,button,input,textarea,select,label,summary,[contenteditable],[role=button],[tabindex],[data-no-drag]",
                 );
                 if (!grip && e.currentTarget.contains(control)) return;
-                const top = e.currentTarget.parentElement!
-                  .getBoundingClientRect().top;
+                const { top, left, width } = e.currentTarget.parentElement!.getBoundingClientRect();
                 e.currentTarget.setPointerCapture(e.pointerId);
                 setPress({
                   id: e.pointerId,
@@ -397,6 +461,11 @@ export function SortableList<T>({
                   to: index,
                   start: e.clientY,
                   startX: e.clientX,
+                  clientX: e.clientX,
+                  clientY: e.clientY,
+                  balance: 1 - 2 * (e.clientX - left) / width,
+                  tilt: 0,
+                  time: e.timeStamp,
                   pull: 0,
                   outside: false,
                   pending: e.pointerType === "touch" && !grip,
@@ -451,4 +520,7 @@ export function SortableList<T>({
       })}
     </div>
   );
+  return visibleRows && visibleRows < items.length
+    ? <div ref={viewport} className="fk-scroll-list" style={{ maxHeight: visibleRows * pitch }}>{rows}</div>
+    : rows;
 }

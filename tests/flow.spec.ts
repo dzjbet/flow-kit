@@ -1,5 +1,21 @@
 import { test, expect } from "@playwright/test";
 
+test("stationary edge drag scrolls and commits once, comparison retains order", async ({ page }) => {
+  await page.goto("/#sort");
+  await page.getByText("试试长列表", { exact: true }).click();
+  const viewport = page.locator(".fk-scroll-list");
+  const box = (await viewport.boundingBox())!;
+  await page.getByText("Afterglow", { exact: true }).hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + box.height - 6);
+  await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBeGreaterThan(300);
+  await expect(page.locator(".track strong").first()).toHaveText("Afterglow");
+  await page.mouse.up();
+  await page.getByText("经典", { exact: true }).click();
+  await expect(page.locator(".track strong").first()).toHaveText("Blue Hour");
+  await expect(page.getByRole("status")).toContainText("Afterglow →");
+});
+
 test("navigation follows rapid reversals and stays aligned across axes", async ({ page }) => {
   await page.goto("/#nav");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

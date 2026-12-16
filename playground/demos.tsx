@@ -46,14 +46,24 @@ const songs = [
   ["Night Drive", "Sol Atlas", "03:24"],
 ];
 
-function Playlist() {
+const encore = [
+  ["Daybreak", "Theo Vale", "03:12"], ["Tides", "June Park", "04:38"],
+  ["Satellite", "Sol Atlas", "02:54"], ["Echo", "Mira Lane", "03:51"],
+  ["Drift", "June Park", "03:30"], ["Slow Light", "Theo Vale", "03:05"],
+  ["Dusk", "Sol Atlas", "04:22"], ["Moonrise", "Mira Lane", "02:44"],
+];
+function Playlist({ enhanced }: { enhanced: boolean }) {
   const [items, setItems] = useState(songs);
   return (
     <div className="playlist">
       <div className="playlist-heading">
-        <ListMusic size={18} /> 播放队列 <span>4 首曲目</span>
+        <ListMusic size={18} /> 播放队列 <span>{items.length} 首曲目</span>
+        <button onClick={() => setItems(items.length === songs.length ? [...items, ...encore]
+          : items.filter(song => songs.includes(song)))}>{items.length === songs.length ? "试试长列表" : "收起长列表"}</button>
       </div>
       <SortableList
+        magnetic={enhanced}
+        visibleRows={4}
         items={items}
         itemKey={(s) => s[0]}
         label={(s) => s[0]}
@@ -62,7 +72,7 @@ function Playlist() {
         renderItem={(song) => (
           <>
             <div
-              className={`cover art-${songs.indexOf(song)}`}
+              className={`cover art-${(songs.includes(song) ? songs : encore).indexOf(song) % 4}`}
               aria-hidden="true"
             >
               <i />
@@ -297,10 +307,11 @@ export const demos = [
     api: "SortableList",
     icon: ArrowDownUp,
     example: Playlist,
-    detail: "拖动一首歌，试试中途反向、横向轻拉和松手落位。",
+    compare: ["经典", "磁吸"],
+    detail: "从左右两端抓起同一首歌，感受重心变化。展开长列表，停在边缘自动滚动。",
     hint: "整行可拖 · 触屏长按或直接拖手柄 · 聚焦手柄按 ↑ ↓ 排序",
-    code: `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
-  return <SortableList items={items} itemKey={s => s} label={s => s}
+    code: (enhanced: boolean) => `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
+  return <SortableList${enhanced ? " magnetic" : ""} visibleRows={4} items={items} itemKey={s => s} label={s => s}
     renderItem={s => <strong>{s}</strong>} onChange={set} />;`,
   },
   {
