@@ -27,6 +27,7 @@ import {
 import {
   FlowButton,
   FlowInput,
+  FlowTooltip,
   FlowDisclosure,
   FlowSelector,
   FlowSwitch,
@@ -384,6 +385,23 @@ function OutputDevice({ enhanced }: { enhanced: boolean }) {
   </div>;
 }
 
+function Tips() {
+  const [on, set] = useState([false, false, false]);
+  return <div className="demo-card">
+    <h3>快捷工具</h3>
+    <div className="tip-tools">
+      {[Bell, Cloud, Radio].map((Icon, i) => {
+        const name = ["新歌提醒", "云端同步", "电台模式"][i];
+        return <FlowTooltip key={name} placement={i === 1 ? "bottom" : "top"}
+          text={`${on[i] ? "关闭" : "开启"}${name}`}>
+          <button aria-label={name} aria-pressed={on[i]}
+            onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}><Icon /></button>
+        </FlowTooltip>;
+      })}
+    </div>
+  </div>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -525,5 +543,14 @@ export const demos = [
   return <FlowSelect${enhanced ? " floating" : ""} label="播放设备" disabledIndices={[2]}
     items={["内置扬声器", "无线耳机", "AirPlay · 离线", "客厅音响", "书房音箱"]}
     value={value} onChange={set} />;`,
+  },
+  {
+    id: "tooltip", name: "气泡提示", api: "FlowTooltip", icon: Bell, example: Tips,
+    detail: "短暂停留后出现，快速划过不打扰。键盘聚焦立即显示，靠近边缘自动换边。",
+    hint: "悬停图标 · Tab 切换 · Esc 隐藏 · 点击切换工具状态",
+    code: `const [on, set] = useState(false);
+  return <FlowTooltip text={on ? "关闭提醒" : "开启提醒"} delay={320}>
+    <button type="button" aria-pressed={on} onClick={() => set(!on)}>新歌提醒</button>
+  </FlowTooltip>;`,
   },
 ];

@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("tooltip is described before hover, follows focus and escapes a clipping panel", async ({ page }) => {
+  await page.goto("/#tooltip");
+  const bell = page.getByRole("button", { name: "新歌提醒" });
+  const tip = page.getByRole("tooltip");
+  await expect(bell).toHaveAccessibleDescription("开启新歌提醒");
+  await page.locator(".tip-tools").evaluate(el => el.style.overflow = "hidden");
+  await bell.hover();
+  await expect(tip).toHaveCount(0);
+  await expect(tip).toBeVisible();
+  await tip.hover();
+  await page.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
+  await bell.press("Tab");
+  await expect(tip).toHaveText("开启云端同步");
+  await page.keyboard.press("Enter");
+  await expect(tip).toHaveText("关闭云端同步");
+});
+
 test("notification focus pauses expiration; undo and timeout have different effects", async ({ page }) => {
   await page.goto("/#toast");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

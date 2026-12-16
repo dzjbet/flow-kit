@@ -379,6 +379,18 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-options { position: relative; padding-top: 8px }
 .fk-options span { position: relative }
 .fk-options [aria-selected=true] { color: var(--fk-color); font-weight: 600 }
+.fk-floating {
+  position: fixed; inset: auto; margin: 0; box-sizing: border-box; border: 0;
+  max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+  overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;
+  box-shadow: 0 10px 30px #17153324; z-index: 1000;
+}
+.fk-tip-anchor { display: inline-flex; vertical-align: middle }
+.fk-tooltip {
+  width: max-content; max-width: min(260px, 100vw - 16px);
+  background: #23232e; color: white; padding: 8px 12px;
+  font-size: 13px; line-height: 1.5; border-radius: 10px;
+}
 .fk-toasts { position: relative; display: grid; gap: 10px }
 .fk-toast { min-width: 0 }
 .fk-toast-face {
