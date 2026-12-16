@@ -71,6 +71,9 @@ export function Quality() {
 
 行内按钮、链接、表单控件等保留自身操作。自定义交互区可标记 `data-no-drag` 排除拖拽。
 
+实验室有「手感对比」时默认展示 V2，切换版本不重置示例，复制代码带当前版本。组件包在试用期间通过 `refined` 开启精修版。
+[拖拽排序](http://127.0.0.1:4319/#sort) 的 V2 让卡片弹性浮起、横拉微倾、落点跟随。拖出列表时落点淡出，松手取消；倾斜与边缘阻力只影响外观。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：

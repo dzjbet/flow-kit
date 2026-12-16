@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  FlowSelector,
   presets,
   defaults,
   useReducedMotion,
@@ -199,7 +200,9 @@ function Laboratory({
   change: (c: FlowConfig) => void;
 }) {
   const reduced = useReducedMotion();
-  const [id, setId] = useState(() => location.hash === "#wheel" ? "wheel" : "sort");
+  const [id, setId] = useState(() => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort");
+  const [versions, setVersions] = useState<Record<string, boolean>>({});
+  const refined = versions[id] ?? true;
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
   const demo = demos.find((d) => d.id === id)!;
@@ -210,7 +213,7 @@ import { FlowProvider, ${demo.api} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 
 function Example() {
-  ${demo.code}
+  ${typeof demo.code === "function" ? demo.code(refined) : demo.code}
 }
 
 export default function Demo() {
@@ -254,11 +257,20 @@ export default function Demo() {
       </nav>
       <main>
         <div className="heading">
-          <h1>
-            {demo.name}
-            <code>{demo.api}</code>
-          </h1>
-          <p>{demo.detail}</p>
+          <div>
+            <h1>
+              {demo.name}
+              <code>{demo.api}</code>
+            </h1>
+            <p>{demo.detail}</p>
+          </div>
+          {typeof demo.code === "function" && (
+            <FlowProvider config={config}>
+              <FlowSelector label="手感对比" items={["V1 · 原版", "V2 · 精修"]}
+                value={refined ? 1 : 0}
+                onChange={(index) => setVersions({ ...versions, [id]: index === 1 })} />
+            </FlowProvider>
+          )}
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
         <div className="bench">
@@ -287,7 +299,7 @@ export default function Demo() {
             </header>
             <div className="canvas" hidden={code}>
               <FlowProvider config={config}>
-                <Example key={id + version} />
+                <Example key={id + version} refined={refined} />
               </FlowProvider>
             </div>
             {code ? (

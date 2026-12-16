@@ -203,6 +203,8 @@ type Drag = {
   to: number;
   start: number;
   startX: number;
+  pull: number;
+  outside: boolean;
   pending: boolean;
   offset: number;
   grab: number;
@@ -216,6 +218,7 @@ export function SortableList<T>({
   renderItem,
   onChange,
   pitch = 80,
+  refined = false,
 }: {
   items: readonly T[];
   itemKey: (item: T) => string;
@@ -223,16 +226,18 @@ export function SortableList<T>({
   renderItem: (item: T) => ReactNode;
   onChange: (next: T[]) => void;
   pitch?: number;
+  refined?: boolean;
 }) {
   const [press, setPress] = useState<Drag | null>(null);
   const pending = press?.pending ? press : null;
   const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
-  const { reduced } = useFlow();
+  const { reduced, transition } = useFlow();
+  const tactile = refined && !reduced;
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
   const keys = JSON.stringify(items.map(itemKey));
-  useEffect(() => setPress(null), [keys, pitch]);
+  useEffect(() => setPress(null), [keys, pitch, refined]);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => {
@@ -290,13 +295,17 @@ export function SortableList<T>({
       : Math.abs(offset / pitch - active.to) > 0.56
         ? nearest
         : active.to;
+    const edge = Math.max(0, Math.min((items.length - 1) * pitch, offset));
+    const extra = offset - edge;
     return {
       ...active,
       to,
-      offset: Math.max(
-        -pitch / 3,
-        Math.min(box.height - (pitch * 2) / 3, offset),
-      ),
+      outside: !valid,
+      pull: tactile ? Math.tanh((event.clientX - active.startX) / 64) : 0,
+      // Resistance only affects the visual offset, never the destination.
+      offset: tactile
+        ? edge + extra / (1 + 3 * Math.abs(extra) / pitch)
+        : Math.max(-pitch / 3, Math.min(box.height - (pitch * 2) / 3, offset)),
     };
   }
   return (
@@ -313,14 +322,18 @@ export function SortableList<T>({
         {message}
       </span>
       {drag && (
-        <div
+        <motion.div
           className="fk-slot"
-          style={{ top: drag.to * pitch + 5, height: pitch - 10 }}
+          initial={false}
+          style={{ top: 5, height: pitch - 10 }}
+          animate={{ y: drag.to * pitch, opacity: refined && drag.outside ? 0 : 1 }}
+          transition={tactile ? transition : { duration: 0 }}
         />
       )}
       {items.map((item, index) => {
         const key = itemKey(item);
         const held = drag?.key === key;
+        const lifted = held && tactile;
         let target = index;
         if (drag && !held) {
           if (index > drag.from && index <= drag.to) target--;
@@ -332,12 +345,20 @@ export function SortableList<T>({
             className={`fk-row${held ? " fk-held" : ""}`}
             style={{ height: pitch }}
             y={held ? drag.offset : target * pitch}
-            scale={held && !reduced ? 1.025 : 1}
+            scale={held && !reduced && !refined ? 1.025 : 1}
             direct={held}
           >
-            <div
+            <motion.div
               role="listitem"
               className="fk-item"
+              initial={false}
+              animate={{
+                scale: lifted && !drag.outside ? 1.035 : 1,
+                x: lifted ? drag.pull * 10 : 0,
+                rotate: lifted ? drag.pull * 1.6 + .65 * Math.tanh(drag.offset / pitch - drag.from) : 0,
+                opacity: held && refined && drag.outside ? .72 : 1,
+              }}
+              transition={transition}
               onPointerDown={(e) => {
                 if (press || e.button !== 0 || !e.isPrimary) return;
                 const target = e.target as Element;
@@ -356,6 +377,8 @@ export function SortableList<T>({
                   to: index,
                   start: e.clientY,
                   startX: e.clientX,
+                  pull: 0,
+                  outside: false,
                   pending: e.pointerType === "touch" && !grip,
                   offset: top - list.current!.getBoundingClientRect().top,
                   grab: e.clientY - top,
@@ -402,7 +425,7 @@ export function SortableList<T>({
                 <span aria-hidden="true" />
               </button>
               {renderItem(item)}
-            </div>
+            </motion.div>
           </Shift>
         );
       })}

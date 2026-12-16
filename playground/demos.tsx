@@ -45,7 +45,7 @@ const songs = [
   ["Night Drive", "Sol Atlas", "03:24"],
 ];
 
-function Playlist() {
+function Playlist({ refined }: { refined: boolean }) {
   const [items, setItems] = useState(songs);
   return (
     <div className="playlist">
@@ -53,6 +53,7 @@ function Playlist() {
         <ListMusic size={18} /> 播放队列 <span>4 首曲目</span>
       </div>
       <SortableList
+        refined={refined}
         items={items}
         itemKey={(s) => s[0]}
         label={(s) => s[0]}
@@ -295,10 +296,10 @@ export const demos = [
     api: "SortableList",
     icon: ArrowDownUp,
     example: Playlist,
-    detail: "拖起一首歌，感受列表让位、跟手移动和松手回弹。",
+    detail: "拖动一首歌，试试中途反向、横向轻拉和松手落位。",
     hint: "整行可拖 · 触屏长按或直接拖手柄 · 聚焦手柄按 ↑ ↓ 排序",
-    code: `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
-  return <SortableList items={items} itemKey={s => s} label={s => s}
+    code: (refined: boolean) => `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
+  return <SortableList${refined ? " refined" : ""} items={items} itemKey={s => s} label={s => s}
     renderItem={s => <strong>{s}</strong>} onChange={set} />;`,
   },
   {

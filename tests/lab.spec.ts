@@ -196,6 +196,35 @@ test("wheel reduced motion never adds momentum", async ({ page }) => {
   await expect(wheel.locator("[data-selected=true]")).toHaveText("40 分钟");
 });
 
+test("sort follows a reversal, cancels outside and preserves order between versions", async ({ page }) => {
+  await page.goto("/#sort");
+  const list = page.getByRole("list");
+  const box = (await list.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + 41;
+  const order = list.locator(".track strong");
+  const row = list.locator(".fk-held");
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 55, y + 220, { steps: 8 });
+  await expect.poll(() => row.locator(".fk-item").evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).b)).toBeGreaterThan(.005);
+  await page.mouse.move(x, y + 84, { steps: 3 });
+  await expect.poll(async () => (await row.boundingBox())!.y - box.y).toBeCloseTo(84, 0);
+  await expect(order.first()).toHaveText("Afterglow");
+  await page.mouse.up();
+  await expect(order.nth(1)).toHaveText("Afterglow");
+  await page.getByRole("button", { name: "V1 · 原版" }).click();
+  await expect(order.nth(1)).toHaveText("Afterglow");
+  await page.getByRole("button", { name: "V2 · 精修" }).click();
+  await order.nth(1).hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x - 10, y + 220, { steps: 6 });
+  await expect(list.locator(".fk-slot")).toHaveCSS("opacity", "0");
+  await page.mouse.up();
+  await expect(order.nth(1)).toHaveText("Afterglow");
+});
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`${reducedMotion} drag preview, escape and keyboard`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });
