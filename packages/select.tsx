@@ -25,12 +25,18 @@ export function FlowSelect({ label, items, value, onChange, floating = false }: 
   const [above, setAbove] = useState(false);
   useLayoutEffect(() => {
     if (!floating || !open) return;
+    const panel = menu.current!;
+    const anchor = root.current!;
+    let clip = anchor.parentElement;
+    while (clip && getComputedStyle(clip).overflowY === "visible") clip = clip.parentElement;
     function place() {
-      const box = root.current!.getBoundingClientRect();
-      const below = innerHeight - box.bottom;
-      const up = below < menu.current!.scrollHeight + 12 && box.top > below;
+      const box = anchor.getBoundingClientRect();
+      const boundary = clip?.getBoundingClientRect();
+      const below = Math.min(innerHeight, boundary?.bottom ?? innerHeight) - box.bottom;
+      const above = box.top - Math.max(0, boundary?.top ?? 0);
+      const up = below < panel.scrollHeight + 12 && above > below;
       setAbove(up);
-      menu.current!.style.maxHeight = `${Math.max(48, (up ? box.top : below) - 16)}px`;
+      panel.style.maxHeight = `${Math.max(48, (up ? above : below) - 16)}px`;
     }
     place();
     window.addEventListener("resize", place);
@@ -38,7 +44,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false }: 
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
-      menu.current?.style.removeProperty("max-height");
+      panel.style.removeProperty("max-height");
     };
   }, [floating, open, items.length]);
   useLayoutEffect(() => {

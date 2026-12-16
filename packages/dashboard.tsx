@@ -56,7 +56,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
   }
   return <div ref={root} className="fk-dashboard" role="list">
     {drag && <div aria-hidden className="fk-widget-slot" data-wide={items[drag.from].wide}
-      style={{ order: drag.to }} />}
+      style={{ order: drag.to, minHeight: drag.boxes[drag.from].height }} />}
     {items.map((item, i) => {
       const moving = drag?.from === i;
       const box = moving ? drag.boxes[i] : null;

@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
 import { motion } from "motion/react";
@@ -52,6 +52,7 @@ const groups = [
   { title: "浮层与提示", items: original.slice(9) },
 ];
 const demos = groups.flatMap<(typeof groups)[number]["items"][number]>(group => group.items);
+const currentDemo = () => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort";
 const controls = [
   ["stiffness", "刚度", 100, 800, 10],
   ["damping", "阻尼", 10, 70, 1],
@@ -237,12 +238,33 @@ function Laboratory({
   change: (c: FlowConfig) => void;
 }) {
   const reduced = useReducedMotion();
-  const [id, setId] = useState(() => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort");
+  const [id, setId] = useState(currentDemo);
+  const catalog = useRef<HTMLElement>(null);
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
   const [variants, setVariants] = useState<Record<string, boolean>>({});
   const enhanced = variants[id] ?? true;
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
+  useEffect(() => {
+    const navigate = () => {
+      setId(currentDemo());
+      setCode(false);
+    };
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+  useEffect(() => {
+    // Scroll only the navigation, not the surrounding document.
+    const nav = catalog.current!;
+    const active = nav.querySelector("button[aria-pressed=true]")!;
+    const box = nav.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (compact) {
+      nav.scrollLeft += Math.min(0, item.left - box.left) + Math.max(0, item.right - box.right);
+    } else {
+      nav.scrollTop += Math.min(0, item.top - box.top) + Math.max(0, item.bottom - box.bottom);
+    }
+  }, [id, compact]);
   useEffect(() => {
     const query = matchMedia("(max-width: 1100px)");
     const update = () => setCompact(query.matches);
@@ -277,7 +299,7 @@ export default function Demo() {
         {mode === "fixed" ? <PinOff /> : <Pin />}
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
       </button>
-      <nav className="catalog" aria-label="组件">
+      <nav className="catalog" ref={catalog} aria-label="组件">
         {groups.map(({ title, items }) => (
           <section key={title}>
             <h3 data-rail-label>{title}</h3>

@@ -1,5 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+test("compact deep links expose the current tab and keep the popover in its panel", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/#select");
+  const tab = page.getByRole("button", { name: "流动下拉框" });
+  await expect(tab).toBeInViewport({ ratio: .95 });
+  await page.getByRole("combobox").click();
+  await expect(page.getByRole("listbox")).toBeInViewport({ ratio: .98 });
+  await page.goto("/#input");
+  await expect(page.getByRole("button", { name: "浮动输入框" })).toBeInViewport({ ratio: .95 });
+  await expect(page.getByRole("textbox")).toBeVisible();
+});
+
 test("hover sidebar leaves content stationary unless push mode is chosen", async ({ page }) => {
   await page.goto("/");
   const rail = page.locator(".fk-sidebar-panel");
