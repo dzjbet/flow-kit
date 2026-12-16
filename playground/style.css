@@ -426,6 +426,12 @@ h1 code {
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+.board-demo { width: min(100%, 410px) }
+.board-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.board-tools strong { margin-right: auto }
+.board-tools button { font-size: 13px; color: var(--accent) }
+.board-demo .fk-widget, .board-demo .fk-widget-slot { min-height: 108px }
+.board-demo .fk-widget strong { display: block; font-size: 19px; margin-top: 7px }
 .icon-demo { display: flex; gap: 10px }
 .icon-demo button {
   flex: 1; display: grid; justify-items: center; gap: 12px; padding: 20px 0;

@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+test("dashboard drag, cancel and explicit persistence", async ({ page }) => {
+  await page.goto("/#dashboard");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const first = page.locator(".fk-widget").first();
+  await button("编辑布局").click();
+  await button("移动 收藏").dragTo(button("移动 播放"));
+  await expect(first).toContainText("收藏");
+  await expect(page.locator(".fk-widget-slot")).toHaveCount(0);
+  await button("取消").click();
+  await expect(first).toContainText("播放");
+  await button("编辑布局").click();
+  await button("移动 收藏").press("ArrowUp");
+  await button("加宽 收藏").click();
+  await button("保存").click();
+  await page.reload();
+  await expect(first).toContainText("收藏");
+  await expect(first).toHaveAttribute("data-wide", "true");
+});
+
 test("skeleton skips fast loads, interrupts on error and recovers", async ({ page }) => {
   await page.goto("/#skeleton");
   const shell = page.locator("[aria-busy]");

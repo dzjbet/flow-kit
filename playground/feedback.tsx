@@ -1,6 +1,49 @@
 import { useEffect, useRef, useState } from "react";
-import { Shapes, Loader } from "lucide-react";
-import { FlowIconMorph, FlowSkeleton } from "../packages";
+import { Shapes, Loader, LayoutDashboard } from "lucide-react";
+import { FlowIconMorph, FlowSkeleton, FlowDashboard, type Widget } from "../packages";
+
+const widgets: Widget[] = [
+  { id: "plays", title: "播放", wide: true },
+  { id: "likes", title: "收藏" },
+  { id: "time", title: "时长" },
+];
+const totals: Record<string, string> = { plays: "1,284 次", likes: "86 首", time: "42 小时" };
+const storage = "flowkit.dashboard";
+function savedLayout(): Widget[] {
+  try {
+    const rows: Widget[] = JSON.parse(localStorage.getItem(storage) || "[]");
+    if (Array.isArray(rows) && rows.length === widgets.length &&
+        widgets.every(w => rows.some(row => row.id === w.id))) {
+      return rows.map(row => ({ ...widgets.find(w => w.id === row.id)!, wide: row.wide === true }));
+    }
+  } catch { /* invalid or unavailable */ }
+  return widgets;
+}
+function Dashboard() {
+  const [layout, set] = useState(savedLayout);
+  const [draft, edit] = useState<Widget[] | null>(null);
+  const [error, report] = useState(false);
+  return <div className="board-demo">
+    <div className="board-tools">
+      <strong>本周收听</strong>
+      {draft ? <>
+        <button onClick={() => edit(widgets)}>还原</button>
+        <button onClick={() => { edit(null); report(false); }}>取消</button>
+        <button onClick={() => {
+          try {
+            localStorage.setItem(storage, JSON.stringify(draft));
+            set(draft);
+            edit(null);
+            report(false);
+          } catch { report(true); }
+        }}>保存</button>
+      </> : <button onClick={() => edit(layout)}>编辑布局</button>}
+    </div>
+    {error && <p role="alert">保存失败，草稿已保留</p>}
+    <FlowDashboard items={draft ?? layout} editing={!!draft} onChange={edit}
+      render={item => <strong>{totals[item.id]}</strong>} />
+  </div>;
+}
 
 function Loading() {
   const [status, set] = useState<"ready" | "waiting" | "failed">("ready");
@@ -65,5 +108,15 @@ export const feedback = [
     <button onClick={() => set(!loading)}>切换加载</button>
     <FlowSkeleton loading={loading}>Blue Hour · Theo Vale</FlowSkeleton>
   </>;`,
+  },
+  {
+    id: "dashboard", name: "可编辑仪表盘", api: "FlowDashboard", icon: LayoutDashboard,
+    example: Dashboard, detail: "拖动卡片标题调整顺序，切换单列与双列。保存后本机记住布局。",
+    hint: "编辑布局 → 拖动或按方向键 → ↔ 调宽 → 保存或取消",
+    code: `const [items, set] = useState([
+    {id:"a", title:"收藏", total:86}, {id:"b", title:"播放", total:1284}
+  ]);
+  return <FlowDashboard items={items} editing onChange={set}
+    render={item => <strong>{item.total}</strong>} />;`,
   },
 ];
