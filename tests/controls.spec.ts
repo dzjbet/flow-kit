@@ -41,6 +41,24 @@ test("free slider retains near-mark input and changing the mode never commits", 
   await expect(slider).toHaveValue("51");
 });
 
+test("progressive slider resists leaving a mark but allows precise keyboard steps", async ({ page }) => {
+  await page.goto("/#slider");
+  const slider = page.getByRole("slider", { name: "耳机音量" });
+  const box = (await slider.boundingBox())!;
+  const move = (percent: number) => page.mouse.move(box.x + box.width * percent / 100, box.y + 20);
+  await move(65);
+  await page.mouse.down();
+  for (const [at, value] of [[53, 53], [52, 50], [53, 50], [54, 54], [50, 50]]) {
+    await move(at);
+    await expect(slider).toHaveValue(String(value));
+  }
+  await page.mouse.up();
+  await slider.press("ArrowLeft");
+  await expect(slider).toHaveValue("49");
+  await page.getByText("刻度磁吸", { exact: true }).click();
+  await expect(slider).toHaveValue("49");
+});
+
 test("select ignores offline options for mouse and keyboard", async ({ page }) => {
   await page.goto("/#select");
   const select = page.getByRole("combobox");

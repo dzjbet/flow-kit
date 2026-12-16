@@ -281,11 +281,11 @@ function TimerWheel() {
   );
 }
 
-function Volume({ enhanced }: { enhanced: boolean }) {
+function Volume({ variant }: { variant: number }) {
   const [value, set] = useState(65);
   return <div className="demo-card">
     <h3>耳机音量</h3>
-    <FlowSlider value={value} onChange={set} label="耳机音量" snap={enhanced} />
+    <FlowSlider value={value} onChange={set} label="耳机音量" snap={variant === 2 ? "progressive" : variant === 1} />
     <p className="quality"><Volume2 />{value ? `当前音量 ${value}%` : "已静音"}</p>
   </div>;
 }
@@ -517,11 +517,11 @@ export const demos = [
   },
   {
     id: "slider", name: "滑块", api: "FlowSlider", icon: Volume2, example: Volume,
-    compare: ["自由", "刻度磁吸"],
-    detail: "拖动音量滑块，靠近四分之一刻度时自动吸附。",
+    compare: ["自由", "刻度磁吸", "渐进磁吸"],
+    detail: "慢慢靠近刻度，再轻轻往回拉。渐进磁吸在刻度附近更稳，快拖时气泡会随方向倾斜。",
     hint: "慢慢拉过 50%，感受吸附和脱离 · ← → 精调",
-    code: (enhanced: boolean) => `const [value, set] = useState(65);
-  return <FlowSlider label="耳机音量" snap={${enhanced}} value={value} onChange={set} />;`,
+    code: (enhanced: boolean, _: IndicatorStyle, variant: number) => `const [value, set] = useState(65);
+  return <FlowSlider label="耳机音量" snap=${variant === 2 ? '"progressive"' : `{${enhanced}}`} value={value} onChange={set} />;`,
   },
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,

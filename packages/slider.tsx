@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
 import { useFlow } from "./provider.js";
 
 /** Integer range. Pointer snapping is separate from the native keyboard step. */
@@ -15,7 +15,7 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   max?: number;
   step?: number;
   marks?: readonly number[];
-  snap?: boolean;
+  snap?: boolean | "progressive";
   formatValue?: (value: number) => string;
 }) {
   const { transition, reduced } = useFlow("FlowSlider");
@@ -31,17 +31,25 @@ export function FlowSlider({ value, label, onChange, name, disabled,
     [...new Set(marks ?? [min, min + range / 4, min + range / 2, min + range * .75, max])]
       .filter(n => n >= min && n <= max && (n - min) % step === 0),
     [marks, min, max, range, step]);
-  useEffect(() => { setPointer(null); }, [disabled, min, max, step]);
+  useEffect(() => { setPointer(null); }, [disabled, min, max, step, snap]);
   const nearest = (n: number) => ticks.reduce((a, b) => Math.abs(n - b) < Math.abs(n - a) ? b : a, ticks[0] ?? n);
   const dragging = pointer !== null && !disabled;
   const follow = dragging ? { duration: 0 } : transition;
   const tactile = dragging && !reduced;
+  const progressive = snap === "progressive";
+  const cursor = useMotionValue(0);
+  const speed = useVelocity(cursor);
+  const lean = useSpring(useTransform(speed, [-900, 0, 900], [-1, 0, 1]), { stiffness: 480, damping: 32 });
+  const stretch = useTransform(lean, n => progressive && tactile ? 1 + Math.abs(n) * .16 : 1);
+  const tilt = useTransform(lean, n => progressive && tactile ? n * 6 : 0);
   const tick = nearest(value);
   const distance = percent(tick) - position;
   const magnetic = tactile && snap && ticks.length > 0;
-  const proximity = magnetic ? Math.max(0, 1 - Math.abs(distance) / 9) : 0;
+  const proximity = magnetic ? Math.max(0, 1 - Math.abs(distance) / (progressive ? 12 : 9)) : 0;
   // A small visual stretch while pinned. The rail and readout always use the host value.
-  const tension = magnetic && value === tick ? Math.max(-2, Math.min(2, percent(pointer) - position)) : 0;
+  const limit = progressive ? 3.5 : 2;
+  const tension = magnetic && value === tick ? Math.max(-limit, Math.min(limit, percent(pointer) - position)) : 0;
+  const pull = progressive ? proximity ** 2 * 1.6 : proximity * .7;
   const anchor = position < 10 ? 10 + position * 4 : position > 90 ? 90 - (100 - position) * 4 : 50;
   const release = () => setPointer(null);
   return (
@@ -52,15 +60,18 @@ export function FlowSlider({ value, label, onChange, name, disabled,
         {ticks.map((n) =>
           <motion.i key={n} style={{ left: `${percent(n)}%` }} data-filled={n <= value}
             initial={false} transition={transition}
-            animate={{ scale: n === tick ? 1 + proximity * 1.5 : 1 }} />)}
+            animate={{ scale: progressive && magnetic
+              ? 1 + 1.7 * Math.max(0, 1 - Math.abs(percent(n) - position) / 30) ** 2
+              : n === tick ? 1 + proximity * 1.5 : 1 }} />)}
         <motion.div className="fk-thumb" initial={false}
+          style={{ scaleX: stretch }}
           animate={{
             left: `${position}%`,
-            x: tension * 1.4 + distance * proximity * .7,
+            x: tension * 1.4 + distance * pull,
             scale: dragging && !reduced ? 1.15 + proximity * .1 : 1,
           }}
           transition={{ ...transition, left: follow }}>
-          <motion.span initial={false} transition={transition}
+          <motion.span initial={false} transition={transition} style={{ rotate: tilt }}
             aria-hidden animate={{ x: `${-anchor}%`, y: tactile ? -4 - proximity * 3 : 0 }}>
             {text}
           </motion.span>
@@ -71,7 +82,11 @@ export function FlowSlider({ value, label, onChange, name, disabled,
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
+          cursor.jump(e.clientX);
           setPointer(value);
+        }}
+        onPointerMove={e => {
+          if (progressive && tactile && e.isPrimary && (e.buttons & 1)) cursor.set(e.clientX);
         }}
         onLostPointerCapture={release}
         onPointerUp={release}
@@ -82,7 +97,9 @@ export function FlowSlider({ value, label, onChange, name, disabled,
           const raw = e.currentTarget.valueAsNumber;
           if (dragging) setPointer(raw);
           const tick = nearest(raw);
-          const next = dragging && snap && Math.abs(tick - raw) <= range * .02 ? tick : raw;
+          // Only a mark already accepted by the host can resist departure.
+          const radius = progressive && value === tick ? .035 : .02;
+          const next = dragging && snap && Math.abs(tick - raw) <= range * radius ? tick : raw;
           if (next !== value) onChange(next);
         }}
       />
