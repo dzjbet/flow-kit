@@ -2,7 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFlow } from "./provider.js";
-import { toggleChoice, type Choices } from "./filters.js";
+import { changeSubset, toggleChoice, type Choices } from "./filters.js";
 import { useFloating } from "./floating.js";
 
 function Options({ anchor, id, options, value, label, onChange, close }: Choices & {
@@ -17,9 +17,9 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   const search = useRef<HTMLInputElement>(null);
   const term = query.trim().toLowerCase();
   const visible = options.filter(option => option.label.toLowerCase().includes(term));
-  const enabled = visible.filter(item => !item.disabled);
+  const enabled = visible.filter(item => !item.disabled).map(item => item.id);
   const selected = new Set(value);
-  const all = enabled.length > 0 && enabled.every(item => selected.has(item.id));
+  const all = enabled.length > 0 && enabled.every(id => selected.has(id));
   useLayoutEffect(() => {
     if (present) search.current?.focus({ preventScroll: true });
   }, [present]);
@@ -61,13 +61,9 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
       onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }} />
     <div className="fk-multi-tools">
       <small aria-live="polite">已选 {value.length} 项</small>
-      <button type="button" disabled={!enabled.length} onClick={() => {
-        for (const option of enabled) {
-          if (all) selected.delete(option.id);
-          else selected.add(option.id);
-        }
-        onChange([...selected]);
-      }}>{all ? "取消全选匹配项" : "全选匹配项"}</button>
+      <button type="button" disabled={!enabled.length} onClick={() => onChange(changeSubset(value, enabled, !all))}>
+        {all ? "取消全选匹配项" : "全选匹配项"}
+      </button>
     </div>
     <div className="fk-multi-list">
       {visible.map(option => <label key={option.id}>
@@ -86,7 +82,8 @@ export function FlowMultiSelect({ name, ...props }: Choices & { name?: string })
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
   const open = expanded && !disabled;
-  const selected = options.filter(item => value.includes(item.id));
+  const ids = new Set(value);
+  const selected = options.filter(item => ids.has(item.id));
   useEffect(() => { if (disabled) expand(false); }, [disabled]);
   return <>
     <button type="button" className="fk-multi-trigger" ref={anchor} disabled={disabled}

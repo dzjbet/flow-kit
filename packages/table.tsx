@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
 import { FlowPagination, pageWindow, type Pagination } from "./pagination.js";
+import { changeSubset } from "./filters.js";
 
 export type FlowColumn<T> = {
   id: string;
@@ -41,20 +42,14 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
   const eligible = selection?.selectAll ? visible.filter(row => !selection.disabled?.(row)).map(rowKey) : [];
   const count = eligible.filter(id => selected.has(id)).length;
   return <>
-  <div className="fk-table" data-compact={compact}>
+  <div className="fk-table" data-compact={compact} data-selectable={!!selection}>
     <table aria-label={label}>
       <thead><tr>
         {selection && <th scope="col" aria-label="选择">
           {selection.selectAll && <input type="checkbox" aria-label="全选本页" disabled={!eligible.length}
             ref={el => { if (el) el.indeterminate = count > 0 && count < eligible.length; }}
             checked={count > 0 && count === eligible.length}
-            onChange={e => {
-              for (const id of eligible) {
-                if (e.currentTarget.checked) selected.add(id);
-                else selected.delete(id);
-              }
-              selection.onChange([...selected]);
-            }} />}
+            onChange={e => selection.onChange(changeSubset(selection.ids, eligible, e.currentTarget.checked))} />}
         </th>}
         {columns.map(column => {
           const active = sort?.id === column.id && column.compare;

@@ -15,12 +15,23 @@ export function toggleChoice(value: readonly string[], id: string) {
   return value.includes(id) ? value.filter(key => key !== id) : [...value, id];
 }
 
+/** Retain selected IDs outside this page or search result, including disabled items. */
+export function changeSubset(value: readonly string[], ids: readonly string[], checked: boolean) {
+  const next = new Set(value);
+  for (const id of ids) {
+    if (checked) next.add(id);
+    else next.delete(id);
+  }
+  return [...next];
+}
+
 /** The host defines the meaning of an empty selection and how filters combine. */
 export function FlowFilters({ label, options, value, onChange, disabled }: Choices) {
   const { transition, reduced } = useFlow("FlowFilters");
+  const ids = new Set(value);
   return <div className="fk-filters" role="group" aria-label={label}>
     {options.map(option => {
-      const selected = value.includes(option.id);
+      const selected = ids.has(option.id);
       return <motion.button type="button" key={option.id} aria-pressed={selected}
         disabled={disabled || option.disabled} initial={false}
         whileTap={reduced || disabled || option.disabled ? undefined : { scale: .96 }}
