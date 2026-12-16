@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Disc3, Heart } from "lucide-react";
-import { FlowGallery } from "../packages";
+import { useEffect, useState } from "react";
+import { Disc3, Heart, Download, Check, AudioLines, Radio } from "lucide-react";
+import { FlowGallery, FlowIsland, FlowIconMorph, FlowSelector } from "../packages";
 
 const records = [
   { id: "sun", title: "Afterglow", artist: "Mira Lane", mood: "Sunset pop", colors: ["#7d3480", "#ff866a", "#ffda93", "#411d56"] },
@@ -41,7 +41,55 @@ function Gallery() {
   </div>;
 }
 
+function Island() {
+  const [open, expand] = useState(false);
+  const [mode, select] = useState(0);
+  const [playing, play] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [paused, pause] = useState(false);
+  const complete = progress === 100;
+  useEffect(() => {
+    if (paused || complete || mode !== 1) return;
+    const timer = setInterval(() => setProgress(n => Math.min(100, n + 1)), 120);
+    return () => clearInterval(timer);
+  }, [paused, complete, mode]);
+  const title = ["Blue Hour", complete ? "下载完成" : paused ? "已暂停" : "正在下载", "已收藏"][mode];
+  const Icon = [AudioLines, complete ? Check : Download, Heart][mode];
+  return <div className="island-demo">
+    <div className="island-space">
+      <FlowIsland open={open} onChange={expand} title={title} icon={<Icon size={18} />}
+        status={[playing ? "播放中" : "暂停", `${progress}%`, "1 首"][mode]}>
+        <div className="island-line">
+          <div><Landscape record={records[mode === 0 ? 1 : 0]} /></div>
+          <span>{mode === 0 ? "Theo Vale" : "Afterglow"}<small>{["Ambient", "离线专辑", "我的收藏"][mode]}</small></span>
+          {mode === 0 ? <button aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
+            <FlowIconMorph kind="play" active={playing} size={18} />
+          </button> : mode === 1 ? <button onClick={() => {
+            if (complete) setProgress(0);
+            else pause(!paused);
+          }}>{complete ? "重试" : paused ? "继续" : "暂停"}</button>
+            : <button onClick={() => expand(false)}>收起</button>}
+        </div>
+        {mode === 1 && <progress aria-label="模拟下载" value={progress} max={100} />}
+      </FlowIsland>
+    </div>
+    <FlowSelector indicator="stretch" label="模拟状态" items={["播放", "下载", "收藏"]} value={mode} onChange={select} />
+    <small>模拟状态 · 切换场景时下载计时暂停</small>
+  </div>;
+}
+
 export const physics = [
+  {
+    id: "island", name: "灵动通知岛", api: "FlowIsland", icon: Radio, example: Island,
+    detail: "同一颗胶囊在播放、下载和收藏之间变形。点开它，操作当前任务。",
+    hint: "点胶囊展开 · 切到下载后暂停、继续 · Esc 收起",
+    code: `const [open, set] = useState(false);
+  const [paused, pause] = useState(false);
+  return <FlowIsland title="Blue Hour" icon="♫" status={paused ? "暂停" : "播放中"}
+    open={open} onChange={set}>
+    <button onClick={() => pause(!paused)}>{paused ? "继续" : "暂停"}</button>
+  </FlowIsland>;`,
+  },
   {
     id: "gallery", name: "共享元素唱片架", api: "FlowGallery", icon: Disc3, example: Gallery,
     detail: "点开一张唱片，封面与标题一起长成详情页。再点封面，回到原来的格子。",

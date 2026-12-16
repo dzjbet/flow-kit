@@ -361,6 +361,15 @@ h1 code {
     radial-gradient(ellipse at 50% 44%, var(--soft), transparent 75%),
     var(--bg);
 }
+.island-demo { width: min(100%, 344px); text-align: center }
+.island-space { height: 192px }
+.island-demo > small { display: block; margin-top: 14px; color: var(--muted); font-size: 12px }
+.island-line { display: flex; align-items: center; text-align: left; gap: 10px; font-size: 14px }
+.island-line > div { width: 54px; height: 54px; overflow: hidden; border-radius: 12px }
+.island-line small { display: block; margin-top: 4px }
+.island-line .landscape small { display: none }
+.island-line button { margin-left: auto; border-radius: 24px; background: #ffffff26; padding: 10px; font-size: 12px; display: grid }
+.island-demo progress { width: 100%; height: 7px; margin-top: 18px; accent-color: #8be8c1 }
 .record-demo { width: min(100%, 390px) }
 .landscape { height: 100%; position: relative; overflow: hidden }
 .landscape svg { width: 100%; height: 100%; display: block }
