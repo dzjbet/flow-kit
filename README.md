@@ -135,7 +135,7 @@ export function Quality() {
 
 - `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`，`size` 有 `small / regular / large`。
 - `FlowInput` 的 `ref` 指向原生输入框，`showCount` 按 `maxLength` 的 UTF-16 单位计数。业务校验与组合输入仍交给宿主。
-- [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，可选 `draggable`。拖动只预览，松手请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
+- [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，`draggable` 跟手拖动，`draggable="elastic"` 增加圆点拉伸、两端吸附感和底色渐变。拖动只预览，松手按原始位移是否过半请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
 - `FlowSelect` 仍以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
 - `FlowSlider` 的 `min / max / step` 默认 `0 / 100 / 1`，要求递增整数范围且正步长可整除跨度，宿主值应落在有效步点上。`marks` 只保留有效步点，指针在跨度 2% 内吸附；`snap={false}` 关闭吸附。`formatValue` 只变更读数与朗读，提交值始终为原始整数。
 

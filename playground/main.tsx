@@ -280,8 +280,10 @@ function Laboratory({
   const catalog = useRef<HTMLElement>(null);
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
-  const [variants, setVariants] = useState<Record<string, boolean>>({});
-  const enhanced = variants[id] ?? true;
+  const [variants, setVariants] = useState<Record<string, number>>({});
+  const choices = "compare" in demo ? demo.compare : undefined;
+  const variant = variants[id] ?? (choices ? choices.length - 1 : 1);
+  const enhanced = variant > 0;
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
   useEffect(() => setCode(false), [item]);
   useEffect(() => {
@@ -310,7 +312,7 @@ import "@flow-kit/react/style.css";
 ${composite ?? `import { useState } from "react";`}
 
 function Example() {
-  ${typeof demo.code === "function" ? demo.code(enhanced, indicator) : demo.code}
+  ${typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code}
 }
 
 export default function Demo() {
@@ -372,9 +374,9 @@ export default function Demo() {
                 try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
               }} />
           }
-          {"compare" in demo && demo.compare &&
-            <FlowSelector label="交互对比" items={demo.compare} value={enhanced ? 1 : 0}
-              onChange={index => setVariants({ ...variants, [id]: index === 1 })} />
+          {choices &&
+            <FlowSelector label="交互对比" items={choices} value={variant}
+              onChange={index => setVariants({ ...variants, [id]: index })} />
           }
           </div>
           </FlowProvider>
@@ -406,7 +408,7 @@ export default function Demo() {
             </header>
             <div className="canvas" hidden={code}>
               <FlowProvider config={config}>
-                <Example key={id + version} enhanced={enhanced} indicator={indicator} />
+                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} />
               </FlowProvider>
             </div>
             {code ? (

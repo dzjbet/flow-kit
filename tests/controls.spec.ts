@@ -55,6 +55,23 @@ test("select ignores offline options for mouse and keyboard", async ({ page }) =
   await expect(select).toHaveText("客厅音响");
 });
 
+test("elastic switch previews the midpoint without changing the accepted value", async ({ page }) => {
+  await page.goto("/#switch");
+  const toggle = page.getByRole("switch", { name: "新歌提醒" });
+  const box = (await toggle.boundingBox())!;
+  await page.mouse.move(box.x + 14, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 24, box.y + 14, { steps: 5 });
+  await expect(toggle.locator(".fk-switch-fill")).toHaveCSS("opacity", "0.5");
+  await expect.poll(async () => (await toggle.locator(".fk-knob").boundingBox())!.width).toBeGreaterThan(25);
+  await expect(toggle).not.toBeChecked();
+  await page.mouse.up();
+  await expect(toggle).toBeChecked();
+  await page.getByText("跟手拖动", { exact: true }).click();
+  await expect(toggle).toBeChecked();
+  await expect(toggle.locator(".fk-switch-fill")).toHaveCount(0);
+});
+
 test("switch drag is provisional, cancels with Escape, and releases exactly once", async ({ page }) => {
   await page.goto("/#switch");
   const toggle = page.getByRole("switch", { name: "自动播放" });

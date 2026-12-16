@@ -10,7 +10,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
   disabled?: boolean;
   name?: string;
   value?: string;
-  draggable?: boolean;
+  draggable?: boolean | "elastic";
 }) {
   const { transition, reduced } = useFlow("FlowSwitch");
   const gesture = useRef<{ id: number; start: number; moved: boolean } | null>(null);
@@ -29,9 +29,15 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
     return () => window.removeEventListener("blur", cancel);
   }, [preview === null]);
   const offset = (delta: number) => Math.max(0, Math.min(1, Number(checked) + delta / 20));
+  const elastic = draggable === "elastic";
+  const progress = preview ?? Number(checked);
+  const held = preview !== null && !reduced;
+  // Ease into the two stops visually; release still uses the unmodified midpoint.
+  const travel = elastic && held ? progress * progress * (3 - 2 * progress) : progress;
+  const stretch = elastic ? .24 + .18 * Math.sin(progress * Math.PI) : .14;
   return <>
     <button type="button" className="fk-switch" aria-label={label} role="switch"
-      aria-checked={checked} disabled={disabled} data-drag={draggable}
+      aria-checked={checked} disabled={disabled} data-drag={!!draggable} data-elastic={elastic}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return;
         skipClick.current = false;
@@ -74,8 +80,11 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
         if (e.detail && skipClick.current) return;
         onChange(!checked);
       }}>
+      {elastic && <motion.span className="fk-switch-fill" initial={false}
+        animate={{ opacity: travel }} transition={preview === null ? transition : { duration: 0 }} />}
       <motion.span className="fk-knob" initial={false}
-        animate={{ x: `${100 * (preview ?? Number(checked))}%`, scaleX: preview !== null && !reduced ? 1.14 : 1 }}
+        style={{ originX: elastic ? travel : .5 }}
+        animate={{ x: `${100 * travel}%`, scaleX: held ? 1 + stretch : 1, scaleY: held && elastic ? .96 : 1 }}
         transition={preview === null ? transition : { ...transition, x: { duration: 0 } }} />
     </button>
     {name && checked && <input type="hidden" name={name} value={value} disabled={disabled} />}

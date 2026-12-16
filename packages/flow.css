@@ -824,9 +824,12 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 }
 .fk-switch[data-drag=true] { touch-action: pan-y; user-select: none }
 .fk-switch:disabled { opacity: .55; cursor: not-allowed }
-.fk-switch[aria-checked="true"] {
+.fk-switch[aria-checked="true"]:not([data-elastic=true]) {
   background: var(--fk-color);
 }
+.fk-switch[data-elastic=true] { position: relative; transition: none }
+.fk-switch-fill { position: absolute; inset: 0; background: var(--fk-color); border-radius: inherit }
+.fk-switch[data-elastic=true] .fk-knob { position: relative }
 .fk-knob {
   display: block;
   width: 20px;

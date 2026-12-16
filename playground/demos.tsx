@@ -186,7 +186,7 @@ function Segments({ indicator }: { indicator: IndicatorStyle }) {
     </div>
   );
 }
-function Switches({ enhanced }: { enhanced: boolean }) {
+function Switches({ variant }: { variant: number }) {
   const [values, set] = useState([true, false, true]);
   return (
     <div className="demo-card switches">
@@ -198,7 +198,7 @@ function Switches({ enhanced }: { enhanced: boolean }) {
             <Icon />
             {label}
             <FlowSwitch
-              draggable={enhanced}
+              draggable={variant === 2 ? "elastic" : variant === 1}
               label={label}
               checked={values[i]}
               onChange={(v) => set(values.map((old, j) => (i === j ? v : old)))}
@@ -481,11 +481,11 @@ export const demos = [
     api: "FlowSwitch",
     icon: ToggleRight,
     example: Switches,
-    compare: ["点按", "跟手拖动"],
-    detail: "按住圆点向另一侧拖动，松手才改变状态。也可以直接点按。",
+    compare: ["点按", "跟手拖动", "软糖"],
+    detail: "按住圆点慢慢拖过中线，观察圆点拉伸和底色变化。松手才切换，也可以直接点按。",
     hint: "向左右拖动 · 反向拖回或按 Esc 取消 · 空格切换",
-    code: (enhanced: boolean) => `const [checked, set] = useState(true);
-  return <FlowSwitch${enhanced ? " draggable" : ""} name="autoplay" label="自动播放" checked={checked} onChange={set} />;`,
+    code: (enhanced: boolean, _: IndicatorStyle, variant: number) => `const [checked, set] = useState(true);
+  return <FlowSwitch${variant === 2 ? ' draggable="elastic"' : enhanced ? " draggable" : ""} name="autoplay" label="自动播放" checked={checked} onChange={set} />;`,
   },
   {
     id: "press",
