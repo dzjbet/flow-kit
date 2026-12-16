@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+test("filters combine without shifting other options and preserve disabled choices", async ({ page }) => {
+  await page.goto("/#filters");
+  const button = (name: string) => page.getByRole("button", { name });
+  const jazz = button("爵士");
+  const position = await jazz.boundingBox();
+  await button("流行").click();
+  await jazz.press("Space");
+  await expect(page.getByRole("status")).toContainText("33 首");
+  await expect(button("摇滚")).toBeDisabled();
+  await expect.poll(() => jazz.boundingBox()).toEqual(position);
+  await button("清除筛选").click();
+  await expect(page.getByRole("status")).toContainText("47 首");
+});
+
 test("search holds composition, flushes Enter once and cancels stale text", async ({ page }) => {
   await page.goto("/#search");
   const field = page.getByRole("textbox");

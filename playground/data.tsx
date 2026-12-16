@@ -1,6 +1,21 @@
 import { useState } from "react";
-import { PanelsTopLeft, Search } from "lucide-react";
-import { FlowPagination, FlowSearch } from "../packages";
+import { PanelsTopLeft, Search, SlidersHorizontal } from "lucide-react";
+import { FlowPagination, FlowSearch, FlowFilters } from "../packages";
+
+function Filters() {
+  const [ids, set] = useState<string[]>([]);
+  const options = [
+    { id: "ambient", label: "氛围", count: 14 }, { id: "pop", label: "流行", count: 25 },
+    { id: "jazz", label: "爵士", count: 8 }, { id: "rock", label: "摇滚", count: 0, disabled: true },
+  ];
+  const total = options.reduce((n, item) => n + (!ids.length || ids.includes(item.id) ? item.count : 0), 0);
+  return <div className="demo-card">
+    <h3>按风格筛选</h3>
+    <FlowFilters label="音乐风格" options={options} value={ids} onChange={set} />
+    <p role="status" className="data-summary">匹配 {total} 首 · {ids.length ? `已选 ${ids.length} 种` : "全部风格"}</p>
+    <button className="reset-filter" disabled={!ids.length} onClick={() => set([])}>清除筛选</button>
+  </div>;
+}
 
 function SearchDemo() {
   const [value, set] = useState("");
@@ -26,6 +41,15 @@ function Pages() {
 }
 
 export const data = [
+  {
+    id: "filters", name: "组合筛选", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
+    detail: "点选多个风格，计数立即更新。勾选位置提前保留，连续操作时按钮不跳动。",
+    hint: "重复点按取消 · 空格切换 · 清除筛选恢复全部",
+    code: `const [ids, set] = useState<string[]>([]);
+  return <FlowFilters label="音乐风格" options={[
+    { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
+  ]} value={ids} onChange={set} />;`,
+  },
   {
     id: "search", name: "即时搜索", api: "FlowSearch", icon: Search, example: SearchDemo,
     detail: "输入立即显示，停顿 250ms 后查询。中文组词期间等待选词完成。",

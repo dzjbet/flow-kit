@@ -396,6 +396,8 @@ h1 code {
   width: 100%; margin-top: 16px; padding: 12px; border-radius: 14px;
   color: var(--accent); background: var(--soft); font-size: 14px;
 }
+.reset-filter { color: var(--accent); font-size: 13px }
+.reset-filter:disabled { opacity: .5 }
 .search-results { min-height: 135px; font-size: 14px; line-height: 44px }
 .search-results > div { border-top: 1px solid var(--line) }
 .table-summary { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px }

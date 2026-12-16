@@ -26,6 +26,7 @@ export { ToastStack, type FlowToast } from "./toast.js";
 export { FlowSelect } from "./select.js";
 export { FlowInput } from "./input.js";
 export { FlowSearch } from "./search.js";
+export { FlowFilters, type FlowOption } from "./filters.js";
 export { FlowTable, type FlowColumn } from "./table.js";
 export { FlowPagination, type Pagination } from "./pagination.js";
 export { FlowCard } from "./card.js";
