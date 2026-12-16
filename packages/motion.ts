@@ -12,6 +12,7 @@ export const defaults: FlowConfig = presets.B;
 const profiles: Record<string, [number, number, number]> = {
   FlowGallery: [.94, 1.12, 1.15],
   FlowIsland: [1.12, .96, .98],
+  FlowDock: [1.58, 1.06, .71],
   FlowIconMorph: [1.4, 1.1, .75],
   FlowSelect: [1.55, 1.23, .68],
   FlowSelector: [1.24, 1.08, .84],

@@ -1,5 +1,26 @@
 import { test, expect } from "@playwright/test";
 
+test("dock lifts neighbours without moving hit targets or activating on preview", async ({ page }) => {
+  await page.goto("/#dock");
+  const buttons = page.locator(".fk-dock button");
+  const radio = buttons.nth(1);
+  const before = (await radio.boundingBox())!;
+  const scale = (i: number) => buttons.nth(i).locator("span").evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).a);
+  await radio.hover();
+  await expect.poll(() => scale(1)).toBeGreaterThan(1.35);
+  await expect.poll(() => scale(0)).toBeGreaterThan(1.1);
+  expect(await radio.boundingBox()).toEqual(before);
+  await expect(buttons.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await radio.press("ArrowLeft");
+  await expect(buttons.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await buttons.last().hover();
+  await expect.poll(() => scale(4)).toBe(1);
+});
+
 test("island preserves paused progress across scenes and restores focus", async ({ page }) => {
   await page.goto("/#island");
   const control = page.locator(".fk-island > button");

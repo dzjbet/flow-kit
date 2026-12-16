@@ -361,6 +361,21 @@ h1 code {
     radial-gradient(ellipse at 50% 44%, var(--soft), transparent 75%),
     var(--bg);
 }
+.dock-demo { width: min(100%, 390px); padding-inline: 8px }
+.dock-readout { display: grid; justify-items: center; gap: 9px; margin-bottom: 76px }
+.dock-readout > span { color: var(--accent) }
+.dock-readout svg { width: 40px; height: 40px; stroke-width: 1.5 }
+.dock-readout small { color: var(--muted); font-size: 13px }
+.dock-demo .fk-dock button:nth-child(1) { --hue: #697bea }
+.dock-demo .fk-dock button:nth-child(2) { --hue: #1eaaa0 }
+.dock-demo .fk-dock button:nth-child(3) { --hue: #9955de }
+.dock-demo .fk-dock button:nth-child(4) { --hue: #f08b3f }
+.dock-demo .fk-dock button:nth-child(5) { --hue: #e74979 }
+.dock-demo .fk-dock button > span {
+  color: white; background: linear-gradient(145deg, color-mix(in srgb, var(--hue), white 26%), var(--hue) 70%);
+  box-shadow: inset 0 1px 2px #ffffff66, 0 5px 12px color-mix(in srgb, var(--hue) 25%, transparent);
+}
+.dock-demo .fk-dock svg { width: 53%; height: 53% }
 .island-demo { width: min(100%, 344px); text-align: center }
 .island-space { height: 192px }
 .island-demo > small { display: block; margin-top: 14px; color: var(--muted); font-size: 12px }

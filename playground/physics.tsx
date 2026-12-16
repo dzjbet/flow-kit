@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Disc3, Heart, Download, Check, AudioLines, Radio } from "lucide-react";
-import { FlowGallery, FlowIsland, FlowIconMorph, FlowSelector } from "../packages";
+import { Disc3, Heart, Download, Check, AudioLines, Radio, Headphones, Sliders, PanelsTopLeft } from "lucide-react";
+import { FlowGallery, FlowIsland, FlowIconMorph, FlowSelector, FlowDock } from "../packages";
 
 const records = [
   { id: "sun", title: "Afterglow", artist: "Mira Lane", mood: "Sunset pop", colors: ["#7d3480", "#ff866a", "#ffda93", "#411d56"] },
@@ -78,7 +78,35 @@ function Island() {
   </div>;
 }
 
+const tools = [
+  { id: "music", label: "音乐", icon: <Headphones />, note: "Blue Hour · Theo Vale" },
+  { id: "radio", label: "电台", icon: <Radio />, note: "FM 94.6 · Night Drive" },
+  { id: "album", label: "唱片", icon: <Disc3 />, note: "Afterglow · Mira Lane" },
+  { id: "mix", label: "混音", icon: <Sliders />, note: "Stereo · 96 kHz" },
+  { id: "likes", label: "收藏", icon: <Heart />, note: "Soft Focus · June Park" },
+];
+function StudioDock() {
+  const [value, set] = useState("album");
+  const tool = tools.find(item => item.id === value)!;
+  return <div className="dock-demo">
+    <div className="dock-readout" aria-live="polite">
+      <span>{tool.icon}</span><strong>{tool.label}</strong><small>{tool.note}</small>
+    </div>
+    <FlowDock label="工作室工具" items={tools} value={value} onChange={set} />
+  </div>;
+}
+
 export const physics = [
+  {
+    id: "dock", name: "磁吸 Dock", api: "FlowDock", icon: PanelsTopLeft, example: StudioDock,
+    detail: "横向扫过工具栏，图标依距离抬起并向两侧让位。点击才切换工具。",
+    hint: "从左到右慢慢扫过 · 试试停在两个图标之间 · 方向键 + 回车",
+    code: `const [value, set] = useState("a");
+  return <FlowDock label="工具" value={value} onChange={set} items={[
+    {id:"a", label:"音乐", icon:"♫"}, {id:"b", label:"唱片", icon:"◎"},
+    {id:"c", label:"收藏", icon:"♡"}, {id:"d", label:"设置", icon:"⚙"}
+  ]} />;`,
+  },
   {
     id: "island", name: "灵动通知岛", api: "FlowIsland", icon: Radio, example: Island,
     detail: "同一颗胶囊在播放、下载和收藏之间变形。点开它，操作当前任务。",

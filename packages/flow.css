@@ -39,6 +39,25 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-dock {
+  display: flex; isolation: isolate; border-radius: 24px;
+  background: var(--flow-surface, white); box-shadow: 0 8px 24px #18143415;
+  outline: 1px solid var(--flow-border, #dedee9);
+}
+.fk-dock > button {
+  position: relative; flex: 1; min-width: 0; min-height: 44px; border: 0; padding: 10px 0 15px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+  display: grid; place-items: center; grid-template-columns: 100%; border-radius: 18px;
+}
+.fk-dock > button:hover, .fk-dock > button:focus-visible { z-index: 1 }
+.fk-dock > button[aria-pressed=true]::after {
+  content: ""; position: absolute; bottom: 5px; border-radius: 50%;
+  width: 5px; height: 5px; background: var(--flow-accent, #6850ed);
+}
+.fk-dock > button > span {
+  display: grid; place-items: center; width: min(78%, 54px); aspect-ratio: 1; pointer-events: none;
+  border-radius: 27%; background: var(--flow-soft, #f1efff); color: var(--flow-accent, #6850ed);
+}
 .fk-island {
   width: fit-content; max-width: 100%; overflow: hidden; background: #111117; color: white;
   box-shadow: 0 10px 30px #10102126; margin-inline: auto;
