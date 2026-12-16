@@ -25,7 +25,8 @@
 
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
 `snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
-`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），
+`BottomSheet` 的 `snap` 为 0/1/2（关/半/全）。`depth` 只缩放显式传入的 `background`，
+全高时从列表顶部下拉最多退到半高，不直接关闭。
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
 弹窗和抽屉用 `footer` 固定操作，禁用 `dismissible` 时必须提供明确退出路径。通知的 `duration`
 只触发移除请求，`action` 单独处理撤销。`FlowTooltip` 给可聚焦元素补充文本，关键操作不可仅靠悬停。
@@ -38,12 +39,13 @@
 `FlowGallery` 的短网格用稳定 ID 选中，null 返回。`FlowIsland` 只展示宿主任务。
 两者收起时卸载详情，持续任务与需保留的数据放在外层。
 `FlowDock` 和 `FlowButton magnetic` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
-导航与分段默认先试 `stretch`；多级 `FlowDisclosure` 各层独立受控，Esc 由内向外收起。
+导航与分段默认先试 `stretch`；多级 `FlowDisclosure spatial` 各层独立受控，Esc 由内向外收起。
 `FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；适合短表，悬停不移动行。
 先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端分页单独接 `FlowPagination`，
 不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`
 使用稳定选项 ID；筛选不丢失不可见项。`SortableTree` 折叠仅改变可见行，移动要保留整个子树。
-`SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions elastic` 提供越界阻力，滑开仅展示按钮。
+`SortableTree magnetic` 横向改变一级，悬停临时展开，松手后才请求展开目标路径。
+仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions elastic` 提供越界阻力，滑开仅展示按钮。
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`
 使用非交互封面，分别用于就地展开和两视图切换；后者保持两页挂载，宿主负责暂停隐藏页的业务订阅。
 

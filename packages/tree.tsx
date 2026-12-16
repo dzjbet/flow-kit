@@ -32,30 +32,30 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   const base = useMemo(() => flatten(items, collapsed), [items, collapsed]);
   const [drag, setDrag] = useState<{
     pointer: number; source: TreeItem; start: number; startX: number; offset: number; slot: number;
-    destination: Target | null; snapshot: Entry[]; opened: string[];
+    destination: Target | null; snapshot: Entry[]; opened: Set<string>;
     top: number; anchor: number; shift: number; lastX: number;
   } | null>(null);
   const [message, announce] = useState("");
   const active = drag?.snapshot === base ? drag : null;
   const opened = active?.opened;
-  const rows = useMemo(() => opened?.length
-    ? flatten(items, new Set([...collapsed].filter(id => !opened.includes(id)))) : base,
+  const rows = useMemo(() => opened?.size
+    ? flatten(items, new Set([...collapsed].filter(id => !opened.has(id)))) : base,
     [items, collapsed, base, opened]);
   const source = active ? rows.findIndex(row => row.item === active.source) : -1;
   const end = active ? subtreeEnd(source) : -1;
   const hover = active?.destination?.parent;
   const peek = magnetic && active && Math.abs(active.offset) > 4 &&
-    hover?.children?.length && collapsed.has(hover.id) && !opened?.includes(hover.id)
+    hover?.children?.length && collapsed.has(hover.id) && !opened?.has(hover.id)
     ? hover.id : null;
   useEffect(() => {
     if (!peek) return;
     const timer = setTimeout(() => setDrag(g => g?.destination?.parent?.id === peek
-      ? { ...g, opened: [...g.opened, peek] } : g), 440);
+      ? { ...g, opened: new Set(g.opened).add(peek) } : g), 440);
     return () => clearTimeout(timer);
   }, [peek]);
   // New visible rows can shift both the source index and the container itself.
   useLayoutEffect(() => {
-    if (!opened?.length) return;
+    if (!opened?.size) return;
     const top = root.current!.getBoundingClientRect().top + source * pitch;
     setDrag(g => g ? { ...g, shift: g.top - top } : null);
   }, [opened, source]);
@@ -95,9 +95,10 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
       return next;
     }
     onChange(rebuild(items, null));
-    if (collapse && target.parent && (opened?.length || collapsed.has(target.parent.id))) {
+    if (collapse && target.parent && (opened?.size || collapsed.has(target.parent.id))) {
+      const parents = new Map(rows.map(row => [row.item, row.parent]));
       const path = new Set<string>();
-      for (let node: TreeItem | null = target.parent; node; node = rows.find(r => r.item === node)?.parent ?? null)
+      for (let node: TreeItem | null = target.parent; node; node = parents.get(node) ?? null)
         path.add(node.id);
       const next = collapse.ids.filter(id => !path.has(id));
       if (next.length !== collapse.ids.length) collapse.onChange(next);
@@ -140,18 +141,18 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   const tactile = magnetic && !reduced;
   return <div className="fk-tree" ref={root} role="list">
     <span role="status" className="fk-sr">{message}</span>
-    {active?.destination && <motion.div className="fk-tree-line" initial={false} transition={transition}
+    {active?.destination && <motion.div className="fk-tree-line" initial={false} transition={tactile ? transition : { duration: 0 }}
       animate={{ left: magnetic ? level * 18 : 0, top: active.slot * pitch }} />}
     {rows.map((row, i) => {
       const { item, depth, parent, index } = row;
       const held = active && source === i;
       const moving = active && i >= source && i < end;
-      const folded = collapsed.has(item.id) && !opened?.includes(item.id);
+      const folded = collapsed.has(item.id) && !opened?.has(item.id);
       const siblings = parent?.children ?? items;
       const gap = active?.destination && !reduced ? (i < active.slot ? -1 : 1) *
         (magnetic ? Math.max(0, 13 - 6 * Math.abs(i + .5 - active.slot)) : 4) : 0;
       const lifted = moving && tactile;
-      return <motion.div key={item.id} role="listitem" layout={reduced || moving ? false : "position"}
+      return <motion.div key={item.id} role="listitem" layout={reduced ? false : "position"}
         className="fk-branch" data-target={destination?.parent === item} data-lifted={!!lifted}
         style={{ paddingLeft: depth * 18, height: pitch, zIndex: moving ? 2 : 0,
           originX: lifted ? active.anchor : .5, originY: lifted ? .5 + source - i : .5 }}
@@ -161,7 +162,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
           rotate: lifted ? (.5 - active.anchor) * 2.4 : 0,
           scale: lifted ? 1.02 : 1, opacity: moving ? magnetic ? .92 : .78 : 1,
         }}
-        transition={moving ? { ...transition, y: { duration: 0 } } : transition}>
+        transition={moving ? { ...transition, y: { duration: 0 }, layout: { duration: 0 } } : transition}>
         <button type="button" aria-label={`移动 ${item.label}`}
           onPointerDown={e => {
             if (!e.isPrimary || e.button !== 0 || active) return;
@@ -169,7 +170,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
             const box = root.current!.getBoundingClientRect();
             setDrag({ pointer: e.pointerId, start: e.clientY, startX: e.clientX, source: item, snapshot: base,
               top: box.top + i * pitch, anchor: (e.clientX - box.left) / box.width, shift: 0, lastX: e.clientX,
-              offset: 0, slot: -1, destination: null, opened: [] });
+              offset: 0, slot: -1, destination: null, opened: new Set() });
           }}
           onPointerMove={e => {
             if (held && active.pointer === e.pointerId)
@@ -178,7 +179,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
           onPointerUp={e => {
             if (!held || active.pointer !== e.pointerId) return;
             // Opening a group under a stationary pointer must not change the proposed drop.
-            const stationary = active.opened.length && active.lastX === e.clientX && active.offset === e.clientY - active.start;
+            const stationary = active.opened.size && active.lastX === e.clientX && active.offset === e.clientY - active.start;
             const { destination } = stationary ? active : preview(e.clientX, e.clientY);
             setDrag(null);
             if (destination && (Math.abs(e.clientY - active.start) > 4 ||
