@@ -125,6 +125,11 @@ test("pager has a bounded window and a short last page", async ({ page }) => {
   await expect(pager.getByRole("button")).toHaveCount(7);
   await expect(pager.getByLabel("上一页")).toBeDisabled();
   await pager.getByLabel("第 4 页").click();
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "ArrowRight", "ArrowLeft"]) {
+    await page.keyboard.press(key);
+  }
+  await expect(pager.getByLabel("第 5 页")).toBeFocused();
+  await expect(pager.locator(".fk-page-window button")).toHaveText(["3", "4", "5", "6", "7"]);
   await page.keyboard.press("End");
   await expect(pager.getByLabel("下一页")).toBeDisabled();
   await expect(pager.getByLabel("第 24 页")).toBeFocused();

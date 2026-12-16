@@ -44,12 +44,12 @@ function SearchDemo() {
   </div>;
 }
 
-function Pages() {
+function Pages({ enhanced }: { enhanced: boolean }) {
   const [page, set] = useState(1);
   return <div className="demo-card">
     <h3>收听历史</h3>
     <p className="data-summary" aria-live="polite">第 {(page - 1) * 10 + 1}–{Math.min(page * 10, 236)} 条 · 共 236 条</p>
-    <FlowPagination total={236} pageSize={10} page={page} onChange={set} />
+    <FlowPagination sliding={enhanced} total={236} pageSize={10} page={page} onChange={set} />
   </div>;
 }
 
@@ -86,9 +86,10 @@ export const data = [
   },
   {
     id: "pagination", name: "分页", api: "FlowPagination", icon: PanelsTopLeft, example: Pages,
-    detail: "始终只显示最多五个连续页码，选中块跟随当前页拉伸。",
+    compare: ["标准", "连续滑窗"],
+    detail: "翻到第 4 页以后连续前进，再往回翻。页码沿窗口滑动，选中块指向当前页。",
     hint: "连续翻页 · ← → 切换 · Home / End 直达首尾",
-    code: `const [page, set] = useState(1);
-  return <FlowPagination total={236} pageSize={10} page={page} onChange={set} />;`,
+    code: (enhanced: boolean) => `const [page, set] = useState(1);
+  return <FlowPagination${enhanced ? " sliding" : ""} total={236} pageSize={10} page={page} onChange={set} />;`,
   },
 ];

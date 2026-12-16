@@ -321,6 +321,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   font: inherit; background: transparent; color: inherit; padding: 0; cursor: pointer;
 }
 .fk-pagination > button { flex: none; font-size: 22px }
+.fk-page-window[data-sliding=true] { overflow: clip }
+.fk-page-window[data-sliding=true] button { outline-offset: -3px }
+.fk-page-window button span { display: block; pointer-events: none }
 .fk-pagination button:disabled { opacity: .4; cursor: default }
 .fk-pagination button[aria-current] { color: var(--flow-accent, #6850ed); font-weight: 650 }
 .fk-table {
