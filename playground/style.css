@@ -519,13 +519,6 @@ h1 code {
   padding: 20px;
 }
 .wheel-demo h3 { margin-bottom: 12px }
-.wheel-demo .fk-selector {
-  border-radius: 12px;
-  background: var(--tile);
-  margin-bottom: 12px;
-  font-size: 13px;
-}
-.wheel-demo .fk-selector button { min-height: 36px }
 .wheel-demo .fk-wheel { font-size: 18px }
 .wheel-demo .quality {
   border-top: 1px solid var(--line);

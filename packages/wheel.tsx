@@ -34,12 +34,11 @@ function resist(position: number, limit: number) {
   return limit + extra / (2 + Math.abs(extra) / pitch);
 }
 
-export function WheelPicker({ items, label, value, onChange, feel = "classic" }: {
+export function WheelPicker({ items, label, value, onChange }: {
   items: readonly string[];
   label: string;
   value: number;
   onChange: (index: number) => void;
-  feel?: "classic" | "inertia";
 }) {
   const { transition, reduced } = useFlow();
   const node = useRef<HTMLDivElement>(null);
@@ -51,8 +50,7 @@ export function WheelPicker({ items, label, value, onChange, feel = "classic" }:
   const shift = useTransform(y, (position) => position / pitch);
   const last = items.length - 1;
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
-  const refined = feel === "inertia";
-  const elastic = refined && !reduced;
+  const elastic = !reduced;
   // B coasts for 180ms per decay interval. Bound extreme custom settings.
   const coastSeconds = "mass" in transition
     ? Math.max(.09, Math.min(.30, 5.4 * transition.mass / transition.damping))
@@ -92,7 +90,7 @@ export function WheelPicker({ items, label, value, onChange, feel = "classic" }:
       clearTimeout(timer.current);
       y.stop();
     };
-  }, [value, last, release, refined, reduced, y]);
+  }, [value, last, release, elastic, y]);
 
   useLayoutEffect(() => {
     const el = node.current;
@@ -174,7 +172,7 @@ export function WheelPicker({ items, label, value, onChange, feel = "classic" }:
       onPointerMove={(e) => {
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
-        if (refined) sample(g, e.clientY, e.timeStamp);
+        sample(g, e.clientY, e.timeStamp);
         const raw = g.origin + e.clientY - g.start;
         const limit = -pitch * clamp(-raw / pitch);
         y.set(elastic ? resist(raw, limit) : limit);
@@ -183,27 +181,21 @@ export function WheelPicker({ items, label, value, onChange, feel = "classic" }:
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
         grab.current = null;
-        const box = e.currentTarget.getBoundingClientRect();
-        if (refined) {
-          if (!g.moved && Math.abs(e.clientY - g.start) < 4) {
-            const offset = g.braking ? 0 : e.clientY - box.top - box.height / 2;
-            // Invert the cylinder projection so the visible row is the tap target.
-            const rows = elastic ? Math.asin(offset / radius) / radians : offset / pitch;
-            choose(Math.max(-2, Math.min(2, rows)) - y.get() / pitch);
-            return;
-          }
-          if (e.clientY !== g.lastY) sample(g, e.clientY, e.timeStamp);
-          const age = Math.max(0, e.timeStamp - g.time);
-          const speed = g.velocity * Math.max(0, 1 - age / 85);
-          const beyond = y.get() > 0 || y.get() < -last * pitch;
-          const velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
-          const travel = Math.max(-12 * pitch, Math.min(12 * pitch, velocity * coastSeconds));
-          choose(-(y.get() + travel) / pitch, velocity);
+        if (!g.moved && Math.abs(e.clientY - g.start) < 4) {
+          const box = e.currentTarget.getBoundingClientRect();
+          const offset = g.braking ? 0 : e.clientY - box.top - box.height / 2;
+          // Invert the cylinder projection so the visible row is the tap target.
+          const rows = elastic ? Math.asin(offset / radius) / radians : offset / pitch;
+          choose(Math.max(-2, Math.min(2, rows)) - y.get() / pitch);
           return;
         }
-        const tap = Math.abs(e.clientY - g.start) < 4;
-        const coast = reduced ? 0 : Math.max(-4 * pitch, Math.min(4 * pitch, y.getVelocity() * .12));
-        choose(((tap ? e.clientY - box.top - box.height / 2 : -coast) - y.get()) / pitch);
+        if (e.clientY !== g.lastY) sample(g, e.clientY, e.timeStamp);
+        const age = Math.max(0, e.timeStamp - g.time);
+        const speed = g.velocity * Math.max(0, 1 - age / 85);
+        const beyond = y.get() > 0 || y.get() < -last * pitch;
+        const velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
+        const travel = Math.max(-12 * pitch, Math.min(12 * pitch, velocity * coastSeconds));
+        choose(-(y.get() + travel) / pitch, velocity);
       }}
       onLostPointerCapture={(e) => {
         if (grab.current?.id !== e.pointerId) return;

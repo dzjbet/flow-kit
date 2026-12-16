@@ -200,7 +200,6 @@ function Laboratory({
 }) {
   const reduced = useReducedMotion();
   const [id, setId] = useState(() => location.hash === "#wheel" ? "wheel" : "sort");
-  const [refined, setRefined] = useState(true);
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
   const demo = demos.find((d) => d.id === id)!;
@@ -211,7 +210,7 @@ import { FlowProvider, ${demo.api} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 
 function Example() {
-  ${typeof demo.code === "function" ? demo.code(refined) : demo.code}
+  ${demo.code}
 }
 
 export default function Demo() {
@@ -288,7 +287,7 @@ export default function Demo() {
             </header>
             <div className="canvas" hidden={code}>
               <FlowProvider config={config}>
-                <Example key={id + version} refined={refined} setRefined={setRefined} />
+                <Example key={id + version} />
               </FlowProvider>
             </div>
             {code ? (

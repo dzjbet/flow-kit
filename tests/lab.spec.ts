@@ -97,19 +97,6 @@ test("wheel snaps, cancels and respects bounds", async ({ page }) => {
   await expect(wheel).toHaveAttribute("aria-valuetext", "10 分钟");
 });
 
-test("wheel comparison preserves the chosen time and exports the displayed feel", async ({ page }) => {
-  await page.goto("/#wheel");
-  const wheel = page.getByRole("spinbutton");
-  await wheel.press("ArrowDown");
-  for (const [name, feel] of [["V1 · 原版", "classic"], ["V2 · 精修", "inertia"]]) {
-    await page.getByRole("button", { name }).click();
-    await expect(wheel).toHaveAttribute("aria-valuetext", "35 分钟");
-    await page.getByRole("button", { name: "代码", exact: true }).click();
-    await expect(page.locator("pre")).toContainText(`feel="${feel}"`);
-    await page.getByRole("button", { name: "预览", exact: true }).click();
-  }
-});
-
 test("wheel drum projects by distance, follows the finger and accepts a foreshortened tap", async ({ page }) => {
   await page.goto("/#wheel");
   const wheel = page.getByRole("spinbutton");
@@ -133,7 +120,7 @@ test("wheel drum projects by distance, follows the finger and accepts a foreshor
   await expect(wheel).toHaveAttribute("aria-valuetext", "40 分钟");
 });
 
-test("wheel V2 fling can be caught mid-flight without selecting the finger's row", async ({ page }) => {
+test("wheel fling can be caught mid-flight without selecting the finger's row", async ({ page }) => {
   await page.goto("/#wheel");
   const wheel = page.getByRole("spinbutton");
   const box = (await wheel.boundingBox())!;
@@ -158,7 +145,7 @@ test("wheel V2 fling can be caught mid-flight without selecting the finger's row
   await expect.poll(offset).toBeCloseTo(-42 * Math.round(-caught / 42), 0);
 });
 
-test("wheel V2 resists overscroll and does not fling after holding still", async ({ page }) => {
+test("wheel resists overscroll and does not fling after holding still", async ({ page }) => {
   await page.goto("/#wheel");
   const wheel = page.getByRole("spinbutton");
   const box = (await wheel.boundingBox())!;
@@ -182,18 +169,16 @@ test("wheel V2 resists overscroll and does not fling after holding still", async
   await expect(wheel).toHaveAttribute("aria-valuenow", "2");
 });
 
-test("wheel fine scrolling settles once and is cancelled by changing versions", async ({ page }) => {
+test("wheel fine scrolling settles once and is cancelled by Escape", async ({ page }) => {
   await page.goto("/#wheel");
   const wheel = page.getByRole("spinbutton");
   await wheel.hover();
   await page.mouse.wheel(0, 16);
   await page.mouse.wheel(0, 16);
   await expect(wheel).toHaveAttribute("aria-valuenow", "6");
-  await wheel.evaluate((el) => {
-    el.dispatchEvent(new WheelEvent("wheel", { deltaY: 35, cancelable: true }));
-    document.querySelectorAll<HTMLButtonElement>(".wheel-demo .fk-selector button")[0].click();
-  });
-  await expect(page.getByRole("button", { name: "V1 · 原版" })).toHaveAttribute("aria-pressed", "true");
+  await wheel.focus();
+  await page.mouse.wheel(0, 35);
+  await wheel.press("Escape");
   await page.waitForTimeout(140);
   await expect(wheel).toHaveAttribute("aria-valuenow", "6");
 });
