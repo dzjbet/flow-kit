@@ -783,6 +783,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   min-height: 46px;
 }
 .fk-button { position: relative }
+.fk-button[data-tilt=true] { perspective: 360px }
 .fk-button[data-size=small] .fk-button-face { padding: 8px 14px; font-size: .875em; border-radius: 9px }
 .fk-button[data-size=large] .fk-button-face { padding: 17px 34px; font-size: 1.0625em }
 .fk-button[data-variant=secondary] .fk-button-face,

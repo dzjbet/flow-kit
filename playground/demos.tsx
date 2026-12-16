@@ -210,7 +210,7 @@ function Switches({ variant }: { variant: number }) {
     </div>
   );
 }
-function Press({ enhanced }: { enhanced: boolean }) {
+function Press({ variant }: { variant: number }) {
   const [added, set] = useState(false);
   const [loading, busy] = useState(false);
   return (
@@ -221,7 +221,7 @@ function Press({ enhanced }: { enhanced: boolean }) {
       </div>
       <strong>Soft Focus</strong>
       <small>June Park</small>
-      <FlowButton magnetic={enhanced} loading={loading} onClick={() => set(!added)}>
+      <FlowButton magnetic={variant === 2 ? "tilt" : variant === 1} loading={loading} onClick={() => set(!added)}>
         {added ? (
           <>
             <Check size={18} />
@@ -492,13 +492,13 @@ export const demos = [
     api: "FlowButton",
     icon: MousePointerClick,
     example: Press,
-    compare: ["经典", "磁性"],
-    detail: "鼠标在按钮内轻扫，表面靠近指针。按下时微微下沉，松开回弹。",
+    compare: ["经典", "磁性", "局部按压"],
+    detail: "分别按住按钮的左上角和右下角，感受表面向落指处倾斜。松开回弹，拖出取消。",
     hint: "沿按钮四角移动 · 按住拖出取消 · 也可以按空格",
-    code: (enhanced: boolean) => `const [added, set] = useState(false);
+    code: (enhanced: boolean, _: IndicatorStyle, variant: number) => `const [added, set] = useState(false);
   const [loading, busy] = useState(false);
   return <>
-    <FlowButton${enhanced ? " magnetic" : ""} loading={loading} onClick={() => set(!added)}>
+    <FlowButton${variant === 2 ? ' magnetic="tilt"' : enhanced ? " magnetic" : ""} loading={loading} onClick={() => set(!added)}>
       {added ? "已收藏" : "加入收藏"}
     </FlowButton>
     <FlowButton variant="secondary" size="small" onClick={() => busy(!loading)}>

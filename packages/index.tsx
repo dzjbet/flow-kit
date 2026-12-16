@@ -196,26 +196,27 @@ export function FlowButton({
   ...button
 }: Omit<ComponentPropsWithRef<"button">, "children"> & {
   children: ReactNode;
-  magnetic?: boolean;
+  magnetic?: boolean | "tilt";
   loading?: boolean;
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "small" | "regular" | "large";
 }) {
-  const [pressed, setPressed] = useState(false);
+  const [press, setPress] = useState<{ x: number; y: number } | null>(null);
   const { reduced, transition } = useFlow("FlowButton");
   const blocked = disabled || loading;
   const enabled = magnetic && !reduced && !blocked;
+  const tilt = enabled && magnetic === "tilt" && press;
   const options = "mass" in transition ? transition : {};
   const x = useSpring(0, options);
   const y = useSpring(0, options);
   function reset() {
     x.set(0);
     y.set(0);
-    setPressed(false);
+    setPress(null);
   }
   useEffect(() => {
     if (!enabled) { x.jump(0); y.jump(0); }
-    if (blocked) setPressed(false);
+    if (blocked) setPress(null);
   }, [enabled, blocked, x, y]);
   return (
     <button
@@ -223,6 +224,7 @@ export function FlowButton({
       type={type}
       className={className ? `fk-button ${className}` : "fk-button"}
       data-variant={variant}
+      data-tilt={enabled && magnetic === "tilt"}
       data-size={size}
       aria-busy={loading || button["aria-busy"]}
       disabled={blocked}
@@ -235,23 +237,31 @@ export function FlowButton({
       }}
       onPointerDown={(e) => {
         button.onPointerDown?.(e);
-        if (!e.defaultPrevented && e.button === 0) setPressed(true);
+        if (e.defaultPrevented || e.button !== 0 || blocked) return;
+        if (enabled && magnetic === "tilt") {
+          const box = e.currentTarget.getBoundingClientRect();
+          setPress({ x: (e.clientX - box.left) / box.width - .5, y: (e.clientY - box.top) / box.height - .5 });
+        } else setPress({ x: 0, y: 0 });
       }}
-      onPointerUp={e => { setPressed(false); button.onPointerUp?.(e); }}
+      onPointerUp={e => { setPress(null); button.onPointerUp?.(e); }}
       onPointerLeave={e => { reset(); button.onPointerLeave?.(e); }}
       onPointerCancel={e => { reset(); button.onPointerCancel?.(e); }}
       onBlur={e => { reset(); button.onBlur?.(e); }}
       onKeyDown={(e) => {
         button.onKeyDown?.(e);
-        if (!e.defaultPrevented && (e.key === " " || e.key === "Enter")) setPressed(true);
+        if (!e.defaultPrevented && !e.repeat && (e.key === " " || e.key === "Enter")) setPress({ x: 0, y: 0 });
       }}
-      onKeyUp={e => { setPressed(false); button.onKeyUp?.(e); }}
+      onKeyUp={e => { setPress(null); button.onKeyUp?.(e); }}
     >
       <motion.span
         className="fk-button-face"
         style={enabled ? { x, y, pointerEvents: "none" } : undefined}
         initial={false}
-        animate={{ scale: pressed && !blocked && !reduced ? 0.95 : 1 }}
+        animate={{
+          scale: press && !blocked && !reduced ? .95 : 1,
+          rotateX: tilt ? -tilt.y * 18 : 0,
+          rotateY: tilt ? tilt.x * 12 : 0,
+        }}
         transition={transition}
       >
         {children}

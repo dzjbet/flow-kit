@@ -33,6 +33,22 @@ test("disclosure closes one level at a time and preserves nested preferences", a
   await expect(wifi).not.toBeChecked();
 });
 
+test("corner presses tilt in opposite directions without moving the hit target", async ({ page }) => {
+  await page.goto("/#press");
+  const button = page.locator(".press-demo .fk-button").first();
+  const box = (await button.boundingBox())!;
+  for (const side of [-1, 1]) {
+    await page.mouse.move(box.x + box.width * (.5 + side * .38), box.y + box.height / 2);
+    await page.mouse.down();
+    await expect.poll(() => button.locator(".fk-button-face").evaluate((el, sign) =>
+      new DOMMatrix(getComputedStyle(el).transform).m31 * sign, side)).toBeGreaterThan(.03);
+    expect(await button.boundingBox()).toEqual(box);
+    await page.mouse.move(box.x - 20, box.y);
+    await page.mouse.up();
+  }
+  await expect(button).toHaveText("加入收藏");
+});
+
 test("magnetic face yields without moving the button or firing on drag out", async ({ page }) => {
   await page.goto("/#press");
   const button = page.getByRole("button", { name: "加入收藏" });
