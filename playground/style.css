@@ -333,7 +333,7 @@ h1 code {
   height: 2px;
   background: currentColor;
 }
-.stage header button:last-child,
+.stage header :is(.copy, .restart),
 .tuner h2 button {
   margin-left: auto;
 }
@@ -363,6 +363,64 @@ h1 code {
     radial-gradient(ellipse at 50% 44%, var(--soft), transparent 75%),
     var(--bg);
 }
+.comparison {
+  padding: 20px; display: grid; gap: 14px; align-content: center; flex: 1;
+  font-size: 13px; font-variant-numeric: tabular-nums; container-type: inline-size;
+}
+.comparison [data-series="0"] { --series: #3186d9 }
+.comparison [data-series="1"] { --series: #139c81 }
+.comparison [data-series="2"] { --series: #d8862d }
+.comparison [data-series="3"] { --series: #d35496 }
+.compare-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.compare-tools > :last-child { margin-left: auto }
+.compare-tools > b { margin-left: auto }
+.compare-tools [role=group] { display: flex; background: var(--tile); border-radius: 10px; padding: 3px }
+.compare-tools button, .favorites button {
+  color: var(--accent); font-size: 12px; border-radius: 8px; padding: 8px 10px; background: var(--soft);
+}
+.compare-tools button:disabled, .favorites button:disabled { opacity: .55; cursor: default }
+.compare-tools button[aria-pressed=false] { background: transparent; color: var(--muted) }
+.compare-tools button[aria-pressed=true] { background: var(--paper); box-shadow: 0 2px 6px #13132a15 }
+.compare-lanes { display: flex; gap: 6px }
+.compare-lanes > div {
+  min-width: 0; flex: 1; display: grid; gap: 8px; padding: 14px 8px;
+  background: var(--tile); border-radius: 14px; text-align: center;
+}
+.compare-lanes strong { font-size: 13px }
+.compare-lanes strong::before {
+  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--series); margin-right: 5px;
+}
+.compare-lanes small, .compare-tools small, .comparison p { font-size: 11px; color: var(--muted) }
+.compare-track { height: 4px; margin: 14px 8px; border-radius: 4px; background: var(--line); position: relative }
+.compare-track::before { content: ""; position: absolute; inset: -9px auto -9px 50%; border-left: 1px dashed var(--muted) }
+.compare-track i {
+  position: absolute; width: 16px; height: 16px; top: -6px; margin-left: -8px;
+  background: var(--series); border-radius: 50%; box-shadow: 0 2px 6px #10101d24;
+}
+.compare-chart {
+  width: 100%; height: 154px; border-radius: 10px; background-color: var(--tile);
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+.comparison input[type="range"] { min-width: 0; margin: 4px 0; background: var(--line); cursor: ew-resize }
+@container (max-width: 420px) {
+  .compare-lanes { flex-direction: column }
+  .compare-lanes > div { gap: 4px; padding: 9px; grid-template-columns: 1fr 1fr; align-items: center }
+  .compare-track { grid-row: 2; grid-column: 1/-1; margin-block: 10px }
+  .compare-lanes small { grid-column: 1/-1 }
+  .compare-tools button { padding: 7px }
+}
+.favorites { grid-column: 1/-1; font-size: 13px; margin-top: 14px; min-width: 0 }
+.favorites summary { cursor: pointer; font-weight: 550 }
+.favorites form, .favorites > div { display: flex; align-items: center; gap: 8px; margin-top: 10px }
+.favorites input {
+  min-width: 0; width: 0; flex: 1; background: none; border: 1px solid var(--line);
+  padding: 8px; font-size: 12px; border-radius: 8px;
+}
+.favorites > div button:first-child { text-align: left; flex: 1; overflow-wrap: anywhere }
+.favorites small { display: block; color: var(--muted); margin-top: 2px }
+.favorites p { color: var(--flow-error, #bd2443); margin-top: 6px }
 .dock-demo { width: min(100%, 390px); padding-inline: 8px }
 .workspace-demo {
   width: min(100%, 418px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
@@ -986,9 +1044,11 @@ pre {
   }
   .stage header {
     height: 50px;
-    padding-inline: 16px;
-    gap: 18px;
+    padding-inline: 12px;
+    gap: 12px;
   }
+  .stage header button svg { display: none }
+  .comparison { padding: 12px }
   .canvas {
     min-height: 395px;
     padding: 18px 12px;

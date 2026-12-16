@@ -50,11 +50,11 @@ const commands = [
   ] },
   { id: "favorite", label: "加入收藏" },
 ];
-function Palette() {
+function Palette({ visible }: { visible: boolean }) {
   const [open, set] = useState(false);
   const [last, select] = useState("");
   return <div className="workspace-demo">
-    <FlowCommand label="音乐命令" trigger="查找命令　⌘ / Ctrl K" shortcut open={open} onChange={set}
+    <FlowCommand label="音乐命令" trigger="查找命令　⌘ / Ctrl K" shortcut={visible} open={open} onChange={set}
       items={commands} onSelect={select} />
     <small role="status">{last ? `模拟执行：${commands.flatMap(c => c.children ?? [c]).find(c => c.id === last)?.label}` : "搜索歌曲操作，或进入播放模式"}</small>
   </div>;

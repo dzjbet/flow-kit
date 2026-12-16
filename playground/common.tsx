@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Table2, TextCursorInput, SlidersHorizontal } from "lucide-react";
+import { Table2, TextCursorInput, SlidersHorizontal, PanelsTopLeft } from "lucide-react";
 import { Preferences } from "./preferences";
 import preferencesSource from "./preferences.tsx?raw";
 import { FlowInput } from "../packages";
@@ -7,6 +7,8 @@ import { BasicTable } from "./basic-table";
 import tableSource from "./basic-table.tsx?raw";
 import { Library } from "./library";
 import librarySource from "./library.tsx?raw";
+import { ClipStudio } from "./studio";
+import studioSource from "./studio.tsx?raw";
 
 function PlaylistName() {
   const field = useRef<HTMLInputElement>(null);
@@ -70,6 +72,14 @@ export const common = [
     hint: "点击列标题切换升降序 · 表头复选框显示当前选择状态",
     component: tableSource.replace('"../packages"', '"@flow-kit/react"'),
     code: "return <BasicTable />;",
+  },
+  {
+    id: "studio", name: "多标签工作台", api: "ClipStudio", icon: PanelsTopLeft,
+    example: ClipStudio,
+    detail: "模拟音频剪辑。打开多首曲目，分别设置选段和倍速，再调整页签顺序。每首歌独立保留本次草稿。",
+    hint: "拖动分隔线或收起曲目栏 · 关闭后重开可找回草稿 · 重置示例清空全部",
+    component: studioSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: "return <ClipStudio />;",
   },
   {
     id: "table", name: "曲库工作台", api: "Library", icon: Table2,

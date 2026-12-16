@@ -39,6 +39,7 @@ import { workspace } from "./workspace";
 import { physics } from "./physics";
 import { data } from "./data";
 import { Appearance } from "./appearance";
+import { Comparison } from "./comparison";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
@@ -71,7 +72,7 @@ const channels = [
     { title: "动效能力", items: [entry("pages"), entry("icon")] },
   ] },
   { name: "组合案例", home: "form", groups: [
-    { title: "组合案例", items: [entry("form"), entry("table"), entry("dashboard")] },
+    { title: "组合案例", items: [entry("form"), entry("table"), entry("dashboard"), entry("studio")] },
   ] },
 ];
 const routes = channels.flatMap(channel => channel.groups.flatMap(group =>
@@ -91,20 +92,22 @@ const controls = [
   ["mass", "质量", 0.5, 2, 0.1],
 ] as const;
 const modes = ["A", "B", "C"] as const;
+// These demos reuse another component's spring (for commands, the option highlight).
+const demoProfiles: Record<string, string> = {
+  FlowRangeSlider: "FlowSlider", FlowTabs: "FlowSelector", FlowPagination: "FlowSelector",
+  FlowCommand: "FlowContextMenu", FlowPopover: "FlowContextMenu", FlowSearch: "FlowInput",
+};
 const key = "flowkit.studio.v1";
+function validConfig(config: FlowConfig | null | undefined): config is FlowConfig {
+  return !!config && controls.every(([k, , min, max]) =>
+    Number.isFinite(config[k]) && config[k] >= min && config[k] <= max);
+}
 function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect } {
   const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const };
   try {
     const { config, dark, palette, accent, effect } = JSON.parse(localStorage.getItem(key) || "{}");
-    if (
-      !config ||
-      !controls.every(
-        ([k, , min, max]) =>
-          Number.isFinite(config[k]) && config[k] >= min && config[k] <= max,
-      )
-    )
-      return fallback;
-    const { stiffness, damping, mass } = config as FlowConfig;
+    if (!validConfig(config)) return fallback;
+    const { stiffness, damping, mass } = config;
     return { config: { stiffness, damping, mass, adaptive: config.adaptive !== false }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
       dark: dark === true,
       palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
@@ -185,6 +188,50 @@ function Curve({ config }: { config: FlowConfig }) {
     </div>
   );
 }
+const favoritesKey = "flowkit.favorites.v1";
+type Favorite = { name: string; config: FlowConfig };
+function Favorites({ config, change }: { config: FlowConfig; change: (config: FlowConfig) => void }) {
+  const [name, setName] = useState("");
+  const [error, report] = useState("");
+  const [rows, setRows] = useState<Favorite[]>(() => {
+    try {
+      const list = JSON.parse(localStorage.getItem(favoritesKey) ?? "[]");
+      if (Array.isArray(list)) return list.filter(row => typeof row?.name === "string" && row.name.trim() &&
+        validConfig(row.config) && typeof row.config.adaptive === "boolean");
+    } catch { /* unavailable or malformed storage */ }
+    return [];
+  });
+  function save(next: Favorite[]) {
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(next));
+      setRows(next);
+      report("");
+      setName("");
+    } catch { report("无法写入本机收藏，请检查浏览器存储。"); }
+  }
+  return <details className="favorites">
+    <summary>手感收藏 · {rows.length}</summary>
+    <form onSubmit={e => {
+      e.preventDefault();
+      const title = name.trim();
+      if (!title) return;
+      if (rows.some(row => row.name === title)) return report("已有同名收藏，请换个名称。");
+      save([...rows, { name: title, config: { ...config, adaptive: config.adaptive !== false } }]);
+    }}>
+      <input placeholder="命名当前手感" aria-label="收藏名称" maxLength={24} value={name}
+        onChange={e => { setName(e.target.value); report(""); }} />
+      <button disabled={!name.trim()}>收藏参数</button>
+    </form>
+    {error && <p role="alert">{error}</p>}
+    {rows.map(row => <div key={row.name}>
+      <button aria-label={`应用 ${row.name}`} onClick={() => change(row.config)}>
+        {row.name}<small>{row.config.stiffness} / {row.config.damping} / {row.config.mass} · {row.config.adaptive ? "组件专属" : "统一"}</small>
+      </button>
+      <button aria-label={`删除 ${row.name}`} onClick={() => save(rows.filter(item => item !== row))}>删除</button>
+    </div>)}
+  </details>;
+}
+
 function Tuner({
   config,
   change,
@@ -251,6 +298,7 @@ function Tuner({
             onClick={() => change({ ...config, adaptive: true })}>组件专属</button>
         </div>
         <Curve config={componentPhysics(config, api)} />
+        <Favorites config={config} change={change} />
         <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
       </div>
     </aside>
@@ -278,15 +326,17 @@ function Laboratory({
   });
   const { channel, item, demo } = route;
   const { id } = demo;
+  const profile = demoProfiles[demo.api] ?? demo.api;
   const catalog = useRef<HTMLElement>(null);
-  const [code, setCode] = useState(false);
+  const [view, setView] = useState<"preview" | "comparison" | "code">("preview");
+  const code = view === "code";
   const [version, reset] = useState(0);
   const [variants, setVariants] = useState<Record<string, number>>({});
   const choices = "compare" in demo ? demo.compare : undefined;
   const variant = variants[id] ?? (choices ? choices.length - 1 : 1);
   const enhanced = variant > 0;
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
-  useEffect(() => setCode(false), [item]);
+  useEffect(() => setView("preview"), [item]);
   useEffect(() => {
     // Scroll only the navigation, not the surrounding document.
     const nav = catalog.current!;
@@ -386,17 +436,20 @@ export default function Demo() {
         <div className="bench">
           <section className="panel stage">
             <header>
-              <button aria-pressed={!code} onClick={() => setCode(false)}>
+              <button aria-pressed={view === "preview"} onClick={() => setView("preview")}>
                 <Eye />
                 预览
               </button>
-              <button aria-pressed={code} onClick={() => setCode(true)}>
+              <button aria-pressed={view === "comparison"} onClick={() => setView("comparison")}>
+                <Waves />手感对比
+              </button>
+              <button aria-pressed={code} onClick={() => setView("code")}>
                 <CodeXml />
                 代码
               </button>
               {code ? (
                 <CopyButton text={source} label="复制代码" />
-              ) : (
+              ) : view === "preview" && (
                 <button
                   className="restart"
                   onClick={() => reset(version + 1)}
@@ -407,12 +460,12 @@ export default function Demo() {
                 </button>
               )}
             </header>
-            <div className="canvas" hidden={code}>
+            <div className="canvas" hidden={view !== "preview"}>
               <FlowProvider config={config}>
-                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} />
+                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
               </FlowProvider>
             </div>
-            {code ? (
+            {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
               <pre>
                 <code>{source}</code>
               </pre>
@@ -423,11 +476,12 @@ export default function Demo() {
               </footer>
             )}
           </section>
-          <Tuner config={config} change={change} api={demo.api} />
+          <Tuner config={config} change={change} api={profile} />
         </div>
         <p className="explain">
           <Info />
-          试试在动画结束前反向操作，感受 Motion 弹簧如何衔接速度。
+          {view === "comparison" ? "调整参数可加入自定义曲线。拖动时间轴逐帧比较，示例数据保持不变。" :
+            "试试在动画结束前反向操作，感受 Motion 弹簧如何衔接速度。"}
         </p>
       </main>
     </div>

@@ -6,7 +6,9 @@ With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:431
 
 Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.10.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
-Browse 24 component entries (`#sort`), six interaction experiments (`#dock`), three composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 24 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+
+Open 手感对比 to replay A/B/C and custom springs at 0.25×, 0.5× or 1×. Scrub a shared 1,200 ms timeline for displacement, estimated speed and overshoot on a simulated 100 px move. Reduced motion uses manual scrubbing. 手感收藏 saves named base settings and the adaptive toggle locally. Try `#studio` for a simulated multi-tab clip editor with per-track draft ranges and playback speeds.
 
 Try `FlowNumberField` (`#number`) and `FlowRangeSlider` (`#range`) with a positive step dividing the range. Pointer edits preview until release; Escape cancels. `FlowTabs` (`#workspace`) selects by stable ID; the host handles reordering and closing. `FlowCommand` (`#command`) supports nested commands and an opt-in Ctrl/⌘ + K shortcut. `FlowPopover` (`#popover`) positions a non-modal panel above or below its trigger.
 
