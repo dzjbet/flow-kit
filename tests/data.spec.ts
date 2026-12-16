@@ -1,5 +1,22 @@
 import { test, expect } from "@playwright/test";
 
+test("library combines filters and builds an independent playlist from hidden selections", async ({ page }) => {
+  await page.goto("/#table");
+  await page.getByLabel("选择 Afterglow").check();
+  await page.locator(".fk-multi-trigger").click();
+  await page.getByLabel("Theo Vale").check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "氛围" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.getByLabel("全选本页").check();
+  await page.getByText("生成歌单", { exact: true }).click();
+  await page.getByText("清空选择", { exact: true }).click();
+  await page.getByText("重置筛选", { exact: true }).click();
+  await expect(page.locator(".fk-tree")).toContainText("Blue Hour");
+  await expect(page.locator(".fk-tree")).toContainText("Afterglow");
+  await expect(page.locator(".table-summary")).toContainText("跨页已选 0 首");
+});
+
 test("collapsed group keeps descendants across moves and opens on valid drop", async ({ page }) => {
   await page.goto("/#tree");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

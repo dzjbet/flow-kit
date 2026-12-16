@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { Table2, TextCursorInput, SlidersHorizontal } from "lucide-react";
 import { Preferences } from "./preferences";
 import preferencesSource from "./preferences.tsx?raw";
-import { FlowInput, FlowTable } from "../packages";
+import { FlowInput } from "../packages";
+import { Library } from "./library";
+import librarySource from "./library.tsx?raw";
 
 function PlaylistName({ enhanced }: { enhanced: boolean }) {
   const field = useRef<HTMLInputElement>(null);
@@ -27,44 +29,6 @@ function PlaylistName({ enhanced }: { enhanced: boolean }) {
       error={error} hint="最多 24 个字符" />
     <button className="validate" type="submit">检查名称</button>
   </form>;
-}
-
-const tracks = [
-  { title: "Afterglow", artist: "Mira Lane", count: 92 },
-  { title: "Blue Hour", artist: "Theo Vale", count: 125 },
-  { title: "Soft Focus", artist: "June Park", count: 8 },
-  { title: "Night Drive", artist: "Sol Atlas", count: 46 },
-  { title: "Daybreak", artist: "Theo Vale", count: 26 },
-  { title: "Tides", artist: "June Park", count: 50 },
-  { title: "Satellite", artist: "Sol Atlas", count: 60 },
-  { title: "Echo", artist: "Mira Lane", count: 87 },
-  { title: "Drift", artist: "June Park", count: 17 },
-  { title: "Slow Light", artist: "Theo Vale", count: 85 },
-  { title: "Dusk", artist: "Sol Atlas", count: 29 },
-  { title: "Moonrise", artist: "Mira Lane", count: 53 },
-];
-
-function Library({ enhanced }: { enhanced: boolean }) {
-  const [query, search] = useState("");
-  const [page, turn] = useState(1);
-  const [ids, select] = useState<string[]>([]);
-  const rows = tracks.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(query.trim().toLowerCase()));
-  return <div className="library-demo">
-    <FlowInput label="搜索歌曲或艺人" value={query} onChange={v => { search(v); turn(1); }} clearable />
-    <FlowTable label="播放记录" rowKey={row => row.title}
-      rows={rows} compact={enhanced} pagination={{ page, pageSize: 4, onChange: turn }}
-      selection={{ ids, onChange: select, selectAll: true, label: row => `选择 ${row.title}` }}
-      empty="没有匹配的歌曲"
-      columns={[
-        { id: "title", title: "曲名", cell: t => <strong>{t.title}</strong>,
-          compare: (a, b) => a.title.localeCompare(b.title) },
-        { id: "artist", title: "艺人", cell: t => t.artist },
-        { id: "plays", title: "播放次数", numeric: true, cell: t => t.count,
-          compare: (a, b) => a.count - b.count },
-      ]} />
-    <div className="table-summary"><span>匹配 {rows.length} 首 · 跨页已选 {ids.length} 首</span>
-      <button disabled={!ids.length} onClick={() => select([])}>清空选择</button></div>
-  </div>;
 }
 
 export const common = [
@@ -101,18 +65,10 @@ export const common = [
   {
     id: "table", name: "数据表格", api: "FlowTable", icon: Table2,
     compare: ["舒展", "紧凑"],
-    example: Library, detail: "点击列标题排序，勾选状态跟随歌曲，搜索时保留选择。",
-    hint: "勾选一首歌，再按播放次数升降序切换 · 窄屏可横滑",
-    code: (enhanced: boolean) => `const [ids, set] = useState<string[]>([]);
-  const [page, turn] = useState(1);
-  const rows = [{ name: "Afterglow", plays: 92 }, { name: "Blue Hour", plays: 125 }];
-  return <FlowTable label="播放记录" rows={rows} rowKey={r => r.name}
-    compact={${enhanced}} pagination={{ page, pageSize: 4, onChange: turn }}
-    selection={{ ids, onChange: set, selectAll: true, label: r => r.name }}
-    columns={[
-      { id: "name", title: "歌曲", cell: r => r.name },
-      { id: "plays", title: "播放次数", cell: r => r.plays,
-        numeric: true, compare: (a, b) => a.plays - b.plays }
-    ]} />;`,
+    example: ({ enhanced }: { enhanced: boolean }) => <div className="library-demo"><Library compact={enhanced} /></div>,
+    detail: "按艺人、风格和关键词筛选，跨页勾选歌曲，生成一份可以拖动整理的歌单。",
+    hint: "全选仅作用于本页 · 已选项跨筛选保留 · 歌单只在本次演示中有效",
+    component: librarySource.replace('"../packages"', '"@flow-kit/react"'),
+    code: (enhanced: boolean) => `return <Library compact={${enhanced}} />;`,
   },
 ];

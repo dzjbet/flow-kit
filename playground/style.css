@@ -400,18 +400,13 @@ h1 code {
 .reset-filter:disabled { opacity: .5 }
 .search-results { min-height: 135px; font-size: 14px; line-height: 44px }
 .search-results > div { border-top: 1px solid var(--line) }
-.table-summary { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px }
-.table-summary button { color: var(--accent) }
-.table-summary button:disabled { opacity: .5 }
+.table-summary small { margin-right: auto; color: var(--muted); font-size: 12px }
 .data-summary { margin: 12px 0 20px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
 .library-demo {
-  width: min(100%, 510px);
+  width: min(100%, 620px);
   min-width: 0;
-  min-height: 362px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 14px;
+  min-height: 520px;
+  font-size: 14px;
 }
 .playlist,
 .demo-card,
