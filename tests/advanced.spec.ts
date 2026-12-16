@@ -92,6 +92,25 @@ test("floating panel docks and cancels to its last edge", async ({ page }) => {
   await expect.poll(async () => (await button.boundingBox())!.x).toBeCloseTo(dock.x, 0);
 });
 
+test("elastic docking keeps the whole player inside its parent throughout the spring", async ({ page }) => {
+  await page.goto("/#panel");
+  await page.getByRole("button", { name: /C\s*弹性/ }).click();
+  const panel = page.locator(".fk-floating");
+  const limits = await panel.evaluate(async el => {
+    const bounds = el.parentElement!.getBoundingClientRect();
+    el.querySelector("button")!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    const samples: number[] = [];
+    const start = performance.now();
+    do {
+      await new Promise(requestAnimationFrame);
+      samples.push(el.getBoundingClientRect().right - bounds.right);
+    } while (performance.now() - start < 650);
+    return { peak: Math.max(...samples), end: samples.at(-1)! };
+  });
+  expect(limits.peak).toBeLessThan(1);
+  expect(Math.abs(limits.end)).toBeLessThan(1);
+});
+
 test("hover opens a temporary group, Escape restores it, and a drop can target a revealed child", async ({ page }) => {
   await page.goto("/#tree");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

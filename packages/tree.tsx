@@ -111,7 +111,8 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
     const box = root.current!.getBoundingClientRect();
     const offset = y - active!.start;
     const dx = x - active!.startX;
-    const none = { destination: null, slot: -1, offset };
+    const shift = active!.top - box.top - source * pitch;
+    const none = { destination: null, slot: -1, offset, shift };
     if (x < box.left || x > box.right || y < box.top || y >= box.bottom) return none;
     const line = (y - box.top) / pitch;
     const at = Math.floor(line);
@@ -120,20 +121,20 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
     if (magnetic && at === source) {
       const previous = (row.parent?.children ?? items)[row.index - 1];
       if (dx >= 26 && previous?.children) {
-        return { offset, slot: source, destination: { parent: previous, index: previous.children.length } };
+        return { offset, shift, slot: source, destination: { parent: previous, index: previous.children.length } };
       }
       if (dx <= -24 && row.parent) {
         const up = rows.findIndex(r => r.item === row.parent);
-        return { offset, slot: subtreeEnd(up), destination: { parent: rows[up].parent, index: rows[up].index + 1 } };
+        return { offset, shift, slot: subtreeEnd(up), destination: { parent: rows[up].parent, index: rows[up].index + 1 } };
       }
     }
     if (at >= source && at < end) return none;
     const part = line - at;
     if (row.item.children && part >= .22 && part <= .78)
-      return { offset, slot: at + 1, destination: { parent: row.item, index: 0 } };
+      return { offset, shift, slot: at + 1, destination: { parent: row.item, index: 0 } };
     const after = part > .5;
     const slot = after ? subtreeEnd(at) : at;
-    return { offset, slot, destination: { parent: row.parent, index: row.index + Number(after) } };
+    return { offset, shift, slot, destination: { parent: row.parent, index: row.index + Number(after) } };
   }
 
   const destination = active?.destination;
@@ -168,8 +169,10 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
             if (!e.isPrimary || e.button !== 0 || active) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             const box = root.current!.getBoundingClientRect();
+            // An item can still be sliding into place when it is picked up again.
+            const top = e.currentTarget.parentElement!.getBoundingClientRect().top;
             setDrag({ pointer: e.pointerId, start: e.clientY, startX: e.clientX, source: item, snapshot: base,
-              top: box.top + i * pitch, anchor: (e.clientX - box.left) / box.width, shift: 0, lastX: e.clientX,
+              top, anchor: (e.clientX - box.left) / box.width, shift: top - box.top - i * pitch, lastX: e.clientX,
               offset: 0, slot: -1, destination: null, opened: new Set() });
           }}
           onPointerMove={e => {

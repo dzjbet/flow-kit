@@ -288,9 +288,12 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
               sample(g, e.clientY, e.timeStamp);
               const raw = g.height + g.start - e.clientY;
               const max = maxHeight();
-              const extra = Math.max(0, raw - max);
-              const stretch = tactile ? extra / (2 + extra / 36) : 0;
-              height.set(Math.max(54, Math.min(max, raw) + stretch));
+              // A caught spring may already be stretched. Resist only new travel.
+              const edge = Math.max(max, g.height);
+              const extra = Math.max(0, raw - edge);
+              const room = Math.max(0, max + 36 - edge);
+              const stretch = tactile && room ? extra / (2 + extra / room) : 0;
+              height.set(Math.max(54, Math.min(edge, raw) + stretch));
             }}
             onLostPointerCapture={(e) => {
               if (grab.current?.id !== e.pointerId) return;

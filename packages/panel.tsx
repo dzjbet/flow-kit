@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { motion, animate, useMotionValue } from "motion/react";
+import { motion, animate, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 
 /** Dock within a positioned parent. Its content box is the travel area. */
@@ -10,6 +10,9 @@ export function FloatingPanel({ title, children }: { title: string; children: Re
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const bounds = useRef({ width: 0, height: 0 });
+  // Keep the spring's overshoot inside the travel area, including on re-grab.
+  const left = useTransform(x, n => Math.max(0, Math.min(bounds.current.width, n)));
+  const top = useTransform(y, n => Math.max(0, Math.min(bounds.current.height, n)));
   const dock = useRef({ right: false, fraction: 0 });
   const grab = useRef<{ id: number; dx: number; dy: number } | null>(null);
 
@@ -40,13 +43,13 @@ export function FloatingPanel({ title, children }: { title: string; children: Re
       window.removeEventListener("blur", resize);
     };
   }, [x, y]);
-  return <motion.div className="fk-floating" ref={panel} style={{ x, y }}>
+  return <motion.div className="fk-floating" ref={panel} style={{ x: left, y: top }}>
     <button type="button" aria-label={`移动${title}`}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        x.jump(x.get());
-        y.jump(y.get());
+        x.jump(left.get());
+        y.jump(top.get());
         grab.current = { id: e.pointerId, dx: e.clientX - x.get(), dy: e.clientY - y.get() };
       }}
       onPointerMove={e => {

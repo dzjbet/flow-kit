@@ -90,10 +90,11 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
     } else {
       const spring = latest.current.transition;
       const snapSpeed = Math.min(Math.abs(distance) * 12, Math.max(0, Math.sign(distance) * velocity));
-      animate(y, target, kinetic && "mass" in spring && Math.abs(distance) <= pitch
-        ? { ...spring, stiffness: spring.stiffness * 1.32, damping: spring.damping * 1.16,
-            velocity: Math.sign(distance) * snapSpeed }
-        : spring);
+      // Do not inherit the track's old velocity after braking or reversing direction.
+      const snap = kinetic && "mass" in spring && Math.abs(distance) <= pitch
+        ? { ...spring, stiffness: spring.stiffness * 1.32, damping: spring.damping * 1.16 }
+        : spring;
+      animate(y, target, { ...snap, velocity: Math.sign(distance) * snapSpeed });
     }
     return () => {
       clearTimeout(timer.current);
@@ -131,7 +132,8 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       grab.current = null;
       clearTimeout(timer.current);
       delta = 0;
-      animate(y, -value * pitch, latest.current.transition);
+      lastPixel = -Infinity;
+      animate(y, -value * pitch, { ...latest.current.transition, velocity: 0 });
     };
     el.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("blur", cancel);

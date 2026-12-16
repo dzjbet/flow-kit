@@ -78,6 +78,8 @@ test("dock lifts neighbours without moving hit targets or activating on preview"
   await expect.poll(() => scale(0)).toBeGreaterThan(1.1);
   expect(await radio.boundingBox()).toEqual(before);
   await expect(buttons.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await expect.poll(() => scale(1)).toBeCloseTo(1, 2);
   await radio.press("ArrowLeft");
   await expect(buttons.first()).toBeFocused();
   await page.keyboard.press("Enter");

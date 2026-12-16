@@ -27,8 +27,9 @@ export function SplitPane({ first, second, value, onChange, label }: {
   const raw = grab?.percent ?? value;
   const moved = grab && raw !== grab.origin;
   const target = moved ? landing(raw) : value;
-  // Ease through the center without a jump at the edge of the snap zone.
-  const percent = moved && target === 50 ? 50 + (raw - 50) ** 3 / snapRadius ** 2 : raw;
+  // Zero slope at the magnet, unit slope where the handle resumes direct tracking.
+  const t = (raw - 50) / snapRadius;
+  const percent = moved && target === 50 ? 50 + snapRadius * t ** 3 * (2 - t ** 2) : raw;
   useEffect(() => {
     const cancel = () => setGrab(null);
     window.addEventListener("blur", cancel);

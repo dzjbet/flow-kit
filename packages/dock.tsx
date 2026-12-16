@@ -1,5 +1,5 @@
 "use client";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
@@ -15,8 +15,8 @@ function Lens({ cursor, index, children }: {
   const spread = useTransform(() => (index - cursor.get()) * strength.get() * 32);
   const push = useSpring(spread, options);
   const x = useTransform(push, n => `${n}%`);
-  const y = useTransform(lift, n => `${-n * 37}%`);
-  const scale = useTransform(lift, n => 1 + .48 * n);
+  const y = useTransform(lift, n => `${-Math.max(0, n) * 37}%`);
+  const scale = useTransform(lift, n => 1 + .48 * Math.max(0, n));
   return <motion.span aria-hidden style={reduced ? {} : { x, y, scale }}>
     {children}
   </motion.span>;
@@ -31,6 +31,11 @@ export function FlowDock({ items, label, value, onChange }: {
 }) {
   const cursor = useMotionValue(-10);
   const reset = () => cursor.set(-10);
+  useEffect(() => {
+    const clear = () => cursor.set(-10);
+    window.addEventListener("blur", clear);
+    return () => window.removeEventListener("blur", clear);
+  }, [cursor]);
   return <div className="fk-dock" role="group" aria-label={label}
     onPointerMove={e => {
       if (e.pointerType === "touch") return;
