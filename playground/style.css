@@ -668,6 +668,7 @@ h1 code {
 .switches button {
   margin-left: auto;
 }
+.canvas > .fk-sheet-background { width: min(262px, 100%) }
 .press-demo {
   display: grid;
   justify-items: center;

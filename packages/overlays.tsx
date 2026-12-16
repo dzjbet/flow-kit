@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
@@ -109,33 +109,56 @@ type SheetProps = {
   dismissible?: boolean;
   maxHeight?: number;
   halfRatio?: number;
+  depth?: boolean;
+  background?: ReactNode;
   children: ReactNode;
 };
 
-export function BottomSheet(props: SheetProps) {
-  return <AnimatePresence>
-    {props.snap !== 0 && <SheetPanel key="sheet" {...props} />}
-  </AnimatePresence>;
+function sheetLimit(limit = 620) {
+  return Math.min(Math.max(240, limit), window.innerHeight * .86);
 }
 
-function SheetPanel({ label, snap, onChange, children, footer, dismissible = true,
-  maxHeight: limit = 620, halfRatio = .5 }: SheetProps) {
+export function BottomSheet({ background, ...props }: SheetProps) {
+  const { reduced } = useFlow();
+  const height = useMotionValue(0);
+  const progress = useTransform(height, h => h > 0 ? Math.min(1, h / sheetLimit(props.maxHeight)) : 0);
+  const scale = useTransform(progress, [0, 1], [1, .94]);
+  const y = useTransform(progress, [0, 1], [0, -14]);
+  return <>
+    {background != null && <motion.div className="fk-sheet-background"
+      style={props.depth && !reduced ? { scale, y } : { scale: 1, y: 0 }}>
+      {background}
+    </motion.div>}
+    <AnimatePresence>
+      {props.snap !== 0 && <SheetPanel key="sheet" {...props} height={height} progress={progress} />}
+    </AnimatePresence>
+  </>;
+}
+
+function SheetPanel({ label, snap, onChange, children, footer, dismissible = true, depth, height, progress,
+  maxHeight: limit = 620, halfRatio = .5 }: SheetProps & { height: MotionValue<number>; progress: MotionValue<number> }) {
   const { transition, reduced } = useFlow("BottomSheet");
   const present = useIsPresent();
-  const height = useMotionValue(0);
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const request = useRef(onChange);
+  useLayoutEffect(() => { request.current = onChange; }, [onChange]);
   const tactile = !reduced;
+  const spatial = depth && tactile;
+  const radius = useTransform(progress, [0, .5, 1], [34, 26, 14]);
   const ratio = Math.max(.25, Math.min(.8, halfRatio));
-  const maxHeight = () => Math.min(Math.max(240, limit), window.innerHeight * .86);
+  const maxHeight = () => sheetLimit(limit);
   const half = (max: number) => Math.min(max, Math.max(footer == null ? 120 : 198, max * ratio));
-  const shade = useTransform(height, (h) =>
-    h > 0 ? Math.min(.48, .48 * Math.sqrt(h / maxHeight())) : 0);
+  const shade = useTransform(progress, p => .48 * Math.sqrt(p));
   const settle = () => {
     const max = maxHeight();
     return animate(height, snap === 1 ? half(max) : max, transition);
   };
   useEffect(() => {
-    if (!present) return;
+    if (!present) {
+      if (spatial) animate(height, 0, transition);
+      return;
+    }
     function reset() {
       grab.current = null;
       settle();
@@ -145,18 +168,76 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
     window.addEventListener("blur", reset);
     return () => {
       height.stop();
+      grab.current = null;
       window.removeEventListener("resize", reset);
       window.removeEventListener("blur", reset);
     };
-  }, [snap, transition, limit, ratio, present, footer == null]);
+  }, [snap, transition, limit, ratio, present, footer == null, spatial]);
+  useEffect(() => () => height.jump(0), [height]);
+
+  // A downward touch starting at the top may fold one level, never dismiss.
+  // Leave native scrolling, text inputs and multi-touch gestures alone.
+  useEffect(() => {
+    if (!depth || !present || snap !== 2) return;
+    const list = body.current!;
+    let start: Touch | null = null;
+    let pulling = false;
+    let origin = 0;
+    function cancel() {
+      start = null;
+      if (pulling) settle();
+      pulling = false;
+    }
+    function begin(e: TouchEvent) {
+      cancel();
+      if (e.touches.length !== 1 || list.scrollTop > 0 || grab.current ||
+        (e.target instanceof Element && e.target.closest("input,textarea,select,button,a,[contenteditable]"))) return;
+      start = e.touches[0];
+    }
+    function move(e: TouchEvent) {
+      if (!start) return;
+      const point = e.touches[0];
+      const dy = point.clientY - start.clientY;
+      if (!pulling) {
+        if (dy <= 0 || Math.abs(point.clientX - start.clientX) > dy || list.scrollTop > 0 || !e.cancelable)
+          return cancel();
+        pulling = true;
+        origin = height.get();
+        height.jump(origin);
+      }
+      if (e.cancelable) e.preventDefault();
+      height.set(Math.max(half(maxHeight()), origin - Math.max(0, dy)));
+    }
+    function finish() {
+      const fold = pulling && origin - height.get() > Math.min(72, (maxHeight() - half(maxHeight())) * .4);
+      cancel();
+      if (fold) request.current(1);
+    }
+    list.addEventListener("touchstart", begin, { passive: true });
+    list.addEventListener("touchmove", move, { passive: false });
+    list.addEventListener("touchend", finish);
+    list.addEventListener("touchcancel", cancel);
+    window.addEventListener("blur", cancel);
+    window.addEventListener("resize", cancel);
+    return () => {
+      list.removeEventListener("touchstart", begin);
+      list.removeEventListener("touchmove", move);
+      list.removeEventListener("touchend", finish);
+      list.removeEventListener("touchcancel", cancel);
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("resize", cancel);
+    };
+  }, [depth, present, snap, transition, ratio, limit, footer == null]);
   return (
     <ModalFrame label={label} dismiss={dismissible ? () => onChange(0) : undefined}>
       {tactile && <motion.div className="fk-shade" aria-hidden
         style={{ opacity: shade }} exit={{ opacity: 0 }} transition={transition} />}
-      <motion.section className="fk-sheet" style={{ height }}
-        exit={{ y: "100%" }} transition={transition}>
+      <motion.section className="fk-sheet" style={{ height,
+        borderTopLeftRadius: spatial ? radius : 24, borderTopRightRadius: spatial ? radius : 24 }}
+        exit={spatial ? { opacity: 0 } : { y: "100%" }} transition={transition}>
         <div className="fk-sheet-title">
-          <button type="button" className="fk-handle" aria-label={snap === 1 ? "展开抽屉" : "收起一半"}
+          <motion.button type="button" className="fk-handle" aria-label={snap === 1 ? "展开抽屉" : "收起一半"}
+            whileTap={spatial ? "held" : undefined}
             aria-expanded={snap === 2}
             onKeyDown={e => {
               if (e.key === "Escape" && grab.current) {
@@ -174,7 +255,8 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
             }}
             onClick={(e) => { if (e.detail === 0) onChange(snap === 1 ? 2 : 1); }}
             onPointerDown={(e) => {
-              if (!e.isPrimary || e.button !== 0) return;
+              // Keyboard press feedback can synthesize a pointer without a capture target.
+              if (!e.pointerType || !e.isPrimary || e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               height.jump(height.get());
               grab.current = {
@@ -212,11 +294,11 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
               settle();
               if (next !== snap) onChange(next);
             }}
-          ><span /></button>
+          ><motion.span variants={{ held: { scaleX: 1.42, scaleY: 1.18, opacity: .58 } }} transition={transition} /></motion.button>
           <strong>{label}</strong>
           {dismissible && <button type="button" className="fk-close" aria-label="关闭" onClick={() => onChange(0)}>×</button>}
         </div>
-        <div className="fk-sheet-body">{children}</div>
+        <div className="fk-sheet-body" ref={body}>{children}</div>
         {footer != null && <div className="fk-modal-actions">{footer}</div>}
       </motion.section>
     </ModalFrame>

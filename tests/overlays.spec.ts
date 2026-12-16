@@ -58,6 +58,46 @@ test("notification focus pauses expiration; undo and timeout have different effe
   await expect(button("已收藏")).toBeDisabled();
 });
 
+test("sheet depth follows the handle and a top-edge touch can only fold the list", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/#sheet");
+  await page.getByRole("button", { name: "查看队列" }).click();
+  const handle = page.locator(".fk-handle");
+  const sheet = page.locator(".fk-sheet");
+  const body = page.locator(".fk-sheet-body");
+  const height = async () => (await sheet.boundingBox())!.height;
+  const scale = () => page.locator(".fk-sheet-background").evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).a);
+  await expect.poll(height).toBeCloseTo(310, 0);
+  await expect.poll(scale).toBeCloseTo(.97, 2);
+  await handle.press("Enter");
+  await expect.poll(height).toBeCloseTo(620, 0);
+  await expect.poll(scale).toBeCloseTo(.94, 2);
+  await expect(sheet).toHaveCSS("border-top-left-radius", "14px");
+  const session = await context.newCDPSession(page);
+  async function pull() {
+    for (const y of [340, 370, 400, 440, 500, 560, 620, 690, 740, 0]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: y === 340 ? "touchStart" : y ? "touchMove" : "touchEnd",
+        touchPoints: y ? [{ x: 140, y }] : [],
+      });
+    }
+  }
+  await body.evaluate(el => { el.scrollTop = 120; });
+  await pull();
+  await expect.poll(() => body.evaluate(el => el.scrollTop)).toBe(0);
+  await expect(handle).toHaveAttribute("aria-expanded", "true");
+  await pull();
+  await expect(handle).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(height).toBeCloseTo(310, 0);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect.poll(scale).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test("locked sheet stays open while its list scrolls, with explicit exit", async ({ page }) => {
   await page.goto("/#sheet");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

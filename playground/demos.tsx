@@ -291,16 +291,15 @@ function Volume({ variant }: { variant: number }) {
   </div>;
 }
 
-function QueueSheet() {
+function QueueSheet({ enhanced }: { enhanced: boolean }) {
   const [snap, set] = useState<0 | 1 | 2>(0);
   const [pinned, pin] = useState(false);
-  return <>
-    <div className="press-demo">
-    <div className="cover art-0"><i /><b /></div>
-    <strong>Afterglow</strong><small>Mira Lane</small>
-    <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
-    </div>
-    <BottomSheet label="接下来播放" snap={snap} onChange={set} dismissible={!pinned}
+  return <BottomSheet depth={enhanced} label="接下来播放" snap={snap} onChange={set} dismissible={!pinned}
+      background={<div className="press-demo">
+        <div className="cover art-0"><i /><b /></div>
+        <strong>Afterglow</strong><small>Mira Lane</small>
+        <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
+      </div>}
       footer={<>
         <FlowButton size="small" variant="secondary" aria-pressed={pinned}
           onClick={() => pin(!pinned)}>{pinned ? "解除锁定" : "锁定抽屉"}</FlowButton>
@@ -313,8 +312,7 @@ function QueueSheet() {
           <time>{time}</time>
         </li>)}
       </ol>
-    </BottomSheet>
-  </>;
+    </BottomSheet>;
 }
 
 function Notifications() {
@@ -527,14 +525,13 @@ export const demos = [
   },
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
-    detail: "拉起播放队列，在半屏、展开和关闭之间切换。",
-    hint: "拖动或按 ↑ ↓ 切换档位 · 锁定后试着下甩 · 点完成退出",
-    code: `const [snap, set] = useState<0 | 1 | 2>(0);
-  return <>
-    <button onClick={() => set(1)}>查看队列</button>
-    <BottomSheet label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
-      footer={<button type="button" onClick={() => set(0)}>完成</button>}>Afterglow</BottomSheet>
-  </>;`,
+    compare: ["标准", "景深联动"],
+    detail: "慢慢拉起把手，观察唱片后退和抽屉圆角变化。触屏全展开后，从列表顶部下拉可回到半屏。",
+    hint: "拖动或按 ↑ ↓ 换档 · 锁定后仍可滚动 · 点完成退出",
+    code: (enhanced: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
+  return <BottomSheet${enhanced ? " depth" : ""} label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
+    background={<button onClick={() => set(1)}>查看队列</button>}
+    footer={<button type="button" onClick={() => set(0)}>完成</button>}>Afterglow</BottomSheet>;`,
   },
   {
     id: "toast", name: "消息通知", api: "ToastStack", icon: MessageSquare, example: Notifications,

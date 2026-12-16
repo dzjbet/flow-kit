@@ -55,7 +55,7 @@ npm run dev
 | 弹性开关、[按压按钮](http://127.0.0.1:4319/#press) | `FlowButton magnetic` 可选磁性表面，按住拖出取消，键盘仍可激活 |
 | [滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 动量滚轮，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
 | [磁吸滑块](http://127.0.0.1:4319/#slider) `FlowSlider` | 默认整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐步精调；可切换自由模式 |
-| [底部抽屉](http://127.0.0.1:4319/#sheet) `BottomSheet` | 拖动或 ↑ ↓ 换档，锁定后仍能滚动队列，底部操作固定 |
+| [底部抽屉](http://127.0.0.1:4319/#sheet) `BottomSheet` | 拖动或 ↑ ↓ 换档，锁定后仍能滚动队列，底部操作固定。`depth` 让把手按压变宽、圆角随高度变化，`background` 指定随抽屉后退的内容 |
 | [灵动通知](http://127.0.0.1:4319/#toast) `ToastStack` | 收藏后悬停暂停计时，试试撤销、横划、等待超时的区别 |
 | [空间弹窗](http://127.0.0.1:4319/#dialog) `FlowDialog` | 编辑名称、取消后选择继续编辑或放弃；Esc 先退出最上层确认 |
 | [气泡提示](http://127.0.0.1:4319/#tooltip) `FlowTooltip` | 鼠标悬停延迟出现，键盘聚焦立即显示，Esc 隐藏 |
@@ -123,6 +123,7 @@ export function Quality() {
 ### 浮层与提示
 
 - `FlowDialog` 用 `open` 受控，可省略 `trigger` 由外部打开。`BottomSheet` 用 `snap`（0 关闭、1 半高、2 全高），`maxHeight` 默认 620px、上限为视口高度的 86%，`halfRatio` 默认 0.5，限制为 0.25–0.8，短屏为操作区保留空间。
+- `BottomSheet depth` 在全高时支持从内容顶部开始向下触摸拖动，最多退到半高，不会直接关闭。已滚动列表先走原生滚动，回顶后再次下拉才接手。景深只作用于显式传入的 `background`，不修改页面根节点。系统减少动态时关闭景深、拉伸和惯性。
 - 两者可传 `footer` 固定操作。`dismissible={false}` 屏蔽遮罩、Esc、内置关闭按钮及下甩关闭，此时宿主须提供可用的退出操作。关闭请求不是确认，草稿和保存结果由宿主管理。
 - `ToastStack` 接收 `FlowToast[]`，每条消息使用唯一稳定 ID。`tone` 支持 `info / success / error`；`duration` 以毫秒计，默认常驻，鼠标悬停、焦点在内或文档隐藏时暂停。超时、横划和关闭按钮只调用 `onDismiss(id)`；`action: { label, onClick }` 由宿主执行并决定是否移除消息。
 - `FlowTooltip` 接收 `text`、`delay`（默认 320ms）及 `placement`（`top` 或 `bottom`）。单个子元素需可聚焦并透传 `aria-describedby`。气泡只做辅助说明，不放交互操作。
