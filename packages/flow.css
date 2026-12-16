@@ -23,6 +23,24 @@
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-floating {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 16px 14px;
+  background: var(--flow-surface, white);
+  border: 1px solid var(--flow-border, #dedee9);
+  border-radius: 16px;
+  box-shadow: 0 10px 24px #18153020;
+}
+.fk-floating > button:first-child {
+  width: 100%; min-height: 42px; padding: 0; border: 0;
+  background: none; font: inherit; color: var(--flow-accent, #6850ed);
+  text-align: left; touch-action: none; cursor: grab; user-select: none;
+}
+.fk-floating > button:first-child:active { cursor: grabbing }
 .fk-tree { position: relative; isolation: isolate }
 .fk-branch {
   position: relative;

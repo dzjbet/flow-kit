@@ -1,6 +1,17 @@
 import { useState } from "react";
-import { GalleryHorizontal, ListTree } from "lucide-react";
-import { FlowCard, SortableTree, type TreeItem } from "../packages";
+import { GalleryHorizontal, ListTree, Move } from "lucide-react";
+import { FlowCard, SortableTree, FloatingPanel, type TreeItem } from "../packages";
+
+function MiniPlayer() {
+  return <div style={{ position: "relative", height: 316, width: "100%" }}>
+    <FloatingPanel title="迷你播放器">
+      <div className="playlist-heading">
+        <div className="cover art-2"><i /><b /></div>
+        <div className="track"><strong>Soft Focus</strong><small>June Park</small></div>
+      </div>
+    </FloatingPanel>
+  </div>;
+}
 
 function Playlists() {
   const [items, set] = useState<TreeItem[]>([
@@ -39,5 +50,13 @@ export const advanced = [
     { id: "a", label: "通勤", children: [] }, { id: "b", label: "Afterglow" }
   ]);
   return <SortableTree items={items} onChange={set} />;`,
+  },
+  {
+    id: "panel", name: "磁吸浮动面板", api: "FloatingPanel", icon: Move, example: MiniPlayer,
+    detail: "拖动迷你播放器，松手后沿移动方向吸附到左右边缘。",
+    hint: "抓住标题拖动或轻甩 · 方向键停靠 · Esc 取消",
+    code: `return <div style={{position: "relative", height: 320}}>
+    <FloatingPanel title="迷你播放器">Soft Focus · June Park</FloatingPanel>
+  </div>;`,
   },
 ];
