@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+test("slider snaps pointer but allows single keyboard steps", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "磁吸滑块" }).click();
+  const slider = page.getByRole("slider", { name: "耳机音量" });
+  const box = (await slider.boundingBox())!;
+  await page.mouse.move(box.x + box.width * .65, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .51, box.y + 20, { steps: 5 });
+  await page.mouse.up();
+  await expect(slider).toHaveValue("50");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+});
+
 test("wheel snaps, cancels and respects bounds", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "惯性滚轮" }).click();

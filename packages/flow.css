@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -22,6 +22,59 @@
 .fk-button:focus-visible {
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
+}
+.fk-slider {
+  position: relative;
+  margin: 36px 12px 0;
+  height: 44px;
+}
+.fk-slider input[type=range] {
+  position: absolute;
+  inset: 0 -10px;
+  margin: 0;
+  width: calc(100% + 20px);
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+  touch-action: pan-y;
+}
+.fk-slider:has(:focus-visible) { outline: 2px solid var(--fk-color); outline-offset: 8px }
+.fk-rail {
+  position: absolute;
+  inset: 19px 0;
+  background: var(--fk-edge);
+  border-radius: 8px;
+}
+.fk-fill { background: var(--fk-color); height: 100%; border-radius: inherit; transform-origin: left }
+.fk-rail i, .fk-thumb {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  top: 50%;
+  margin: -2px;
+  border-radius: 50%;
+  background: var(--fk-paper);
+}
+.fk-rail [data-filled=true] { background: white }
+.fk-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  border: 3px solid var(--fk-color);
+  box-shadow: 0 2px 8px #15104833;
+}
+.fk-thumb span {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+  background: var(--fk-soft);
+  color: var(--fk-color);
+  border-radius: 8px;
 }
 .fk-wheel {
   position: relative;

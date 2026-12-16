@@ -18,6 +18,7 @@ import {
   Radio,
   ToggleRight,
   Timer,
+  Volume2,
 } from "lucide-react";
 import {
   FlowButton,
@@ -26,6 +27,7 @@ import {
   FlowSwitch,
   SortableList,
   WheelPicker,
+  FlowSlider,
 } from "../packages";
 
 const songs = [
@@ -211,6 +213,15 @@ function TimerWheel() {
   </div>;
 }
 
+function Volume() {
+  const [value, set] = useState(65);
+  return <div className="demo-card">
+    <h3>耳机音量</h3>
+    <FlowSlider value={value} onChange={set} label="耳机音量" />
+    <p className="quality"><Volume2 />{value ? `当前音量 ${value}%` : "已静音"}</p>
+  </div>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -292,5 +303,12 @@ export const demos = [
     code: `const [value, set] = useState(5);
   const times = Array.from({ length: 24 }, (_, i) => (i + 1) * 5 + " 分钟");
   return <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />;`,
+  },
+  {
+    id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,
+    detail: "拖动音量滑块，靠近四分之一刻度时自动吸附。",
+    hint: "拖到 50% 附近，再用 ← → 精调",
+    code: `const [value, set] = useState(65);
+  return <FlowSlider label="耳机音量" value={value} onChange={set} />;`,
   },
 ];

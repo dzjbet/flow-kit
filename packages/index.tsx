@@ -13,6 +13,7 @@ import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
 export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
+export { FlowSlider } from "./slider.js";
 export * from "./motion.js";
 
 type ShiftProps = {
