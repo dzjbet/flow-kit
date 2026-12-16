@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { GalleryHorizontal, ListTree, Move } from "lucide-react";
-import { FlowCard, SortableTree, FloatingPanel, type TreeItem } from "../packages";
+import { GalleryHorizontal, ListTree, Move, Columns2 } from "lucide-react";
+import { FlowCard, SortableTree, FloatingPanel, SplitPane, type TreeItem } from "../packages";
+
+function Studio() {
+  const [value, set] = useState(42);
+  return <div className="split-demo">
+    <SplitPane label="资料库宽度" value={value} onChange={set}
+      first={<div><strong>资料库</strong><p>我的收藏</p><p>最近播放</p><p>本地音乐</p></div>}
+      second={<div><strong>播放列表</strong><p>Afterglow</p><p>Blue Hour</p><p>Soft Focus</p></div>} />
+    <p className="quality">{value ? `左栏 ${value}%` : "左栏已折叠"}</p>
+  </div>;
+}
 
 function MiniPlayer() {
   return <div style={{ position: "relative", height: 316, width: "100%" }}>
@@ -58,5 +68,13 @@ export const advanced = [
     code: `return <div style={{position: "relative", height: 320}}>
     <FloatingPanel title="迷你播放器">Soft Focus · June Park</FloatingPanel>
   </div>;`,
+  },
+  {
+    id: "split", name: "弹性分栏", api: "SplitPane", icon: Columns2, example: Studio,
+    detail: "拖动分隔条改变宽度，靠近中线松手自动对齐，推至左侧折叠。",
+    hint: "← → 微调 · Enter 折叠或展开 · Esc 放弃拖动",
+    code: `const [value, set] = useState(42);
+  return <SplitPane label="资料库宽度" value={value} onChange={set}
+    first={<p>资料库</p>} second={<p>播放列表</p>} />;`,
   },
 ];

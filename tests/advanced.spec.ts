@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
 
+test("split releases to center then collapses and reopens", async ({ page }) => {
+  await page.goto("/#split");
+  const bar = page.getByRole("separator");
+  const box = (await page.locator(".fk-split").boundingBox())!;
+  await bar.hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .52, box.y + 60, { steps: 5 });
+  await page.mouse.up();
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  await bar.press("Home");
+  await expect(bar).toHaveAttribute("aria-valuenow", "0");
+  await bar.press("Enter");
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+});
+
 test("floating panel docks and cancels to its last edge", async ({ page }) => {
   await page.goto("/#panel");
   const button = page.getByRole("button", { name: "移动迷你播放器" });
