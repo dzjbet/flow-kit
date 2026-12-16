@@ -273,6 +273,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   justify-content: space-between; align-items: center; cursor: pointer;
 }
 .fk-multi-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fk-multi-tags { display: flex; align-items: center; gap: 6px; position: relative; height: 24px }
+.fk-multi-tags > span:first-child { flex-shrink: 0; max-width: 40% }
+.fk-multi-tags > span:not(:first-child) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; padding: 3px 7px;
+  font-size: 12px; color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff);
+}
+.fk-multi-tags small { font-variant-numeric: tabular-nums }
 .fk-multi-trigger[aria-expanded=true] { border-color: var(--flow-accent, #6850ed) }
 .fk-popover.fk-multi-panel { width: 290px; padding: 10px; border: 1px solid var(--flow-border, #dedee9) }
 .fk-multi-panel > input {

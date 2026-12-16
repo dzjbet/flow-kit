@@ -30,6 +30,24 @@ test("collapsed group keeps descendants across moves and opens on valid drop", a
     ["夜晚", "Night Drive", "通勤", "Soft Focus", "Afterglow", "Blue Hour"]);
 });
 
+test("multi-select keeps the trigger stable while tags make room and overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto("/#multi");
+  const trigger = page.locator(".fk-multi-trigger");
+  const before = await trigger.boundingBox();
+  await trigger.click();
+  await page.getByText("全选匹配项", { exact: true }).click();
+  await expect(trigger).toContainText("+2");
+  await expect(trigger).toHaveAccessibleName(/Sol Atlas/);
+  await page.getByLabel("Mira Lane", { exact: true }).uncheck();
+  await expect(trigger).toContainText("June Park");
+  await expect(trigger).toContainText("+1");
+  expect(await trigger.boundingBox()).toEqual(before);
+  await page.keyboard.press("Escape");
+  await page.getByText("文字摘要", { exact: true }).click();
+  await expect(trigger).toContainText("Theo Vale、June Park、Sol Atlas");
+});
+
 test("multi-select batches visible choices without replacing hidden or disabled values", async ({ page }) => {
   await page.goto("/#multi");
   const trigger = page.locator(".fk-multi-trigger");
@@ -39,8 +57,8 @@ test("multi-select batches visible choices without replacing hidden or disabled 
   await input.fill("theo");
   await page.getByText("全选匹配项", { exact: true }).click();
   await input.fill("");
-  await expect(page.getByLabel("Mira Lane")).toBeChecked();
-  await expect(page.getByLabel("Theo Vale")).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Mira Lane" })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Theo Vale" })).toBeChecked();
   await expect(page.getByLabel(/Guest/)).toBeDisabled();
   await input.press("ArrowDown");
   await page.keyboard.press("Space");

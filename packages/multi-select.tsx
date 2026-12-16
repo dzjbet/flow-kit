@@ -76,24 +76,38 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   </motion.div>;
 }
 
-export function FlowMultiSelect({ name, ...props }: Choices & { name?: string }) {
+export function FlowMultiSelect({ name, tags = false, ...props }: Choices & { name?: string; tags?: boolean }) {
   const { label, value, options, disabled } = props;
+  const { transition, reduced } = useFlow("FlowMultiSelect");
   const [expanded, expand] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
   const open = expanded && !disabled;
   const ids = new Set(value);
   const selected = options.filter(item => ids.has(item.id));
+  const summary = selected.length ? `${label} · ${selected.map(item => item.label).join("、")}` : label;
   useEffect(() => { if (disabled) expand(false); }, [disabled]);
   return <>
     <button type="button" className="fk-multi-trigger" ref={anchor} disabled={disabled}
-      aria-expanded={open} aria-controls={open ? id : undefined}
+      aria-label={tags ? summary : undefined} aria-expanded={open} aria-controls={open ? id : undefined}
       onClick={() => expand(!open)}
       onKeyDown={e => {
         if (e.key === "ArrowDown") { e.preventDefault(); expand(true); }
         if (e.key === "Escape" && open) { e.stopPropagation(); e.preventDefault(); expand(false); }
       }}>
-      <span>{label}{selected.length ? ` · ${selected.map(item => item.label).join("、")}` : ""}</span>
+      {tags ? <span className="fk-multi-tags" aria-hidden>
+        <span>{label}</span>
+        <AnimatePresence initial={false} mode="popLayout">
+          {selected.slice(0, 2).map(item =>
+            <motion.span key={item.id} layout={reduced ? false : "position"} transition={transition}
+              initial={reduced ? false : { y: 6, scale: .84, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
+              exit={{ y: reduced ? 0 : -5, scale: reduced ? 1 : .84, opacity: 0 }}>
+              {item.label}
+            </motion.span>)}
+        </AnimatePresence>
+        {selected.length > 2 && <small>+{selected.length - 2}</small>}
+      </span> : <span>{summary}</span>}
       <span aria-hidden>{open ? "⌃" : "⌄"}</span>
     </button>
     <AnimatePresence>
