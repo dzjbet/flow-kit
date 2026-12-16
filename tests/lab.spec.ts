@@ -64,6 +64,28 @@ test("sheet expands, drags down and dismisses", async ({ page }) => {
   await expect(modal).toHaveCount(0);
 });
 
+test("sheet stretches past the top and a held return does not toggle it", async ({ page }) => {
+  await page.goto("/#sheet");
+  await page.getByRole("button", { name: "查看队列" }).click();
+  await page.getByRole("button", { name: "展开抽屉" }).press("Enter");
+  const handle = page.getByRole("button", { name: "收起一半" });
+  await handle.hover();
+  const box = (await handle.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.down();
+  await page.mouse.move(x, y - 70, { steps: 5 });
+  const top = (await handle.boundingBox())!.y;
+  expect(top).toBeLessThan(box.y - 5);
+  expect(top).toBeGreaterThan(box.y - 36);
+  await page.mouse.move(x, y, { steps: 3 });
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await expect(handle).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "查看队列" })).toBeFocused();
+});
+
 test("slider snaps pointer but allows single keyboard steps", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "磁吸滑块" }).click();

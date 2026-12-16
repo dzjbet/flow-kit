@@ -131,8 +131,16 @@
   overscroll-behavior: contain;
 }
 .fk-modal::backdrop { background: #11112966 }
+.fk-modal:has(.fk-sheet-shade)::backdrop { background: transparent }
+.fk-sheet-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #111129;
+}
 .fk-modal[open] { display: grid; place-items: center }
 .fk-sheet {
+  position: relative;
   width: min(100%, 540px);
   align-self: end;
   background: var(--fk-paper);

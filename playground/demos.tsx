@@ -233,7 +233,7 @@ function Volume() {
   </div>;
 }
 
-function QueueSheet() {
+function QueueSheet({ refined }: { refined: boolean }) {
   const [snap, set] = useState<0 | 1 | 2>(0);
   return <>
     <div className="press-demo">
@@ -241,7 +241,7 @@ function QueueSheet() {
     <strong>Afterglow</strong><small>Mira Lane</small>
     <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
     </div>
-    <BottomSheet label="接下来播放" snap={snap} onChange={set}>
+    <BottomSheet refined={refined} label="接下来播放" snap={snap} onChange={set}>
       <ol className="queue">
         {songs.map(([title, artist, time], i) => <li key={title}>
           <div className={`cover art-${i}`}><i /><b /></div>
@@ -381,11 +381,11 @@ export const demos = [
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
     detail: "拉起播放队列，在半屏、展开和关闭之间切换。",
-    hint: "上下拖动顶部短条 · 点击切换高度 · 快速下甩关闭",
-    code: `const [snap, set] = useState<0 | 1 | 2>(0);
+    hint: "拉到顶部再多拉一点 · 快速下甩或停稳后松手",
+    code: (refined: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
   return <>
     <button onClick={() => set(1)}>查看队列</button>
-    <BottomSheet label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
+    <BottomSheet${refined ? " refined" : ""} label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
   </>;`,
   },
   {

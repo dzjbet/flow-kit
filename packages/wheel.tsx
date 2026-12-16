@@ -2,32 +2,16 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
+import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
 const pitch = 42;
 const radians = Math.PI / 9;
 const radius = pitch / radians;
-type Grab = {
+type Grab = Swipe & {
   id: number;
-  start: number;
   origin: number;
-  lastY: number;
-  time: number;
-  velocity: number;
-  moved: boolean;
   braking: boolean;
 };
-
-// Keep the last few samples influential, independent of pointer event frequency.
-function sample(g: Grab, y: number, time: number) {
-  g.moved ||= Math.abs(y - g.start) >= 4;
-  const dt = time - g.time;
-  if (dt <= 0) return;
-  const speed = ((y - g.lastY) * 1000) / dt;
-  const weight = g.velocity * speed <= 0 ? 1 : 1 - Math.exp(-dt / 32);
-  g.velocity += (speed - g.velocity) * weight;
-  g.time = time;
-  g.lastY = y;
-}
 
 function resist(position: number, limit: number) {
   const extra = position - limit;
@@ -189,9 +173,7 @@ export function WheelPicker({ items, label, value, onChange }: {
           choose(Math.max(-2, Math.min(2, rows)) - y.get() / pitch);
           return;
         }
-        if (e.clientY !== g.lastY) sample(g, e.clientY, e.timeStamp);
-        const age = Math.max(0, e.timeStamp - g.time);
-        const speed = g.velocity * Math.max(0, 1 - age / 85);
+        const speed = releaseSpeed(g, e.clientY, e.timeStamp);
         const beyond = y.get() > 0 || y.get() < -last * pitch;
         const velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
         const travel = Math.max(-12 * pitch, Math.min(12 * pitch, velocity * coastSeconds));
