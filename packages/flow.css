@@ -146,14 +146,27 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-split { display: flex; overflow: hidden; border-radius: 14px; background: var(--flow-surface, white) }
 .fk-split > div:first-child { overflow: hidden; flex: none }
 .fk-split > div:last-child { min-width: 0; flex: 1; overflow: auto }
-.fk-split [role=separator] {
-  position: relative; flex: 0 0 18px; touch-action: none; cursor: col-resize;
-  background: var(--flow-soft, #f1efff); user-select: none; outline-offset: -3px;
+.fk-split > [role=separator] {
+  position: relative; flex: none; touch-action: none; cursor: col-resize;
+  background: linear-gradient(var(--flow-border, #ddd), var(--flow-border, #ddd)) center / 1px 100% no-repeat;
+  user-select: none; outline-offset: -3px;
 }
-.fk-split [role=separator]::before {
+.fk-split > [role=separator]::before {
   content: ""; position: absolute; inset: calc(50% - 16px) 7px; border-radius: 6px;
   background: var(--flow-accent, #6850ed);
 }
+.fk-split[data-dragging=true] { user-select: none }
+.fk-split > [role=separator]:focus:not(:focus-visible) { outline: none }
+.fk-split > [role=separator]:focus-visible { outline: 2px solid var(--flow-accent, #6850ed) }
+.fk-split > [role=separator]:is(:hover, :focus-visible), .fk-split[data-dragging=true] > [role=separator] {
+  background-color: var(--flow-soft, #f1efff);
+}
+.fk-split > [role=separator] > span {
+  position: absolute; z-index: 1; top: 10px; left: 50%; transform: translateX(-50%);
+  padding: 4px 8px; border-radius: 8px; font-size: 12px; white-space: nowrap; pointer-events: none;
+  background: var(--flow-surface, white); color: var(--flow-text, #222); border: 1px solid var(--flow-accent, #6850ed);
+}
+.fk-split > [role=separator] > span[data-edge=true] { transform: none }
 .fk-pages { position: relative; height: 340px; border-radius: 18px; overflow: hidden; background: var(--flow-surface, white) }
 .fk-pages > div { position: absolute; inset: 0; padding: 20px; overflow: auto; overscroll-behavior: contain }
 .fk-pages > div[aria-hidden=false] { z-index: 1 }

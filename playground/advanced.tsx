@@ -37,8 +37,12 @@ function Studio() {
   return <div className="split-demo">
     <SplitPane label="资料库宽度" value={value} onChange={set}
       first={<div><strong>资料库</strong><p>我的收藏</p><p>最近播放</p><p>本地音乐</p></div>}
-      second={<div><strong>播放列表</strong><p>Afterglow</p><p>Blue Hour</p><p>Soft Focus</p></div>} />
-    <p className="quality">{value ? `左栏 ${value}%` : "左栏已折叠"}</p>
+      second={<div><strong>我的收藏</strong>{["Afterglow", "Blue Hour", "Soft Focus"].map((song, i) =>
+        <p key={song}><span className={`cover art-${i + 1}`} /><span>{song}</span></p>)}</div>} />
+    <div className="split-status">
+      <span>{value ? `左栏 ${value}% · 右栏 ${100 - value}%` : "左栏已折叠"}</span>
+      <button onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</button>
+    </div>
   </div>;
 }
 
@@ -104,7 +108,7 @@ export const advanced = [
   },
   {
     id: "split", name: "分栏", api: "SplitPane", icon: Columns2, example: Studio,
-    detail: "拖动分隔条改变宽度，靠近中线松手自动对齐，推至左侧折叠。",
+    detail: "拖动中间的把手，靠近中线感受吸附。看到「等分」或「松手折叠」后松开。",
     hint: "← → 微调 · Enter 折叠或展开 · Esc 放弃拖动",
     code: `const [value, set] = useState(42);
   return <SplitPane label="资料库宽度" value={value} onChange={set}

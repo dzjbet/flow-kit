@@ -492,10 +492,20 @@ h1 code {
   background: var(--tile); border-radius: 16px; font-size: 13px;
 }
 .icon-demo button[aria-pressed=true] { background: var(--soft); color: var(--accent) }
-.split-demo { width: min(100%, 480px) }
+.split-demo { width: min(100%, 520px); font-size: 14px }
 .split-demo .fk-split { border: 1px solid var(--line) }
-.split-demo .fk-split > div > div { padding: 26px 14px; white-space: nowrap }
-.split-demo .fk-split p { color: var(--muted); margin-top: 20px }
+.split-demo .fk-split > div:last-child { overflow: hidden }
+.split-demo .fk-split > div > div { padding: 24px 10px; white-space: nowrap }
+.split-demo .fk-split strong { display: block; margin: 0 8px 16px }
+.split-demo .fk-split p { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: 44px; color: var(--muted) }
+.split-demo .fk-split > div:first-child p:first-of-type { color: var(--accent); background: var(--flow-soft); border-radius: 9px }
+.split-demo .cover { width: 28px; height: 28px; flex: none; border-radius: 7px }
+.split-demo .fk-split p span:last-child { overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 420px) {
+  .split-demo .cover { display: none }
+}
+.split-status { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--muted); font-size: 12px }
+.split-status button { color: var(--accent); padding: 6px }
 .fk-artwork .cover, .fk-page-cover .cover { width: 100% }
 .cover {
   width: 46px;

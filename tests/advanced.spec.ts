@@ -38,7 +38,20 @@ test("split releases to center then collapses and reopens", async ({ page }) => 
   await bar.hover();
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * .52, box.y + 60, { steps: 5 });
+  await expect(bar).toHaveText("等分");
+  await expect(page.locator(".split-status")).toContainText("左栏 42%");
   await page.mouse.up();
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  const panes = page.locator(".fk-split > div:not([role])");
+  await expect.poll(async () => Math.abs((await panes.first().boundingBox())!.width -
+    (await panes.last().boundingBox())!.width)).toBeLessThan(1);
+  await bar.hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + 20, box.y + 60);
+  await expect(bar).toHaveText("松手折叠");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator(".split-status")).toContainText("左栏 50%");
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
   await bar.press("Home");
   await expect(bar).toHaveAttribute("aria-valuenow", "0");

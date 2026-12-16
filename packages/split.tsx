@@ -3,6 +3,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
 
+const handleWidth = 18;
+const snapRadius = 4;
+
+function landing(percent: number) {
+  if (percent < 12) return 0;
+  if (Math.abs(percent - 50) <= snapRadius) return 50;
+  return Math.max(20, Math.round(percent));
+}
+
 export function SplitPane({ first, second, value, onChange, label }: {
   first: ReactNode;
   second: ReactNode;
@@ -12,8 +21,14 @@ export function SplitPane({ first, second, value, onChange, label }: {
 }) {
   const { transition } = useFlow();
   const root = useRef<HTMLDivElement>(null);
-  const [grab, setGrab] = useState<{ pointer: number; percent: number; offset: number } | null>(null);
-  const percent = grab?.percent ?? value;
+  const [grab, setGrab] = useState<{
+    pointer: number; start: number; origin: number; width: number; percent: number;
+  } | null>(null);
+  const raw = grab?.percent ?? value;
+  const moved = grab && raw !== grab.origin;
+  const target = moved ? landing(raw) : value;
+  // Ease through the center without a jump at the edge of the snap zone.
+  const percent = moved && target === 50 ? 50 + (raw - 50) ** 3 / snapRadius ** 2 : raw;
   useEffect(() => {
     const cancel = () => setGrab(null);
     window.addEventListener("blur", cancel);
@@ -23,15 +38,17 @@ export function SplitPane({ first, second, value, onChange, label }: {
       window.removeEventListener("resize", cancel);
     };
   }, []);
-  function ratio(x: number, offset: number) {
-    const rect = root.current!.getBoundingClientRect();
-    return Math.max(0, Math.min(80, (x - offset - rect.left) * 100 / rect.width));
+  function ratio(x: number) {
+    if (!grab) return value;
+    return Math.max(0, Math.min(80, grab.origin + (x - grab.start) * 100 / grab.width));
   }
-  return <div className="fk-split" ref={root}>
-    <motion.div inert={percent === 0} initial={false} animate={{ width: `${percent}%` }}
+  return <div className="fk-split" ref={root} data-dragging={!!grab}>
+    <motion.div inert={percent === 0} initial={false}
+      animate={{ width: `calc(${percent}% - ${percent * handleWidth / 100}px)` }}
       transition={grab ? { duration: 0 } : transition}>{first}</motion.div>
-    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label}
-      aria-valuemin={0} aria-valuemax={80} aria-valuenow={Math.round(percent)}
+    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label} style={{ flexBasis: handleWidth }}
+      aria-valuemin={0} aria-valuemax={80} aria-valuenow={target}
+      aria-valuetext={target ? `${target}%` : moved ? "松手折叠" : "已折叠"}
       onKeyDown={e => {
         if (e.key === "Escape") { setGrab(null); return; }
         if (grab) return;
@@ -44,25 +61,32 @@ export function SplitPane({ first, second, value, onChange, label }: {
         e.preventDefault();
       }}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0 || grab) return;
+        const width = root.current!.clientWidth - handleWidth;
+        if (width <= 0) return;
         e.currentTarget.focus();
         e.currentTarget.setPointerCapture(e.pointerId);
-        const left = e.currentTarget.getBoundingClientRect().left;
-        setGrab({ pointer: e.pointerId, percent: ratio(left, 0), offset: e.clientX - left });
+        const origin = root.current!.firstElementChild!.getBoundingClientRect().width * 100 / width;
+        setGrab({ pointer: e.pointerId, start: e.clientX, origin, width, percent: origin });
       }}
       onPointerMove={e => {
         if (grab?.pointer === e.pointerId)
-          setGrab({ ...grab, percent: ratio(e.clientX, grab.offset) });
+          setGrab({ ...grab, percent: ratio(e.clientX) });
       }}
       onPointerUp={e => {
         if (grab?.pointer !== e.pointerId) return;
-        const p = ratio(e.clientX, grab.offset);
+        const end = ratio(e.clientX);
+        const next = landing(end);
         setGrab(null);
-        const next = p < 12 ? 0 : Math.abs(p - 50) <= 4 ? 50 : Math.max(20, Math.round(p));
-        if (next !== value) onChange(next);
+        if (end !== grab.origin && next !== value) onChange(next);
       }}
+      onPointerCancel={() => setGrab(null)}
       onLostPointerCapture={() => setGrab(null)}
-    />
+    >
+      {moved && <span aria-hidden data-edge={target === 0}>
+        {target === 0 ? "松手折叠" : target === 50 ? "等分" : `${target}%`}
+      </span>}
+    </div>
     <div>{second}</div>
   </div>;
 }
