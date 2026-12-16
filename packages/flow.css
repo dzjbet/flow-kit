@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -22,6 +22,73 @@
 .fk-button:focus-visible {
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
+}
+.fk-modal {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+.fk-modal::backdrop { background: #11112966 }
+.fk-modal[open] { display: grid; place-items: center }
+.fk-sheet {
+  width: min(100%, 540px);
+  align-self: end;
+  background: var(--fk-paper);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 -8px 48px #19143b24;
+}
+.fk-sheet-title { position: relative; padding: 36px 24px 14px; font-size: 17px }
+.fk-modal .fk-handle, .fk-modal .fk-close {
+  position: absolute;
+  border: 0;
+  color: inherit;
+  padding: 0;
+}
+.fk-modal .fk-handle {
+  inset: 0 0 auto;
+  height: 36px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.fk-handle span {
+  display: block;
+  margin: auto;
+  width: 48px;
+  height: 5px;
+  border-radius: 8px;
+  background: currentColor;
+  opacity: .32;
+}
+.fk-modal .fk-close {
+  right: 16px;
+  top: 16px;
+  background: var(--fk-soft);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.fk-sheet .fk-close { top: 32px }
+.fk-sheet-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px max(24px, env(safe-area-inset-bottom));
 }
 .fk-slider {
   position: relative;

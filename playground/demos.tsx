@@ -19,6 +19,7 @@ import {
   ToggleRight,
   Timer,
   Volume2,
+  PanelBottom,
 } from "lucide-react";
 import {
   FlowButton,
@@ -28,6 +29,7 @@ import {
   SortableList,
   WheelPicker,
   FlowSlider,
+  BottomSheet,
 } from "../packages";
 
 const songs = [
@@ -222,6 +224,26 @@ function Volume() {
   </div>;
 }
 
+function QueueSheet() {
+  const [snap, set] = useState<0 | 1 | 2>(0);
+  return <>
+    <div className="press-demo">
+    <div className="cover art-0"><i /><b /></div>
+    <strong>Afterglow</strong><small>Mira Lane</small>
+    <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
+    </div>
+    <BottomSheet label="接下来播放" snap={snap} onChange={set}>
+      <ol className="queue">
+        {songs.map(([title, artist, time], i) => <li key={title}>
+          <div className={`cover art-${i}`}><i /><b /></div>
+          <div className="track"><strong>{title}</strong><small>{artist}</small></div>
+          <time>{time}</time>
+        </li>)}
+      </ol>
+    </BottomSheet>
+  </>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -310,5 +332,15 @@ export const demos = [
     hint: "拖到 50% 附近，再用 ← → 精调",
     code: `const [value, set] = useState(65);
   return <FlowSlider label="耳机音量" value={value} onChange={set} />;`,
+  },
+  {
+    id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
+    detail: "拉起播放队列，在半屏、展开和关闭之间切换。",
+    hint: "上下拖动顶部短条 · 点击切换高度 · 快速下甩关闭",
+    code: `const [snap, set] = useState<0 | 1 | 2>(0);
+  return <>
+    <button onClick={() => set(1)}>查看队列</button>
+    <BottomSheet label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
+  </>;`,
   },
 ];

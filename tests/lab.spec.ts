@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
 
+test("sheet expands, drags down and dismisses", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "底部抽屉" }).click();
+  await page.getByRole("button", { name: "查看队列" }).click();
+  const modal = page.getByRole("dialog");
+  await modal.getByRole("button", { name: "展开抽屉" }).press("Enter");
+  const handle = modal.getByRole("button", { name: "收起一半" });
+  await handle.hover();
+  const box = (await handle.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 560, { steps: 10 });
+  await page.mouse.up();
+  await expect(modal).toHaveCount(0);
+});
+
 test("slider snaps pointer but allows single keyboard steps", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "磁吸滑块" }).click();
