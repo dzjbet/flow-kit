@@ -38,6 +38,9 @@
 `FlowDock` 和 `FlowButton magnetic` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
 导航与分段默认先试 `stretch`；多级 `FlowDisclosure` 各层独立受控，Esc 由内向外收起。
 `FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；适合短表，悬停不移动行。
+先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端分页单独接 `FlowPagination`，
+不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`
+使用稳定选项 ID；筛选不丢失不可见项。`SortableTree` 折叠仅改变可见行，移动要保留整个子树。
 `SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions` 滑开仅展示按钮。
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`
 使用非交互封面，分别用于就地展开和两视图切换；后者保持两页挂载，宿主负责暂停隐藏页的业务订阅。

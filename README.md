@@ -33,7 +33,11 @@ npm run dev
 | [嵌套拖拽](http://127.0.0.1:4319/#tree) `SortableTree` | 短树使用全局唯一 ID，`children: []` 表示空分组；拖至分组中央插入首项，上下边缘放在组前后。方向键排序或改变层级 |
 | [卡片展开](http://127.0.0.1:4319/#card) `FlowCard` | 传入标题、非交互封面、详情和 `open`，点击封面请求展开或收起 |
 | [浮动输入框](http://127.0.0.1:4319/#input) `FlowInput` | 字符串原样交给宿主，支持原生输入属性、`clearable`、`hint` 和 `error`；清空后保持焦点 |
-| [数据表格](http://127.0.0.1:4319/#table) `FlowTable` | 适合小型数据集。列的 `compare` 决定排序，`cell` 只负责展示；`selection` 由宿主按唯一稳定行 ID 管理 |
+| [数据表格](http://127.0.0.1:4319/#table) `FlowTable` | 曲库工作台：按艺人、风格和关键词筛选，切换密度、排序、跨页勾选，再生成可拖动歌单。可复制整份示例 |
+| [弹性分页](http://127.0.0.1:4319/#pagination) `FlowPagination` | 页码从 1 开始，左右方向键翻页，Home / End 跳到首尾，最多显示五个页码 |
+| [即时搜索](http://127.0.0.1:4319/#search) `FlowSearch` | 延迟查询、Enter 立即查询、Esc 清空，输入法组词期间不查询 |
+| [组合筛选](http://127.0.0.1:4319/#filters) `FlowFilters` | 可重复开关的条件，支持计数、禁用，选中时保持按钮位置 |
+| [搜索多选](http://127.0.0.1:4319/#multi) `FlowMultiSelect` | 搜索候选、全选或取消匹配项，方向键移动焦点，空格切换，Esc 返回 |
 | [拖拽排序](http://127.0.0.1:4319/#sort) | 经典 / 磁吸；左右抓取比较倾斜，展开长列表试边缘滚动。触屏长按 260ms 或直接拖手柄；Esc、移出取消，键盘 ↑ ↓ |
 | [流动导航](http://127.0.0.1:4319/#nav) | 丝滑 / 拉伸 / 流体，同步实验室目录，本机记住选择；连续快速切换、途中反向 |
 | [分段选择](http://127.0.0.1:4319/#tabs) | 横向滑块与纵向导航共享本机偏好，默认拉伸 |
@@ -74,7 +78,7 @@ React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.8.0.tgz
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.9.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
@@ -97,6 +101,14 @@ export function Quality() {
 ```
 
 组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+
+### 数据组件
+
+- `FlowSearch` 的 `value` / `onChange` 表示正在输入的原文；`onSearch` 只在编辑停顿（`delay` 默认 250ms）、回车或清空时调用。外部设置 `value` 不自动查询。宿主负责规范化、取消旧请求和拒绝过期响应。
+- `FlowFilters` 与 `FlowMultiSelect` 使用唯一稳定的 `FlowOption.id`，受控 `value` 是 ID 数组。宿主定义空选择和多条件的关系。多选弹层的全选只改动可见且可用的选项，传 `name` 后可用 `FormData.getAll(name)` 读取已选的可用项。
+- `FlowTable` 面向小型本地数据集。先由宿主过滤并重置页码，再由组件按 `column.compare` 对全部传入行排序，最后按 `pagination={{ page, pageSize, onChange }}` 切页；`cell` 仅格式化。排序后请求回到第一页。`compact` 缩小行距。`selection.selectAll` 启用三态本页全选，跳过 `selection.disabled(row)`，保留其他页和筛选外的 ID。删除数据时由宿主清理失效 ID。
+- 服务端分页请单独使用 `FlowPagination`，传 `total`、`page`、正整数 `pageSize` 和 `onChange`。总数变化只约束显示页码，组件不请求数据。不要对单页结果再做本地分页或把单页排序当作全局排序。
+- `SortableTree` 可传 `collapse={{ ids, onChange }}` 控制折叠分组。拖动以可见行定位，提交时移动完整子树，落入折叠组请求展开。曲库的「生成歌单」复制跨页选中的曲目，后续整理独立于表格，只在当前示例内有效。
 
 ### 浮层与提示
 

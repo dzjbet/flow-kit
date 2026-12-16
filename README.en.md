@@ -4,7 +4,9 @@
 
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.8.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.9.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+
+Try `#table` for a complete music library. `FlowSearch`, `FlowFilters` and `FlowMultiSelect` feed a locally sorted and paginated `FlowTable`. Selection uses stable IDs; select-all only changes enabled rows on this page. Build a separate playlist snapshot and rearrange it with `SortableTree`. Use standalone `FlowPagination` with one-based pages for server-side data.
 
 Try `#dialog`, `#sheet`, `#toast`, `#tooltip` and `#context`. Dialogs and sheets support a fixed footer. When disabling dismissal, provide an explicit exit. Toast expiration only requests removal; undo is a separate host action. Tooltips require a focusable child, while context menus supply their own trigger button.
 
