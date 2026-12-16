@@ -1,0 +1,223 @@
+/* Component styles are scoped. Override the four color variables on a parent. */
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch) {
+  --fk-color: var(--flow-accent, #6850ed);
+  --fk-paper: var(--flow-surface, #fff);
+  --fk-edge: var(--flow-border, #dedee9);
+  --fk-soft: var(--flow-soft, #f1efff);
+  font: inherit;
+  color: inherit;
+}
+:where(.fk-selector, .fk-list, .fk-disclosure) button,
+.fk-switch,
+.fk-button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+:where(.fk-selector, .fk-list, .fk-disclosure) button:focus-visible,
+.fk-switch:focus-visible,
+.fk-button:focus-visible {
+  outline: 2px solid var(--fk-color);
+  outline-offset: 3px;
+}
+.fk-selector {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+}
+.fk-selector button {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+}
+.fk-selector button[aria-pressed="true"] {
+  color: var(--fk-color);
+  font-weight: 600;
+}
+.fk-selection {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--fk-size);
+  height: 100%;
+  border-radius: 10px;
+  background: var(--fk-soft);
+  pointer-events: none;
+}
+.fk-vertical {
+  flex-direction: column;
+}
+.fk-vertical .fk-selection {
+  height: var(--fk-size);
+  width: 100%;
+}
+.fk-vertical button {
+  justify-content: flex-start;
+  padding: 0 15px;
+  min-height: 46px;
+}
+.fk-button-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--fk-color);
+  color: white;
+  border-radius: 11px;
+  padding: 14px 28px;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--fk-color) 22%, transparent);
+}
+.fk-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.fk-switch {
+  display: block;
+  box-sizing: border-box;
+  background: var(--fk-edge);
+  width: 48px;
+  height: 28px;
+  border-radius: 20px;
+  padding: 4px;
+  transition: background 0.16s;
+}
+.fk-switch[aria-checked="true"] {
+  background: var(--fk-color);
+}
+.fk-knob {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px #18162835;
+}
+.fk-disclosure {
+  border-radius: 14px;
+  background: var(--fk-paper);
+  border: 1px solid var(--fk-edge);
+}
+.fk-disclosure > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  padding: 20px;
+  gap: 10px;
+  font-weight: 600;
+}
+.fk-disclosure > button > span:last-child {
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.fk-disclosure > button[aria-expanded="true"] > span:last-child {
+  transform: rotate(225deg);
+}
+.fk-content {
+  overflow: hidden;
+  min-height: 0;
+  padding-inline: 20px;
+  line-height: 1.8;
+}
+.fk-content:after {
+  content: "";
+  display: block;
+  height: 18px;
+}
+.fk-list {
+  position: relative;
+  isolation: isolate;
+}
+.fk-row,
+.fk-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.fk-slot {
+  background: var(--fk-soft);
+  border: 1px dashed var(--fk-color);
+  border-radius: 14px;
+}
+.fk-row {
+  padding-block: 5px;
+}
+.fk-held {
+  z-index: 2;
+}
+.fk-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: 14px;
+  background: var(--fk-paper);
+  border: 1px solid var(--fk-edge);
+  box-shadow:
+    0 3px 6px #21154b06,
+    0 1px 2px #21154b06;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.fk-item:focus-within,
+.fk-held .fk-item {
+  border-color: var(--fk-color);
+}
+.fk-held .fk-item {
+  box-shadow: 0 12px 32px #281b6a24;
+}
+.fk-grip {
+  touch-action: none;
+  cursor: grab;
+  width: 46px;
+  flex: none;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  border-radius: 12px;
+}
+.fk-held .fk-grip {
+  cursor: grabbing;
+}
+.fk-grip span {
+  background: radial-gradient(circle, currentColor 1.25px, transparent 1.6px) 0
+    0/6px 6px;
+  width: 12px;
+  height: 18px;
+  opacity: 0.42;
+}
+.fk-grip:hover,
+.fk-held .fk-grip {
+  color: var(--fk-color);
+}
+.fk-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-switch,
+  .fk-item,
+  .fk-disclosure > button > span:last-child {
+    transition: none;
+  }
+}

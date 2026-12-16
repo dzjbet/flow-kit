@@ -1,39 +1,80 @@
 # FlowKit
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+[English](README.en.md) · 交互动效实验室、React 组件和可独立使用的 OpenCode Skill。
 
-#### 软件架构
-软件架构说明
+在同一组控件上切换 CSS 和 Motion，保留当前选项与排序。先试 A 克制、B 丝滑、C 弹性，再调刚度、阻尼和质量。点「代码」复制带当前参数的最小可运行示例，点「复制配置」只取 JSON。
 
+## 跑起来
 
-#### 安装教程
+需要 Node.js 22.12+ 和 npm。第一次使用：
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+```sh
+git clone https://gitee.com/Mdzj/flow-kit.git
+cd flow-kit
+npm ci
+npm run dev
+```
 
-#### 使用说明
+打开 http://127.0.0.1:4319/ 。主题、引擎和物理参数保存在当前浏览器。示例数据只用于本次体验；切换组件或点击「重置」还原示例，右侧复位按钮仅重置手感。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+| 试什么 | 怎么看手感 |
+| --- | --- |
+| 拖拽排序 | 拖手柄跨越两行，反向后松手；试 Esc、移出列表和键盘 ↑ ↓ |
+| 流动导航、分段选择 | 动画中改选，观察选中状态是否立即响应 |
+| 空间展开 | 连续切换两个问题，观察相邻区域让位 |
+| 弹性开关、按压按钮 | 在松手前移开指针，再用键盘切换 |
 
-#### 参与贡献
+Motion 使用物理弹簧，CSS 用固定时长与三次贝塞尔曲线近似。图表显示从静止出发的前 800ms 理论响应，并非设备帧率或手势速度实测。引擎切换针对预览控件，实验室导航本身使用 Motion。系统减少动态效果优先。
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+## 在其他 React 项目里使用
 
+React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布到 npm。
 
-#### 特技
+```sh
+# 在 FlowKit 根目录
+npm pack
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+# 在目标项目中，将本地文件路径替换成实际位置
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.1.0.tgz
+```
+
+团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
+
+```tsx
+"use client";
+import { useState } from "react";
+import { FlowProvider, FlowSelector, presets } from "@flow-kit/react";
+import "@flow-kit/react/style.css";
+
+export function Quality() {
+  const [value, setValue] = useState(1);
+  return (
+    <FlowProvider config={{ engine: "motion", ...presets.B }}>
+      <FlowSelector label="音质" items={["标准", "高清", "无损"]}
+        value={value} onChange={setValue} />
+    </FlowProvider>
+  );
+}
+```
+
+组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。`FlowDisclosure`、`FlowSwitch`、`FlowButton` 和 `FlowSelector` 的类型见 `packages/index.tsx`。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+
+## 只复用 Skill
+
+不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：
+
+```json
+{ "skills": ["~/work/flow-kit/skills"] }
+```
+
+合并进现有配置，使用 `@flow-interaction` 调用。共享目录随仓库更新；项目专属业务约束留在项目自己的 Skill 里。[OpenCode Skills 文档](https://opencode.ai/docs/skills/)
+
+## 验证
+
+```sh
+npm run build
+npx playwright install chromium
+npm test
+```
+
+已有 Chromium 可以通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指向其可执行文件。`lib/` 为组件 JS 和类型声明，`dist/` 为实验室静态站点；两者均可重新生成。

@@ -1,36 +1,11 @@
 # FlowKit
 
-#### Description
-{**When you're done, you can delete the content in this README and update the file with details for others getting started with your repository**}
+[中文](README.md) · An interaction lab, controlled React components and a portable OpenCode skill.
 
-#### Software Architecture
-Software architecture description
+With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Try the same interaction with CSS timing or Motion springs. Choose A (restrained), B (smooth) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-#### Installation
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.1.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+Copy the whole `skills/flow-interaction` directory into a project's `.opencode/skills/` or add the absolute path to the repository's `skills` directory to the OpenCode `skills` array. Invoke `@flow-interaction`. No Node runtime is needed for the skill.
 
-#### Instructions
-
-1.  xxxx
-2.  xxxx
-3.  xxxx
-
-#### Contribution
-
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
-
-
-#### Gitee Feature
-
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+Run `npx playwright install chromium` then `npm test`, or set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to an installed browser.

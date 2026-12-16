@@ -1,0 +1,276 @@
+import { useState } from "react";
+import {
+  ArrowDownUp,
+  AudioLines,
+  Bell,
+  Check,
+  Cloud,
+  Disc3,
+  FolderHeart,
+  GalleryVerticalEnd,
+  Headphones,
+  ListMusic,
+  Mic2,
+  MousePointerClick,
+  PanelLeft,
+  PanelsTopLeft,
+  Plus,
+  Radio,
+  ToggleRight,
+} from "lucide-react";
+import {
+  FlowButton,
+  FlowDisclosure,
+  FlowSelector,
+  FlowSwitch,
+  SortableList,
+} from "../packages";
+
+const songs = [
+  ["Afterglow", "Mira Lane", "03:42"],
+  ["Blue Hour", "Theo Vale", "04:18"],
+  ["Soft Focus", "June Park", "02:56"],
+  ["Night Drive", "Sol Atlas", "03:24"],
+];
+
+function Playlist() {
+  const [items, setItems] = useState(songs);
+  return (
+    <div className="playlist">
+      <div className="playlist-heading">
+        <ListMusic size={18} /> 播放队列 <span>4 首曲目</span>
+      </div>
+      <SortableList
+        items={items}
+        itemKey={(s) => s[0]}
+        label={(s) => s[0]}
+        onChange={setItems}
+        pitch={82}
+        renderItem={(song) => (
+          <>
+            <div
+              className={`cover art-${songs.indexOf(song)}`}
+              aria-hidden="true"
+            >
+              <i />
+              <b />
+            </div>
+            <div className="track">
+              <strong>{song[0]}</strong>
+              <small>{song[1]}</small>
+            </div>
+            <time>{song[2]}</time>
+          </>
+        )}
+      />
+    </div>
+  );
+}
+
+function Navigation() {
+  const [value, set] = useState(0);
+  return (
+    <div className="demo-card nav-example">
+      <h3>音乐资料库</h3>
+      <FlowSelector
+        vertical
+        label="音乐资料库"
+        value={value}
+        onChange={set}
+        items={[
+          <>
+            <Headphones />
+            最近播放
+          </>,
+          <>
+            <FolderHeart />
+            我的收藏
+          </>,
+          <>
+            <Disc3 />
+            专辑
+          </>,
+          <>
+            <Mic2 />
+            艺人
+          </>,
+          <>
+            <Radio />
+            电台
+          </>,
+        ]}
+      />
+    </div>
+  );
+}
+
+const details = [
+  [
+    "离线收听",
+    "下载后的音乐可以在没有网络时播放。开启自动下载后，新的收藏也会保留在设备上。",
+  ],
+  [
+    "无损音质",
+    "保留录音中的微小细节。文件体积会增大，使用移动网络时建议切换到标准音质。",
+  ],
+  ["智能交叉淡化", "根据相邻两首歌的节拍调整过渡时间，让下一首歌自然地接上。"],
+];
+function Disclosure() {
+  const [active, set] = useState(0);
+  return (
+    <div className="disclosures">
+      {details.map(([title, body], i) => (
+        <FlowDisclosure
+          key={title}
+          open={active === i}
+          title={title}
+          onChange={(open) => set(open ? i : -1)}
+        >
+          {body}
+        </FlowDisclosure>
+      ))}
+    </div>
+  );
+}
+function Segments() {
+  const [value, set] = useState(1);
+  return (
+    <div className="demo-card">
+      <h3>播放音质</h3>
+      <FlowSelector
+        label="播放音质"
+        value={value}
+        onChange={set}
+        items={["标准", "高清", "无损"]}
+      />
+      <p className="quality">
+        <AudioLines size={18} />
+        {["128 kbps", "320 kbps", "24 bit · 96 kHz"][value]}
+      </p>
+    </div>
+  );
+}
+function Switches() {
+  const [values, set] = useState([true, false, true]);
+  return (
+    <div className="demo-card switches">
+      <h3>播放偏好</h3>
+      {["自动播放", "新歌提醒", "同步资料库"].map((label, i) => {
+        const Icon = [Headphones, Bell, Cloud][i];
+        return (
+          <div key={label}>
+            <Icon />
+            {label}
+            <FlowSwitch
+              label={label}
+              checked={values[i]}
+              onChange={(v) => set(values.map((old, j) => (i === j ? v : old)))}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Press() {
+  const [added, set] = useState(false);
+  return (
+    <div className="press-demo">
+      <div className="cover art-2">
+        <i />
+        <b />
+      </div>
+      <strong>Soft Focus</strong>
+      <small>June Park</small>
+      <FlowButton onClick={() => set(!added)}>
+        {added ? (
+          <>
+            <Check size={18} />
+            已收藏
+          </>
+        ) : (
+          <>
+            <Plus size={18} />
+            加入收藏
+          </>
+        )}
+      </FlowButton>
+    </div>
+  );
+}
+
+export const demos = [
+  {
+    id: "sort",
+    name: "拖拽排序",
+    api: "SortableList",
+    icon: ArrowDownUp,
+    example: Playlist,
+    detail: "拖起一首歌，感受列表让位、跟手移动和松手回弹。",
+    hint: "拖动左侧手柄，或聚焦后按 ↑ ↓ 排序",
+    code: `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
+  return <SortableList items={items} itemKey={s => s} label={s => s}
+    renderItem={s => <strong>{s}</strong>} onChange={set} />;`,
+  },
+  {
+    id: "nav",
+    name: "流动导航",
+    api: "FlowSelector",
+    icon: PanelLeft,
+    example: Navigation,
+    detail: "选中背景在菜单之间滑动，途中改选会直接转向。",
+    hint: "快速切换首尾两项，观察滑块反向",
+    code: `const [value, set] = useState(0);
+  return <FlowSelector vertical label="资料库" value={value} onChange={set}
+    items={["最近播放", "我的收藏", "专辑", "艺人", "电台"]} />;`,
+  },
+  {
+    id: "expand",
+    name: "空间展开",
+    api: "FlowDisclosure",
+    icon: GalleryVerticalEnd,
+    example: Disclosure,
+    detail: "内容从标题下方展开，相邻项目一起移动。",
+    hint: "在展开完成前再次点击，试试连续反向",
+    code: `const [open, set] = useState(false);
+  return <FlowDisclosure title="离线收听" open={open} onChange={set}>
+    下载后可离线播放。
+  </FlowDisclosure>;`,
+  },
+  {
+    id: "tabs",
+    name: "分段选择",
+    api: "FlowSelector",
+    icon: PanelsTopLeft,
+    example: Segments,
+    detail: "连续切换选项，文字先响应，滑块随后抵达。",
+    hint: "反复选择不同音质，对比运动轨迹",
+    code: `const [value, set] = useState(1);
+  return <FlowSelector label="音质" value={value} onChange={set}
+    items={["标准", "高清", "无损"]} />;`,
+  },
+  {
+    id: "switch",
+    name: "弹性开关",
+    api: "FlowSwitch",
+    icon: ToggleRight,
+    example: Switches,
+    detail: "开关即时变色，圆点在另一侧轻轻落稳。",
+    hint: "连续点击同一个开关，或按空格切换",
+    code: `const [checked, set] = useState(true);
+  return <FlowSwitch label="自动播放" checked={checked} onChange={set} />;`,
+  },
+  {
+    id: "press",
+    name: "按压按钮",
+    api: "FlowButton",
+    icon: MousePointerClick,
+    example: Press,
+    detail: "按下产生微小形变，松手后自然恢复。",
+    hint: "按住再松开，也可以试试键盘操作",
+    code: `const [added, set] = useState(false);
+  return <FlowButton onClick={() => set(!added)}>
+    {added ? "已收藏" : "加入收藏"}
+  </FlowButton>;`,
+  },
+];

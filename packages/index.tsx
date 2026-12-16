@@ -1,0 +1,436 @@
+"use client";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
+} from "react";
+import { motion } from "motion/react";
+import { cssTiming, defaults, moveItem, type FlowConfig } from "./motion.js";
+export * from "./motion.js";
+
+const preference =
+  typeof window !== "undefined"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : null;
+function subscribe(change: () => void) {
+  preference?.addEventListener("change", change);
+  return () => preference?.removeEventListener("change", change);
+}
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribe,
+    () => preference?.matches ?? true,
+    () => true,
+  );
+}
+const Flow = createContext<{ config: FlowConfig; reduced: boolean } | null>(
+  null,
+);
+
+export function FlowProvider({
+  config,
+  children,
+}: {
+  config: FlowConfig;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  return <Flow.Provider value={{ config, reduced }}>{children}</Flow.Provider>;
+}
+
+function useFlow() {
+  const context = useContext(Flow);
+  if (!context)
+    throw new Error(
+      "Place FlowKit components inside <FlowProvider config={defaults}>.",
+    );
+  const { config, reduced } = context;
+  const { engine, ...spring } = config;
+  return {
+    native: engine === "css",
+    reduced,
+    timing: cssTiming(config).timing,
+    transition: reduced
+      ? { duration: 0 }
+      : { type: "spring" as const, ...spring },
+  };
+}
+
+type ShiftProps = {
+  x?: string;
+  y?: number | string;
+  scale?: number;
+  direct?: boolean;
+  inline?: boolean;
+  className: string;
+  children?: ReactNode;
+  style?: CSSProperties;
+};
+
+function Shift({
+  x = "0%",
+  y = 0,
+  scale = 1,
+  direct,
+  className,
+  children,
+  style,
+  inline,
+}: ShiftProps) {
+  const { native, reduced, timing, transition } = useFlow();
+  const Element = inline ? "span" : "div";
+  const Animated = inline ? motion.span : motion.div;
+  if (native)
+    return (
+      <Element
+        className={className}
+        style={{
+          ...style,
+          transform: `translate(${x},${typeof y === "number" ? `${y}px` : y}) scale(${scale})`,
+          transition: direct || reduced ? "none" : `transform ${timing}`,
+        }}
+      >
+        {children}
+      </Element>
+    );
+  return (
+    <Animated
+      className={className}
+      style={style}
+      initial={false}
+      animate={{ x, y, scale }}
+      transition={direct ? { duration: 0 } : transition}
+    >
+      {children}
+    </Animated>
+  );
+}
+
+export function FlowSelector({
+  items,
+  value,
+  onChange,
+  vertical = false,
+  label,
+}: {
+  items: readonly ReactNode[];
+  value: number;
+  onChange: (index: number) => void;
+  vertical?: boolean;
+  label: string;
+}) {
+  return (
+    <div
+      className={`fk-selector${vertical ? " fk-vertical" : ""}`}
+      role="group"
+      aria-label={label}
+      style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
+    >
+      <Shift
+        className="fk-selection"
+        x={`${vertical ? 0 : value * 100}%`}
+        y={`${vertical ? value * 100 : 0}%`}
+      />
+      {items.map((item, i) => (
+        <button
+          type="button"
+          key={i}
+          aria-pressed={i === value}
+          onClick={() => onChange(i)}
+        >
+          {item}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function FlowSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="fk-switch"
+      aria-label={label}
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+    >
+      <Shift inline className="fk-knob" x={checked ? "100%" : "0%"} />
+    </button>
+  );
+}
+
+export function FlowDisclosure({
+  title,
+  children,
+  open,
+  onChange,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  open: boolean;
+  onChange: (open: boolean) => void;
+}) {
+  const id = useId();
+  const { native, reduced, timing, transition } = useFlow();
+  const content = <div className="fk-content">{children}</div>;
+  return (
+    <section className="fk-disclosure">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => onChange(!open)}
+      >
+        {title}
+        <span aria-hidden="true" />
+      </button>
+      <div id={id} inert={!open} aria-hidden={!open}>
+        {native ? (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateRows: open ? "1fr" : "0fr",
+              transition: reduced ? "none" : `grid-template-rows ${timing}`,
+            }}
+          >
+            {content}
+          </div>
+        ) : (
+          <motion.div
+            initial={false}
+            animate={{ height: open ? "auto" : 0 }}
+            transition={transition}
+            style={{ overflow: "hidden" }}
+          >
+            {content}
+          </motion.div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function FlowButton({
+  children,
+  onClick,
+  disabled,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  const [pressed, setPressed] = useState(false);
+  const { reduced } = useFlow();
+  return (
+    <button
+      type="button"
+      className="fk-button"
+      disabled={disabled}
+      onClick={onClick}
+      onPointerDown={(e) => {
+        if (e.button === 0) setPressed(true);
+      }}
+      onPointerUp={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onBlur={() => setPressed(false)}
+      onKeyDown={(e) => {
+        if (e.key === " " || e.key === "Enter") setPressed(true);
+      }}
+      onKeyUp={() => setPressed(false)}
+    >
+      <Shift
+        inline
+        className="fk-button-face"
+        scale={pressed && !disabled && !reduced ? 0.95 : 1}
+      >
+        {children}
+      </Shift>
+    </button>
+  );
+}
+
+type Drag = {
+  id: number;
+  key: string;
+  from: number;
+  to: number;
+  start: number;
+  offset: number;
+  grab: number;
+};
+
+/** Fixed-pitch sortable list. Only a valid release or keyboard action commits. */
+export function SortableList<T>({
+  items,
+  itemKey,
+  label,
+  renderItem,
+  onChange,
+  pitch = 80,
+}: {
+  items: readonly T[];
+  itemKey: (item: T) => string;
+  label: (item: T) => string;
+  renderItem: (item: T) => ReactNode;
+  onChange: (next: T[]) => void;
+  pitch?: number;
+}) {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [message, setMessage] = useState("");
+  const { reduced, native } = useFlow();
+  const list = useRef<HTMLDivElement>(null);
+  const help = useId();
+  const keys = JSON.stringify(items.map(itemKey));
+  useEffect(() => setDrag(null), [keys, pitch, native]);
+  useEffect(() => {
+    if (!drag) return;
+    const cancel = () => setDrag(null);
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") cancel();
+    };
+    window.addEventListener("blur", cancel);
+    window.addEventListener("keydown", key);
+    window.addEventListener("resize", cancel);
+    return () => {
+      window.removeEventListener("blur", cancel);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("resize", cancel);
+    };
+  }, [drag?.id]);
+
+  function commit(from: number, to: number) {
+    if (from === to || to < 0 || to >= items.length) return;
+    onChange(moveItem(items, from, to));
+    setMessage(`${label(items[from])} → ${to + 1} / ${items.length}`);
+  }
+  function position(event: ReactPointerEvent, active: Drag) {
+    const box = list.current!.getBoundingClientRect();
+    const offset = event.clientY - box.top - active.grab;
+    const valid =
+      event.clientX >= box.left &&
+      event.clientX <= box.right &&
+      event.clientY >= box.top &&
+      event.clientY <= box.bottom;
+    const nearest = Math.min(
+      items.length - 1,
+      Math.max(0, Math.round(offset / pitch)),
+    );
+    const to = !valid
+      ? active.from
+      : Math.abs(offset / pitch - active.to) > 0.56
+        ? nearest
+        : active.to;
+    return {
+      ...active,
+      to,
+      offset: Math.max(
+        -pitch / 3,
+        Math.min(box.height - (pitch * 2) / 3, offset),
+      ),
+    };
+  }
+  return (
+    <div
+      ref={list}
+      className="fk-list"
+      role="list"
+      style={{ height: pitch * items.length }}
+    >
+      <span className="fk-sr" id={help}>
+        拖动排序，或按上、下方向键移动，Esc 取消拖动。
+      </span>
+      <span className="fk-sr" role="status">
+        {message}
+      </span>
+      {drag && (
+        <div
+          className="fk-slot"
+          style={{ top: drag.to * pitch + 5, height: pitch - 10 }}
+        />
+      )}
+      {items.map((item, index) => {
+        const key = itemKey(item);
+        const held = drag?.key === key;
+        let target = index;
+        if (drag && !held) {
+          if (index > drag.from && index <= drag.to) target--;
+          if (index < drag.from && index >= drag.to) target++;
+        }
+        return (
+          <Shift
+            key={key}
+            className={`fk-row${held ? " fk-held" : ""}`}
+            style={{ height: pitch }}
+            y={held ? drag.offset : target * pitch}
+            scale={held && !reduced ? 1.025 : 1}
+            direct={held}
+          >
+            <div role="listitem" className="fk-item">
+              <button
+                type="button"
+                className="fk-grip"
+                aria-label={`移动 ${label(item)}`}
+                aria-describedby={help}
+                onPointerDown={(e) => {
+                  if (drag || e.button !== 0 || !e.isPrimary) return;
+                  const top = e.currentTarget
+                    .closest(".fk-row")!
+                    .getBoundingClientRect().top;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDrag({
+                    id: e.pointerId,
+                    key,
+                    from: index,
+                    to: index,
+                    start: e.clientY,
+                    offset: top - list.current!.getBoundingClientRect().top,
+                    grab: e.clientY - top,
+                  });
+                }}
+                onPointerMove={(e) => {
+                  if (held && drag.id === e.pointerId)
+                    setDrag(position(e, drag));
+                }}
+                onPointerUp={(e) => {
+                  if (!held || drag.id !== e.pointerId) return;
+                  setDrag(null);
+                  if (Math.abs(e.clientY - drag.start) > 4)
+                    commit(drag.from, position(e, drag).to);
+                }}
+                onLostPointerCapture={(e) => {
+                  if (drag?.id === e.pointerId) setDrag(null);
+                }}
+                onKeyDown={(e) => {
+                  if (!drag && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+                    e.preventDefault();
+                    commit(index, index + (e.key === "ArrowUp" ? -1 : 1));
+                  }
+                }}
+              >
+                <span aria-hidden="true" />
+              </button>
+              {renderItem(item)}
+            </div>
+          </Shift>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,7 @@
+node_modules/
+.codegraph/
+dist/
+lib/
+test-results/
+*.tgz
+.DS_Store

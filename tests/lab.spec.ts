@@ -1,0 +1,84 @@
+import { test, expect } from "@playwright/test";
+
+for (const engine of ["原生 CSS", "Motion"]) {
+  test(`${engine} drag preview, escape and keyboard`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: engine, exact: true }).click();
+    const grip = page.getByRole("button", { name: "移动 Afterglow" });
+    const order = page.locator(".track strong");
+    for (const cancel of [true, false]) {
+      const from = (await grip.boundingBox())!;
+      await page.mouse.move(from.x + 20, from.y + 35);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 20, from.y + 200, { steps: 10 });
+      await expect(page.locator(".fk-held")).toHaveCount(1);
+      await expect(order.first()).toHaveText("Afterglow");
+      if (cancel) await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await expect(order.nth(cancel ? 0 : 2)).toHaveText("Afterglow");
+      await expect(page.locator(".fk-held")).toHaveCount(0);
+      await grip.hover();
+    }
+    await grip.press("ArrowUp");
+    await expect(order.nth(1)).toHaveText("Afterglow");
+    await page.getByTitle("重置示例").click();
+    await expect(order.first()).toHaveText("Afterglow");
+  });
+}
+
+test("configuration, handoff and controls", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.locator(".presets button").last().click();
+  await page.getByLabel("刚度").press("ArrowRight");
+  await button("复制配置").click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("310");
+  await page.reload();
+  await expect(page.getByLabel("刚度")).toHaveValue("310");
+  await button("代码").click();
+  await expect(page.locator("pre")).toContainText("310");
+  await button("流动导航").click();
+  for (const item of ["电台", "专辑", "我的收藏"]) await button(item).click();
+  await expect(button("我的收藏")).toHaveAttribute("aria-pressed", "true");
+  await button("空间展开").click();
+  await button("无损音质").click();
+  await expect(button("离线收听")).toHaveAttribute("aria-expanded", "false");
+  await button("原生 CSS").click();
+  await expect(button("无损音质")).toHaveAttribute("aria-expanded", "true");
+  await button("分段选择").click();
+  await button("无损").click();
+  await expect(page.locator(".quality")).toContainText("96 kHz");
+  await button("弹性开关").click();
+  const toggle = page.getByRole("switch", { name: "自动播放" });
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await button("按压按钮").click();
+  await button("加入收藏").click();
+  await expect(button("已收藏")).toBeVisible();
+  await button("交互规范").click();
+  await expect(page.locator("article")).toContainText("flow-interaction");
+});
+
+test("small screens and both themes", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (width === 390)
+      await page.getByRole("button", { name: "切换深色" }).click();
+    await expect(page.locator(".fk-row")).toHaveCount(4);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: info.outputPath(`${width}.png`),
+      fullPage: true,
+    });
+  }
+});
