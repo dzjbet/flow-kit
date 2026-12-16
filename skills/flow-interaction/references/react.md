@@ -33,14 +33,16 @@
 `FlowContextMenu` 自带触发按钮，以稳定 ID 激活操作；预览、禁用项和关闭都不执行操作。
 
 `FlowInput` 原样回传字符串，保留中文输入法组合和光标位置，业务校验交给宿主。
-只有明确提交失败才递增 `rejection`。`FlowSelect` 可用 `floating`，键盘和悬停只预览候选项。
+只有明确提交失败才递增 `rejection`。`FlowSelect floating="reveal"` 贴边展开，键盘和悬停只预览候选项。
 `FlowSkeleton` 用于初次加载，实时行情不等占位结束；`FlowIconMorph` 跟随真实状态。
 `FlowDashboard` 按稳定 ID 管理短网格草稿；松手只修改草稿，由宿主保存或取消。
 `FlowGallery` 的短网格用稳定 ID 选中，null 返回。`FlowIsland` 只展示宿主任务。
 两者收起时卸载详情，持续任务与需保留的数据放在外层。
-`FlowDock` 和 `FlowButton magnetic` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
+`FlowDock` 和 `FlowButton magnetic="tilt"` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
+`ToastStack depth` 适合新消息追加在末尾的列表，优先保证消息可读和操作可达。
 导航与分段默认先试 `stretch`；多级 `FlowDisclosure spatial` 各层独立受控，Esc 由内向外收起。
-`FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；适合短表，悬停不移动行。
+`FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；短表可用 `selection.track` 跟踪已选行，悬停不移动行。
+`FlowFilters ink` 固定条件位置，`FlowMultiSelect tags` 只折叠显示，`FlowPagination sliding` 只移动数字。
 先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端分页单独接 `FlowPagination`，
 不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`
 使用稳定选项 ID；筛选不丢失不可见项。`SortableTree` 折叠仅改变可见行，移动要保留整个子树。

@@ -66,9 +66,10 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
-      panel.style.removeProperty("max-height");
+      // Keep the measured height through exit, especially when opening upwards.
+      if (!reveal) panel.style.removeProperty("max-height");
     };
-  }, [floating, open, items.length]);
+  }, [floating, open, items.length, reveal]);
   useLayoutEffect(() => {
     if (floating && active.current && menu.current) {
       const el = menu.current;
@@ -103,7 +104,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
     if (index !== value) onChange(index);
   }
   return (
-    <div ref={root} className="fk-select" data-floating={!!floating} data-above={above}>
+    <div ref={root} className="fk-select" data-floating={!!floating} data-reveal={reveal} data-above={above}>
       {name && available(value) &&
         <input type="hidden" name={name} value={formValue ?? items[value]} disabled={blocked} />}
       <button type="button" role="combobox" disabled={blocked}
@@ -161,10 +162,8 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
         animate={floating ? {
           opacity: open ? 1 : 0, scale: open || reduced ? 1 : reveal ? .98 : .95,
           scaleY: reveal && !open ? .84 : 1,
-          y: open || reduced ? 0 : (above ? 1 : -1) * (reveal ? 16 : 7),
-          clipPath: !reveal ? "none" : !open
-            ? `inset(${above ? 84 : 0}% 2% ${above ? 0 : 84}% 2% round 14px)`
-            : "inset(-60% -30% -60% -30% round 14px)",
+          y: open || reduced || reveal ? 0 : above ? 7 : -7,
+          "--fk-cut": reveal && !open ? "84%" : "-48%",
         } : { height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
         transition={transition}>
         <div className="fk-options" onPointerLeave={() => {

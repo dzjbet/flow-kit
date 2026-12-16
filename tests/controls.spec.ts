@@ -65,6 +65,8 @@ test("select ignores offline options for mouse and keyboard", async ({ page }) =
   await select.click();
   const offline = page.getByRole("option", { name: /离线/ });
   await expect(offline).toBeDisabled();
+  // Wait for the opening clip to expose the disabled row before forcing a click.
+  await offline.hover();
   await offline.click({ force: true });
   await expect(select).toHaveText("无线耳机");
   await expect(select).toHaveAttribute("aria-expanded", "true");

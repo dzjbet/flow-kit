@@ -205,7 +205,7 @@ export function FlowButton({
   const { reduced, transition } = useFlow("FlowButton");
   const blocked = disabled || loading;
   const enabled = magnetic && !reduced && !blocked;
-  const tilt = enabled && magnetic === "tilt" && press;
+  const tilt = enabled && magnetic === "tilt";
   const options = "mass" in transition ? transition : {};
   const x = useSpring(0, options);
   const y = useSpring(0, options);
@@ -224,7 +224,7 @@ export function FlowButton({
       type={type}
       className={className ? `fk-button ${className}` : "fk-button"}
       data-variant={variant}
-      data-tilt={enabled && magnetic === "tilt"}
+      data-tilt={tilt}
       data-size={size}
       aria-busy={loading || button["aria-busy"]}
       disabled={blocked}
@@ -238,7 +238,7 @@ export function FlowButton({
       onPointerDown={(e) => {
         button.onPointerDown?.(e);
         if (e.defaultPrevented || e.button !== 0 || blocked) return;
-        if (enabled && magnetic === "tilt") {
+        if (tilt) {
           const box = e.currentTarget.getBoundingClientRect();
           setPress({ x: (e.clientX - box.left) / box.width - .5, y: (e.clientY - box.top) / box.height - .5 });
         } else setPress({ x: 0, y: 0 });
@@ -259,8 +259,8 @@ export function FlowButton({
         initial={false}
         animate={{
           scale: press && !blocked && !reduced ? .95 : 1,
-          rotateX: tilt ? -tilt.y * 18 : 0,
-          rotateY: tilt ? tilt.x * 12 : 0,
+          rotateX: tilt && press ? -press.y * 18 : 0,
+          rotateY: tilt && press ? press.x * 12 : 0,
         }}
         transition={transition}
       >
