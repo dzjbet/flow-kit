@@ -10,6 +10,7 @@ export const defaults: FlowConfig = presets.B;
 
 // Scale response time without replacing the user's base preset.
 const profiles: Record<string, [number, number, number]> = {
+  FlowIconMorph: [1.4, 1.1, .75],
   FlowSelect: [1.55, 1.23, .68],
   FlowSelector: [1.24, 1.08, .84],
   FlowInput: [1.4, 1.1, .72],

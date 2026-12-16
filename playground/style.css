@@ -426,6 +426,12 @@ h1 code {
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+.icon-demo { display: flex; gap: 10px }
+.icon-demo button {
+  flex: 1; display: grid; justify-items: center; gap: 12px; padding: 20px 0;
+  background: var(--tile); border-radius: 16px; font-size: 13px;
+}
+.icon-demo button[aria-pressed=true] { background: var(--soft); color: var(--accent) }
 .split-demo { width: min(100%, 480px) }
 .split-demo .fk-split { border: 1px solid var(--line) }
 .split-demo .fk-split > div > div { padding: 26px 14px; white-space: nowrap }
