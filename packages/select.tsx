@@ -3,19 +3,40 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 
-export function FlowSelect({ label, items, value, onChange, floating = false }: {
+export function FlowSelect({ label, items, value, onChange, floating = false,
+  disabled, disabledIndices = [], name, formValue, placeholder = "请选择" }: {
   label: string;
   items: readonly string[];
   value: number;
   onChange: (index: number) => void;
   floating?: boolean;
+  disabled?: boolean;
+  disabledIndices?: readonly number[];
+  name?: string;
+  formValue?: string;
+  placeholder?: string;
 }) {
   const { transition, reduced } = useFlow("FlowSelect");
   const tactile = !reduced;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);
-  const open = cursor !== null && cursor < items.length;
+  const available = (i: number) => i >= 0 && i < items.length && !disabledIndices.includes(i);
+  function find(start: number, step: 1 | -1) {
+    for (let i = start; i >= 0 && i < items.length; i += step) if (available(i)) return i;
+    return null;
+  }
+  const first = find(0, 1);
+  const initial = available(value) ? value : first;
+  const blocked = disabled || first === null;
+  const open = !blocked && cursor !== null && available(cursor);
+  const search = useRef({ text: "", time: 0 });
+  useLayoutEffect(() => {
+    if (!open) {
+      search.current.text = "";
+      if (cursor !== null) setCursor(null);
+    }
+  }, [open, cursor]);
   const highlight = useMotionValue(0);
   const height = useMotionValue(0);
   const drift = useMotionValue(0);
@@ -76,26 +97,30 @@ export function FlowSelect({ label, items, value, onChange, floating = false }: 
   }, [open]);
 
   function choose(index: number) {
+    if (!open || !available(index)) return;
     setCursor(null);
     if (index !== value) onChange(index);
   }
   return (
     <div ref={root} className="fk-select" data-floating={floating} data-above={above}>
-      <button type="button" role="combobox" disabled={!items.length}
+      {name && items[value] !== undefined &&
+        <input type="hidden" name={name} value={formValue ?? items[value]} disabled={blocked} />}
+      <button type="button" role="combobox" disabled={blocked}
         aria-label={label} aria-controls={id} aria-expanded={open}
         aria-activedescendant={open ? `${id}-${cursor}` : undefined}
-        onClick={() => setCursor(open ? null : value)}
+        onClick={() => setCursor(open ? null : initial)}
         onBlur={() => setCursor(null)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
           drift.jump(0);
           switch (e.key) {
             case "ArrowDown":
             case "ArrowUp":
-              setCursor(open ? Math.max(0, Math.min(items.length - 1,
-                cursor + (e.key === "ArrowDown" ? 1 : -1))) : value);
+              const step = e.key === "ArrowDown" ? 1 : -1;
+              setCursor(open ? find(cursor + step, step) ?? cursor : initial);
               break;
-            case "Home": setCursor(0); break;
-            case "End": setCursor(items.length - 1); break;
+            case "Home": setCursor(first); break;
+            case "End": setCursor(find(items.length - 1, -1)); break;
             case "Escape":
               if (!open) return;
               e.stopPropagation();
@@ -104,18 +129,29 @@ export function FlowSelect({ label, items, value, onChange, floating = false }: 
             case "Enter":
             case " ":
               if (open) choose(cursor);
-              else setCursor(value);
+              else setCursor(initial);
               break;
-            default: return;
+            default: {
+              if (e.key.length !== 1) return;
+              const key = e.key.toLowerCase();
+              const previous = search.current;
+              const text = e.timeStamp - previous.time < 600 ? previous.text + key : key;
+              const match = (prefix: string) => items.findIndex((item, i) =>
+                available(i) && item.toLowerCase().startsWith(prefix));
+              const index = match(text);
+              search.current = { text: index < 0 ? key : text, time: e.timeStamp };
+              const next = index < 0 ? match(key) : index;
+              if (next >= 0) setCursor(next);
+            }
           }
           e.preventDefault();
         }}>
         {tactile ? (
           <motion.span key={value} initial={{ y: 5, opacity: .7 }}
             animate={{ y: 0, opacity: 1 }} transition={transition}>
-            {items[value]}
+            {items[value] ?? placeholder}
           </motion.span>
-        ) : items[value]}
+        ) : items[value] ?? placeholder}
         <motion.span className="fk-arrow" aria-hidden initial={false}
           animate={{ rotate: open ? 225 : 45 }} transition={transition} />
       </button>
@@ -132,10 +168,11 @@ export function FlowSelect({ label, items, value, onChange, floating = false }: 
           {tactile && <motion.div className="fk-selection" style={{ y, height }} />}
           {items.map((text, i) => (
             <div key={i} id={`${id}-${i}`} role="option" aria-selected={i === value}
-              ref={cursor === i ? active : null}
+              aria-disabled={!available(i)}
+              ref={open && cursor === i ? active : null}
               onMouseDown={(e) => e.preventDefault()}
               onPointerMove={(e) => {
-                if (e.pointerType !== "mouse") return;
+                if (e.pointerType !== "mouse" || !available(i)) return;
                 setCursor(i);
                 if (tactile) {
                   const box = e.currentTarget.getBoundingClientRect();

@@ -343,6 +343,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--fk-paper);
 }
 .fk-select > button[aria-expanded=true] { border-color: var(--fk-color) }
+.fk-select > button:disabled, .fk-options [aria-disabled=true] { opacity: .5; cursor: not-allowed }
+.fk-select > button > span:first-child:not(.fk-arrow),
+.fk-options [role=option] > span:first-of-type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.fk-select > button .fk-arrow { flex: none }
 .fk-select > button .fk-arrow {
   width: 7px;
   height: 7px;

@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+test("select ignores offline options for mouse and keyboard", async ({ page }) => {
+  await page.goto("/#select");
+  const select = page.getByRole("combobox");
+  await select.click();
+  const offline = page.getByRole("option", { name: /离线/ });
+  await expect(offline).toBeDisabled();
+  await offline.click({ force: true });
+  await expect(select).toHaveText("无线耳机");
+  await expect(select).toHaveAttribute("aria-expanded", "true");
+  await select.press("ArrowDown");
+  await select.press("Enter");
+  await expect(select).toHaveText("客厅音响");
+});
+
 test("switch drag is provisional, cancels with Escape, and releases exactly once", async ({ page }) => {
   await page.goto("/#switch");
   const toggle = page.getByRole("switch", { name: "自动播放" });
