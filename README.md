@@ -103,6 +103,8 @@ export function Quality() {
 [流动下拉框](http://127.0.0.1:4319/#select) 由一块高亮连续跟随鼠标，在选项内轻微偏移，键盘操作时对准行中心。勾选和按钮文案只跟随已确认的值。
 传入 `floating` 切换为浮层，触发按钮位置固定，视口下方空间不足时向上展开。浮层在组件内部，注意父容器裁剪。
 
+`FlowInput` 设置 `error` 仅显示错误；主动提交被拒时递增 `rejection` 才会轻抖。校验通过可传 `success`，编辑时由宿主清除。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：

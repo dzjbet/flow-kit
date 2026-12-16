@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("input shakes on rejected submit, keeps focus and respects reduced motion", async ({ page }) => {
+  await page.goto("/#input");
+  const field = page.getByRole("textbox");
+  const shell = page.locator(".fk-input");
+  await field.press("Enter");
+  await expect.poll(() => shell.evaluate(el => Math.abs(new DOMMatrix(getComputedStyle(el).transform).m41)),
+    { intervals: [16, 32] }).toBeGreaterThan(.2);
+  await expect(field).toBeFocused();
+  await field.fill("夜航");
+  await field.press("Enter");
+  await expect(field).toHaveAccessibleDescription("名称校验通过");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await field.fill("");
+  await field.press("Enter");
+  await expect(field).toHaveAccessibleDescription("请填写歌单名称");
+  await expect(shell).toHaveCSS("transform", "none");
+});
+
 test("table sorts numbers and keeps selected IDs through filtering", async ({ page }) => {
   await page.goto("/#table");
   const first = page.locator("tbody tr").first();

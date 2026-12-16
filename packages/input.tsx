@@ -1,6 +1,6 @@
 "use client";
-import { useId, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { motion } from "motion/react";
+import { useEffect, useId, useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { animate, motion, useMotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
 type InputProps = Omit<ComponentPropsWithoutRef<"input">,
@@ -11,11 +11,14 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">,
   type?: "text" | "email" | "password" | "tel" | "url";
   hint?: string;
   error?: string;
+  /** Increment only after a rejected submit, not on each validation pass. */
+  rejection?: number;
+  success?: string;
   clearable?: boolean;
 };
 
 export function FlowInput({
-  label, value, onChange, hint, error, clearable, ...input
+  label, value, onChange, hint, error, clearable, rejection, success, ...input
 }: InputProps) {
   const { transition, reduced } = useFlow("FlowInput");
   const generated = useId();
@@ -23,9 +26,18 @@ export function FlowInput({
   const ref = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const raised = focused || !!value || !!input.placeholder;
-  const message = error || hint;
+  const message = error || success || hint;
+  const x = useMotionValue(0);
+  const last = useRef(rejection);
+  useEffect(() => {
+    const rejected = rejection !== undefined && rejection !== last.current;
+    last.current = rejection;
+    if (reduced || !error || !rejected) x.jump(0);
+    else if (rejected) animate(x, [0, -5, 4, -2, 1, 0], { duration: .3, ease: "easeInOut" });
+    return () => x.stop();
+  }, [rejection, error, reduced, x]);
   return <div className="fk-field" data-invalid={!!error}>
-    <div className="fk-input">
+    <motion.div className="fk-input" style={{ x }}>
       <motion.label htmlFor={id} initial={false}
         animate={{ y: raised ? -11 : 0, scale: raised ? .76 : 1 }}
         transition={value ? { duration: 0 } : transition}>{label}</motion.label>
@@ -34,13 +46,15 @@ export function FlowInput({
         aria-describedby={[input["aria-describedby"], message && `${id}-hint`].filter(Boolean).join(" ") || undefined}
         onFocus={e => { setFocused(true); input.onFocus?.(e); }}
         onBlur={e => { setFocused(false); input.onBlur?.(e); }}
-        onChange={e => onChange(e.currentTarget.value)} />
+        onChange={e => { x.jump(0); onChange(e.currentTarget.value); }} />
+      {success && !error && <motion.span aria-hidden className="fk-valid"
+        initial={reduced ? false : { scale: .55 }} animate={{ scale: 1 }} transition={transition}>✓</motion.span>}
       {clearable && value && !input.disabled && !input.readOnly &&
         <motion.button type="button" aria-label={`清空${label}`}
           initial={reduced ? false : { scale: .6 }} animate={{ scale: 1 }} transition={transition}
           onMouseDown={e => e.preventDefault()}
           onClick={() => { ref.current?.focus(); onChange(""); }}>×</motion.button>}
-    </div>
+    </motion.div>
     <div className="fk-hint" id={`${id}-hint`} aria-live="polite">{message}</div>
   </div>;
 }

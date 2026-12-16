@@ -2,16 +2,25 @@ import { useState } from "react";
 import { Table2, TextCursorInput } from "lucide-react";
 import { FlowInput, FlowTable } from "../packages";
 
-function PlaylistName() {
+function PlaylistName({ enhanced }: { enhanced: boolean }) {
   const [text, set] = useState("");
   const [checked, check] = useState(false);
+  const [failures, reject] = useState(0);
+  const [valid, confirm] = useState(false);
   const error = checked && !text.trim() ? "请填写歌单名称" : undefined;
-  return <div className="demo-card">
+  return <form className="demo-card" onSubmit={e => {
+    e.preventDefault();
+    check(true);
+    if (text.trim()) confirm(true);
+    else if (enhanced) reject(n => n + 1);
+  }}>
     <h3>新建歌单</h3>
-    <FlowInput label="歌单名称" clearable value={text} onChange={set}
+    <FlowInput label="歌单名称" clearable value={text} onChange={v => { set(v); confirm(false); }}
+      rejection={failures} success={valid ? "名称校验通过" : undefined}
       onBlur={() => check(true)} maxLength={24}
       error={error} hint="最多 24 个字符" />
-  </div>;
+    <button className="validate" type="submit">检查名称</button>
+  </form>;
 }
 
 const tracks = [
@@ -45,12 +54,24 @@ export const common = [
   {
     id: "input", name: "浮动输入框", api: "FlowInput", icon: TextCursorInput,
     example: PlaylistName, detail: "聚焦时标签上移，清空后保留输入焦点。",
-    hint: "输入中文或英文 · 点击 × 清空 · 留空后按 Tab 查看校验",
-    code: `const [value, set] = useState("");
+    hint: "留空按 Enter 试试错误反馈 · 输入后再次检查",
+    compare: ["文字提示", "轻抖反馈"],
+    code: (enhanced: boolean) => `const [value, set] = useState("");
   const [checked, check] = useState(false);
-  return <FlowInput label="歌单名称" clearable value={value} onChange={set}
-    onBlur={() => check(true)} maxLength={24} hint="最多 24 个字符"
-    error={checked && !value.trim() ? "请填写歌单名称" : undefined} />;`,
+  ${enhanced ? "const [failures, reject] = useState(0);" : ""}
+  const [valid, confirm] = useState(false);
+  return <form onSubmit={e => {
+    e.preventDefault();
+    check(true);
+    if (value.trim()) confirm(true);
+    ${enhanced ? "else reject(n => n + 1);" : ""}
+  }}>
+    <FlowInput label="歌单名称" clearable value={value} onChange={v => { set(v); confirm(false); }}
+      rejection={${enhanced ? "failures" : "undefined"}} onBlur={() => check(true)} maxLength={24}
+      success={valid ? "名称校验通过" : undefined} hint="最多 24 个字符"
+      error={checked && !value.trim() ? "请填写歌单名称" : undefined} />
+    <button type="submit">检查名称</button>
+  </form>;`,
   },
   {
     id: "table", name: "数据表格", api: "FlowTable", icon: Table2,
