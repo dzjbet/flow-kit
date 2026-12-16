@@ -54,12 +54,14 @@ function MiniPlayer() {
 }
 
 function Playlists() {
+  const [collapsed, fold] = useState<string[]>([]);
   const [items, set] = useState<TreeItem[]>([
     { id: "a", label: "通勤", children: [{ id: "1", label: "Afterglow" }, { id: "2", label: "Blue Hour" }] },
     { id: "b", label: "夜晚", children: [{ id: "3", label: "Night Drive" }] },
     { id: "4", label: "Soft Focus" },
   ]);
-  return <div className="demo-card"><SortableTree items={items} onChange={set} /></div>;
+  return <div className="demo-card"><SortableTree items={items} onChange={set}
+    collapse={{ ids: collapsed, onChange: fold }} /></div>;
 }
 
 function Albums() {
@@ -84,12 +86,13 @@ export const advanced = [
   },
   {
     id: "tree", name: "嵌套拖拽", api: "SortableTree", icon: ListTree, example: Playlists,
-    detail: "把歌曲移入另一张歌单，也可以连同歌单里的内容一起移动。",
+    detail: "点箭头折叠歌单，抓住分组整组移动。拖到折叠组中央，松手后展开查看。",
     hint: "拖手柄到分组中央移入 · ↑ ↓ 排序 · ← 移出 · → 移入上一组",
     code: `const [items, set] = useState<import("@flow-kit/react").TreeItem[]>([
     { id: "a", label: "通勤", children: [] }, { id: "b", label: "Afterglow" }
   ]);
-  return <SortableTree items={items} onChange={set} />;`,
+  const [ids, fold] = useState<string[]>([]);
+  return <SortableTree items={items} onChange={set} collapse={{ ids, onChange: fold }} />;`,
   },
   {
     id: "panel", name: "磁吸浮动面板", api: "FloatingPanel", icon: Move, example: MiniPlayer,

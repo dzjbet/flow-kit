@@ -207,8 +207,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-surface, white);
 }
 .fk-branch[data-target=true] { background: var(--flow-soft, #f1efff) }
-.fk-branch > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
-.fk-branch > span:first-of-type { color: var(--flow-accent, #6850ed) }
+.fk-branch > span:last-of-type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.fk-branch > span[aria-hidden] { color: var(--flow-accent, #6850ed) }
+.fk-branch > small { margin-left: auto; opacity: .65 }
+.fk-branch .fk-branch-toggle { width: 28px; cursor: pointer; touch-action: auto; color: var(--flow-accent, #6850ed) }
+.fk-branch-toggle span { display: inline-block }
 .fk-branch button {
   border: none; background: none; cursor: grab; color: inherit;
   width: 36px; height: 42px; font-size: 18px; touch-action: none;

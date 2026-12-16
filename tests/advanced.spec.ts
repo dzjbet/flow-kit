@@ -64,7 +64,7 @@ test("floating panel docks and cancels to its last edge", async ({ page }) => {
 test("tree blocks cycles, moves between groups and outdents", async ({ page }) => {
   await page.goto("/#tree");
   const grip = (name: string) => page.getByRole("button", { name: `移动 ${name}` });
-  const order = page.locator(".fk-branch > span:last-child");
+  const order = page.locator(".fk-branch > span:last-of-type");
   await grip("通勤").dragTo(grip("Blue Hour"));
   await expect(order.first()).toHaveText("通勤");
   await grip("Afterglow").dragTo(grip("夜晚"));

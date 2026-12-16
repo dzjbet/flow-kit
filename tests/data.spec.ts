@@ -1,5 +1,18 @@
 import { test, expect } from "@playwright/test";
 
+test("collapsed group keeps descendants across moves and opens on valid drop", async ({ page }) => {
+  await page.goto("/#tree");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("收起 通勤").click();
+  await expect(button("移动 Blue Hour")).toHaveCount(0);
+  await button("移动 通勤").press("ArrowDown");
+  await expect(page.locator(".fk-branch").first()).toContainText("夜晚");
+  await button("移动 Soft Focus").dragTo(button("移动 通勤"));
+  await expect(button("收起 通勤")).toBeVisible();
+  await expect(page.locator(".fk-branch > span:last-of-type")).toHaveText(
+    ["夜晚", "Night Drive", "通勤", "Soft Focus", "Afterglow", "Blue Hour"]);
+});
+
 test("multi-select batches visible choices without replacing hidden or disabled values", async ({ page }) => {
   await page.goto("/#multi");
   const trigger = page.locator(".fk-multi-trigger");
