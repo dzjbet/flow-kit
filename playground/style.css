@@ -366,6 +366,8 @@ h1 code {
 .playlist .fk-held .fk-item {
   box-shadow: 0 14px 32px #39269a32;
 }
+.toast-demo { width: min(100%, 350px); height: 306px; display: grid; gap: 28px; align-content: start }
+.toast-demo > button { justify-self: center; --flow-accent: #674bea }
 .queue { margin: 0; padding: 0; text-align: left }
 .queue li { display: flex; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) }
 .queue time { margin-left: auto; color: var(--muted) }

@@ -15,6 +15,7 @@ export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { BottomSheet } from "./overlays.js";
+export { ToastStack } from "./toast.js";
 export * from "./motion.js";
 
 type ShiftProps = {

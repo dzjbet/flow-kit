@@ -1,5 +1,21 @@
 import { test, expect } from "@playwright/test";
 
+test("toast swipes out only the targeted message", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "灵动通知" }).click();
+  const add = page.getByRole("button", { name: "模拟切歌" });
+  await add.click();
+  await add.click();
+  const middle = page.getByText("正在播放 · Blue Hour", { exact: true });
+  await middle.hover();
+  const box = (await middle.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + 10, { steps: 8 });
+  await page.mouse.up();
+  await expect(middle).toHaveCount(0);
+  await expect(page.locator(".fk-toast")).toHaveCount(2);
+});
+
 test("sheet expands, drags down and dismisses", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "底部抽屉" }).click();

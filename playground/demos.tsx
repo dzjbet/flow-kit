@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowDownUp,
   AudioLines,
@@ -20,6 +20,7 @@ import {
   Timer,
   Volume2,
   PanelBottom,
+  MessageSquare,
 } from "lucide-react";
 import {
   FlowButton,
@@ -30,6 +31,7 @@ import {
   WheelPicker,
   FlowSlider,
   BottomSheet,
+  ToastStack,
 } from "../packages";
 
 const songs = [
@@ -244,6 +246,20 @@ function QueueSheet() {
   </>;
 }
 
+function Notifications() {
+  const sequence = useRef(0);
+  const [items, set] = useState([{ id: "0", message: "正在播放 · Afterglow" }]);
+  function add() {
+    const id = ++sequence.current;
+    const message = `正在播放 · ${songs[id % songs.length][0]}`;
+    set((old) => [...old.slice(-2), { id: String(id), message }]);
+  }
+  return <div className="toast-demo">
+    <FlowButton onClick={add}><Plus />模拟切歌</FlowButton>
+    <ToastStack items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
+  </div>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -342,5 +358,13 @@ export const demos = [
     <button onClick={() => set(1)}>查看队列</button>
     <BottomSheet label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
   </>;`,
+  },
+  {
+    id: "toast", name: "灵动通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
+    detail: "连续切歌，观察通知依次入场。划走其中一条，其余通知自动补位。",
+    hint: "左右滑动关闭 · 拖一小段松手回弹 · 示例保留最近三条",
+    code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
+  return <ToastStack items={items}
+    onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },
 ];

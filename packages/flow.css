@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -22,6 +22,42 @@
 .fk-button:focus-visible {
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
+}
+.fk-toasts { position: relative; display: grid; gap: 10px }
+.fk-toast { min-width: 0 }
+.fk-toast-face {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--fk-edge);
+  background: var(--fk-paper);
+  box-shadow: 0 6px 22px #18153012;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+.fk-toast-face::before {
+  content: "";
+  flex: none;
+  background: var(--fk-color);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--fk-soft);
+}
+.fk-toast-face button {
+  flex: none;
+  margin-left: auto;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
 }
 .fk-modal {
   position: fixed;
