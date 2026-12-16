@@ -540,6 +540,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
     color: color-mix(in srgb, var(--fk-color) calc(100% * var(--lift)), currentColor);
     font-weight: calc(450 + 200 * var(--lift));
   }
+  .fk-wheel[data-kinetic=true] > div > div {
+    opacity: clamp(0, calc(1 - .21 * var(--depth) - .052 * var(--depth) * var(--depth)), 1);
+  }
 }
 .fk-selector {
   display: flex;

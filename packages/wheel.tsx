@@ -11,6 +11,8 @@ type Grab = Swipe & {
   id: number;
   origin: number;
   braking: boolean;
+  incoming: number;
+  caughtAt: number;
 };
 
 function resist(position: number, limit: number) {
@@ -18,11 +20,14 @@ function resist(position: number, limit: number) {
   return limit + extra / (2 + Math.abs(extra) / pitch);
 }
 
-export function WheelPicker({ items, label, value, onChange }: {
+export function WheelPicker({ items, label, value, onChange, kinetic = false, onTick }: {
   items: readonly string[];
   label: string;
   value: number;
   onChange: (index: number) => void;
+  kinetic?: boolean;
+  /** Decorative feedback for passing a mark, never a selection event. */
+  onTick?: () => void;
 }) {
   const { transition, reduced } = useFlow();
   const node = useRef<HTMLDivElement>(null);
@@ -35,6 +40,15 @@ export function WheelPicker({ items, label, value, onChange }: {
   const last = items.length - 1;
   const clamp = (n: number) => Math.max(0, Math.min(last, n));
   const elastic = !reduced;
+  useLayoutEffect(() => {
+    if (!onTick || reduced) return;
+    let mark = clamp(Math.round(-y.get() / pitch));
+    return y.on("change", position => {
+      const next = clamp(Math.round(-position / pitch));
+      if (next !== mark) onTick();
+      mark = next;
+    });
+  }, [onTick, reduced, last, y]);
   // B coasts for 180ms per decay interval. Bound extreme custom settings.
   const coastSeconds = "mass" in transition
     ? Math.max(.09, Math.min(.30, 5.4 * transition.mass / transition.damping))
@@ -59,7 +73,13 @@ export function WheelPicker({ items, label, value, onChange }: {
     const velocity = consumed.current !== release && release.index === value
       ? release.velocity : 0;
     consumed.current = release;
-    if (elastic && velocity * distance > 0 && Math.abs(distance) > pitch) {
+    if (kinetic && elastic && velocity * distance > 0 && Math.abs(distance) > pitch) {
+      // Cubic coast starts at 3 * distance / duration and reaches the mark at zero speed.
+      animate(y, target, {
+        type: "tween", duration: Math.max(.16, Math.min(.9, 3 * distance / velocity)),
+        ease: t => 1 - (1 - t) ** 3,
+      });
+    } else if (elastic && velocity * distance > 0 && Math.abs(distance) > pitch) {
       animate(y, target, {
         type: "inertia",
         velocity,
@@ -68,13 +88,18 @@ export function WheelPicker({ items, label, value, onChange }: {
         restDelta: .4,
       });
     } else {
-      animate(y, target, latest.current.transition);
+      const spring = latest.current.transition;
+      const snapSpeed = Math.min(Math.abs(distance) * 12, Math.max(0, Math.sign(distance) * velocity));
+      animate(y, target, kinetic && "mass" in spring && Math.abs(distance) <= pitch
+        ? { ...spring, stiffness: spring.stiffness * 1.32, damping: spring.damping * 1.16,
+            velocity: Math.sign(distance) * snapSpeed }
+        : spring);
     }
     return () => {
       clearTimeout(timer.current);
       y.stop();
     };
-  }, [value, last, release, elastic, y]);
+  }, [value, last, release, elastic, kinetic, y]);
 
   useLayoutEffect(() => {
     const el = node.current;
@@ -126,7 +151,7 @@ export function WheelPicker({ items, label, value, onChange }: {
     "--fk-radius": `${radius}px`,
   };
   return (
-    <div ref={node} className="fk-wheel" data-drum={elastic} role="spinbutton" tabIndex={0}
+    <div ref={node} className="fk-wheel" data-drum={elastic} data-kinetic={kinetic && elastic} role="spinbutton" tabIndex={0}
       aria-label={label} aria-valuemin={0} aria-valuemax={last}
       aria-valuenow={value} aria-valuetext={items[value]}
       onKeyDown={(e) => {
@@ -142,6 +167,7 @@ export function WheelPicker({ items, label, value, onChange }: {
         clearTimeout(timer.current);
         const position = y.get();
         const braking = elastic && Math.abs(position + value * pitch) > 2;
+        const incoming = kinetic && braking && y.isAnimating() ? y.getVelocity() : 0;
         y.jump(position);
         // Invert resistance when catching a row already outside the boundary.
         const edge = -pitch * clamp(-position / pitch);
@@ -151,13 +177,19 @@ export function WheelPicker({ items, label, value, onChange }: {
         grab.current = {
           id: e.pointerId, start: e.clientY, origin, lastY: e.clientY,
           time: e.timeStamp, velocity: 0, moved: false, braking,
+          incoming, caughtAt: e.timeStamp,
         };
       }}
       onPointerMove={(e) => {
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
         sample(g, e.clientY, e.timeStamp);
-        const raw = g.origin + e.clientY - g.start;
+        let raw = g.origin + e.clientY - g.start;
+        if (kinetic && elastic && raw < 0 && raw > -last * pitch) {
+          // A small detent at low speeds; exact row centers stay fixed.
+          const strength = 1 / (1 + (g.velocity / 340) ** 2);
+          raw -= strength * 1.65 * Math.sin(2 * Math.PI * raw / pitch);
+        }
         const limit = -pitch * clamp(-raw / pitch);
         y.set(elastic ? resist(raw, limit) : limit);
       }}
@@ -175,8 +207,15 @@ export function WheelPicker({ items, label, value, onChange }: {
         }
         const speed = releaseSpeed(g, e.clientY, e.timeStamp);
         const beyond = y.get() > 0 || y.get() < -last * pitch;
-        const velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
-        const travel = Math.max(-12 * pitch, Math.min(12 * pitch, velocity * coastSeconds));
+        let velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
+        if (kinetic && velocity) {
+          const carry = g.incoming * .42 * Math.max(0, 1 - (e.timeStamp - g.caughtAt) / 240);
+          // Opposing momentum can brake, but cannot reverse the user's new gesture.
+          velocity += Math.sign(carry) * Math.min(Math.abs(carry), Math.abs(velocity) * .65);
+        }
+        const friction = kinetic ? .34 + .94 * Math.tanh(Math.abs(velocity) / 1150) : 1;
+        const limit = (kinetic ? 20 : 12) * pitch;
+        const travel = Math.max(-limit, Math.min(limit, velocity * coastSeconds * friction));
         choose(-(y.get() + travel) / pitch, velocity);
       }}
       onLostPointerCapture={(e) => {

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownUp,
   AudioLines,
@@ -223,13 +223,42 @@ function Press() {
   );
 }
 
-function TimerWheel() {
+function TimerWheel({ enhanced }: { enhanced: boolean }) {
   const [value, set] = useState(5);
+  const [sound, toggle] = useState(false);
+  const audio = useRef<AudioContext | null>(null);
+  useEffect(() => () => { void audio.current?.close(); }, []);
+  function tick() {
+    const ctx = audio.current;
+    if (!ctx || ctx.state !== "running") return;
+    const tone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    tone.frequency.setValueAtTime(1260, now);
+    tone.frequency.exponentialRampToValueAtTime(540, now + .022);
+    gain.gain.setValueAtTime(.045, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .028);
+    tone.connect(gain).connect(ctx.destination);
+    tone.start(now);
+    tone.stop(now + .03);
+  }
   const times = Array.from({ length: 24 }, (_, i) => `${(i + 1) * 5} 分钟`);
   return (
     <div className="demo-card wheel-demo">
-      <h3>定时关闭</h3>
-      <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />
+      <h3>定时关闭
+        {typeof AudioContext !== "undefined" && <button aria-pressed={sound} onClick={() => {
+          if (sound) {
+            void audio.current?.close();
+            audio.current = null;
+          } else {
+            audio.current = new AudioContext();
+            void audio.current.resume();
+          }
+          toggle(!sound);
+        }}>刻度音 · {sound ? "开" : "关"}</button>}
+      </h3>
+      <WheelPicker kinetic={enhanced} onTick={sound ? tick : undefined}
+        items={times} label="定时关闭" value={value} onChange={set} />
       <p className="quality"><Timer />{times[value]}后停止播放</p>
     </div>
   );
@@ -377,11 +406,12 @@ export const demos = [
   },
   {
     id: "wheel", name: "惯性滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
-    detail: "拨动滚筒，刻度转远时逐渐缩小，松手后随惯性减速。",
+    compare: ["经典", "动量"],
+    detail: "慢拨感受刻度，快速连续拨动叠加动量，反向轻拨制动。",
     hint: "快拨后按住刹停 · 慢拖一格 · 拉过首尾再松手",
-    code: `const [value, set] = useState(5);
+    code: (enhanced: boolean) => `const [value, set] = useState(5);
   const times = Array.from({ length: 24 }, (_, i) => (i + 1) * 5 + " 分钟");
-  return <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />;`,
+  return <WheelPicker${enhanced ? " kinetic" : ""} items={times} label="定时关闭" value={value} onChange={set} />;`,
   },
   {
     id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,

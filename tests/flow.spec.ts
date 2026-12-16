@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+test("wheel marks only signal feedback, switching physics keeps the accepted value", async ({ page }) => {
+  await page.goto("/#wheel");
+  const wheel = page.getByRole("spinbutton");
+  await page.getByText("刻度音 · 关").click();
+  const box = (await wheel.boundingBox())!;
+  await page.mouse.move(box.x + 70, box.y + 140);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 70, box.y + 56, { steps: 6 });
+  await expect(wheel).toHaveAttribute("aria-valuenow", "5");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await wheel.press("ArrowDown");
+  await page.getByText("经典", { exact: true }).click();
+  await expect(wheel).toHaveAttribute("aria-valuenow", "6");
+  await expect.poll(() => wheel.locator("> div").evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(-252, 0);
+  await page.getByText("刻度音 · 开").click();
+});
+
 test("stationary edge drag scrolls and commits once, comparison retains order", async ({ page }) => {
   await page.goto("/#sort");
   await page.getByText("试试长列表", { exact: true }).click();
