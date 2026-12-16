@@ -91,4 +91,10 @@ test("dirty dialog keeps draft and only the top layer handles Escape", async ({ 
   await button("保存修改").click();
   await expect(button("详情")).toBeFocused();
   await expect(page.locator(".album-demo .track strong")).toHaveText("夜航");
+  await button("详情").click();
+  await field.fill("未保存");
+  await button("取消").click();
+  await button("放弃修改").click();
+  await expect(button("详情")).toBeFocused();
+  await expect(page.locator(".album-demo .track strong")).toHaveText("夜航");
 });

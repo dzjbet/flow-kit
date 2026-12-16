@@ -14,8 +14,16 @@ function ModalFrame({ label, dismiss, children }: {
   const present = useIsPresent();
   useLayoutEffect(() => {
     const el = ref.current!;
+    const source = document.activeElement;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      // Two dialogs may unmount together, before native focus restoration can run.
+      queueMicrotask(() => {
+        if (document.activeElement === document.body && source instanceof HTMLElement && source.isConnected)
+          source.focus({ preventScroll: true });
+      });
+    };
   }, []);
   return (
     <dialog className="fk-modal" ref={ref} aria-label={label} inert={!present}
@@ -119,9 +127,13 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
   const tactile = !reduced;
   const ratio = Math.max(.25, Math.min(.8, halfRatio));
   const maxHeight = () => Math.min(Math.max(240, limit), window.innerHeight * .86);
+  const half = (max: number) => Math.min(max, Math.max(footer == null ? 120 : 198, max * ratio));
   const shade = useTransform(height, (h) =>
     h > 0 ? Math.min(.48, .48 * Math.sqrt(h / maxHeight())) : 0);
-  const settle = () => animate(height, maxHeight() * (snap === 1 ? ratio : 1), transition);
+  const settle = () => {
+    const max = maxHeight();
+    return animate(height, snap === 1 ? half(max) : max, transition);
+  };
   useEffect(() => {
     if (!present) return;
     function reset() {
@@ -136,7 +148,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
       window.removeEventListener("resize", reset);
       window.removeEventListener("blur", reset);
     };
-  }, [snap, transition, limit, ratio, present]);
+  }, [snap, transition, limit, ratio, present, footer == null]);
   return (
     <ModalFrame label={label} dismiss={dismissible ? () => onChange(0) : undefined}>
       {tactile && <motion.div className="fk-shade" aria-hidden
@@ -192,10 +204,10 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
               const max = maxHeight();
               const velocity = reduced ? 0 : -releaseSpeed(g, e.clientY, e.timeStamp);
               const travel = velocity * .15;
-              const fraction = (height.get() + Math.max(-max / 2, Math.min(max / 2, travel))) / max;
+              const projected = height.get() + Math.max(-max / 2, Math.min(max / 2, travel));
               const tap = !g.moved && Math.abs(g.start - e.clientY) < 4;
               const next = tap ? (snap === 1 ? 2 : 1)
-                : dismissible && fraction < ratio / 2 ? 0 : fraction < (1 + ratio) / 2 ? 1 : 2;
+                : dismissible && projected < half(max) / 2 ? 0 : projected < (max + half(max)) / 2 ? 1 : 2;
               // Fall back to the controlled snap if a host declines a change.
               settle();
               if (next !== snap) onChange(next);
