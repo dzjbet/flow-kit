@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("disclosure closes one level at a time and preserves nested preferences", async ({ page }) => {
+  await page.goto("/#expand");
+  const download = page.getByRole("button", { name: "自动下载" });
+  const offline = page.getByRole("button", { name: "离线收听" });
+  const wifi = page.getByRole("switch", { name: "仅 Wi-Fi" });
+  await download.click();
+  await wifi.click();
+  await wifi.press("Escape");
+  await expect(download).toBeFocused();
+  await expect(wifi).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(offline).toBeFocused();
+  await expect(download).toHaveCount(0);
+  await offline.click();
+  await download.click();
+  await expect(wifi).not.toBeChecked();
+});
+
 test("magnetic face yields without moving the button or firing on drag out", async ({ page }) => {
   await page.goto("/#press");
   const button = page.getByRole("button", { name: "加入收藏" });

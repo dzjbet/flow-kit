@@ -152,17 +152,26 @@ export function FlowDisclosure({
   onChange: (open: boolean) => void;
 }) {
   const id = useId();
-  const { transition } = useFlow();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const { transition, reduced } = useFlow("FlowDisclosure");
   return (
-    <section className="fk-disclosure">
+    <section className="fk-disclosure" onKeyDown={e => {
+      if (open && e.key === "Escape" && !e.defaultPrevented) {
+        e.stopPropagation();
+        trigger.current?.focus({ preventScroll: true });
+        onChange(false);
+      }
+    }}>
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => onChange(!open)}
       >
         {title}
-        <span aria-hidden="true" />
+        <motion.span aria-hidden initial={false} transition={transition}
+          animate={{ rotate: open ? 225 : 45 }} />
       </button>
       <motion.div
         id={id}
@@ -173,7 +182,10 @@ export function FlowDisclosure({
         transition={transition}
         style={{ overflow: "hidden" }}
       >
-        <div className="fk-content">{children}</div>
+        <motion.div className="fk-content" initial={false} transition={transition}
+          animate={{ y: open || reduced ? 0 : -8, opacity: open ? 1 : 0 }}>
+          {children}
+        </motion.div>
       </motion.div>
     </section>
   );

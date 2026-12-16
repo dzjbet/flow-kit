@@ -619,6 +619,7 @@ h1 code {
   padding-top: 14px;
   font-variant-numeric: tabular-nums;
 }
+.offline-pref { display: flex; align-items: center; justify-content: space-between; font-size: 13px }
 .disclosures {
   display: grid;
   gap: 10px;

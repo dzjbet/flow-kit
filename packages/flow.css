@@ -700,12 +700,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   height: 7px;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-  transition: transform 0.2s;
 }
-.fk-disclosure > button[aria-expanded="true"] > span:last-child {
-  transform: rotate(225deg);
-}
+.fk-content > .fk-disclosure { margin-top: 10px; background: var(--fk-soft); border: 0 }
+.fk-content > .fk-disclosure > button { padding: 12px 15px; font-size: 14px }
+.fk-content > .fk-disclosure .fk-content { padding-inline: 15px }
 .fk-content {
   overflow: hidden;
   min-height: 0;
@@ -804,8 +802,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 @media (prefers-reduced-motion: reduce) {
   .fk-input,
   .fk-switch,
-  .fk-item,
-  .fk-disclosure > button > span:last-child {
+  .fk-item {
     transition: none;
   }
 }

@@ -141,6 +141,8 @@ const details = [
 ];
 function Disclosure() {
   const [active, set] = useState(0);
+  const [nested, expand] = useState(false);
+  const [wifi, toggle] = useState(true);
   return (
     <div className="disclosures">
       {details.map(([title, body], i) => (
@@ -151,6 +153,11 @@ function Disclosure() {
           onChange={(open) => set(open ? i : -1)}
         >
           {body}
+          {i === 0 && <FlowDisclosure title="自动下载" open={nested} onChange={expand}>
+            <div className="offline-pref">仅 Wi-Fi
+              <FlowSwitch label="仅 Wi-Fi" checked={wifi} onChange={toggle} />
+            </div>
+          </FlowDisclosure>}
         </FlowDisclosure>
       ))}
     </div>
@@ -362,11 +369,14 @@ export const demos = [
     api: "FlowDisclosure",
     icon: GalleryVerticalEnd,
     example: Disclosure,
-    detail: "内容从标题下方展开，相邻项目一起移动。",
-    hint: "在展开完成前再次点击，试试连续反向",
+    detail: "在离线收听里展开自动下载，周围选项一起让位。收起父层，再回来继续。",
+    hint: "试试展开途中反向 · 在子层按 Esc 逐级返回",
     code: `const [open, set] = useState(false);
+  const [nested, expand] = useState(false);
   return <FlowDisclosure title="离线收听" open={open} onChange={set}>
-    下载后可离线播放。
+    <FlowDisclosure title="自动下载" open={nested} onChange={expand}>
+      仅使用 Wi-Fi。
+    </FlowDisclosure>
   </FlowDisclosure>;`,
   },
   {
