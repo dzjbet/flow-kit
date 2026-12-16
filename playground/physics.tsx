@@ -108,7 +108,7 @@ export const physics = [
   ]} />;`,
   },
   {
-    id: "island", name: "灵动通知岛", api: "FlowIsland", icon: Radio, example: Island,
+    id: "island", name: "灵动岛", api: "FlowIsland", icon: Radio, example: Island,
     detail: "同一颗胶囊在播放、下载和收藏之间变形。点开它，操作当前任务。",
     hint: "点胶囊展开 · 切到下载后暂停、继续 · Esc 收起",
     code: `const [open, set] = useState(false);

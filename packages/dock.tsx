@@ -36,7 +36,8 @@ export function FlowDock({ items, label, value, onChange }: {
       if (e.pointerType === "touch") return;
       const box = e.currentTarget.getBoundingClientRect();
       if (box.width) cursor.set((e.clientX - box.left) * items.length / box.width - .5);
-    }} onPointerLeave={reset} onPointerCancel={reset} onBlur={reset}>
+    }} onPointerLeave={reset} onPointerCancel={reset}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reset(); }}>
     {items.map((item, i) => <button key={item.id} type="button"
       aria-label={item.label} aria-pressed={value === item.id}
       onFocus={e => { if (e.currentTarget.matches(":focus-visible")) cursor.set(i); }}

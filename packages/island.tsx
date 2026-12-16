@@ -24,7 +24,7 @@ export function FlowIsland({ title, icon, status, open, onChange, children }: {
         onChange(false);
       }
     }}>
-    <motion.button type="button" layout={reduced ? false : "position"} ref={control}
+    <motion.button className="fk-island-trigger" type="button" layout={reduced ? false : "position"} ref={control}
       aria-expanded={open} aria-controls={id} transition={transition} onClick={() => onChange(!open)}>
       <motion.span key={title} aria-hidden initial={reduced ? false : { scale: .65 }}
         animate={{ scale: 1 }} transition={transition}>{icon}</motion.span>

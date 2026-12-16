@@ -28,6 +28,10 @@
 只有明确提交失败才递增 `rejection`。`FlowSelect` 可用 `floating`，键盘和悬停只预览候选项。
 `FlowSkeleton` 用于初次加载，实时行情不等占位结束；`FlowIconMorph` 跟随真实状态。
 `FlowDashboard` 按稳定 ID 管理短网格草稿；松手只修改草稿，由宿主保存或取消。
+`FlowGallery` 的短网格用稳定 ID 选中，null 返回。`FlowIsland` 只展示宿主任务。
+两者收起时卸载详情，持续任务与需保留的数据放在外层。
+`FlowDock` 和 `FlowButton magnetic` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
+导航与分段默认先试 `stretch`；多级 `FlowDisclosure` 各层独立受控，Esc 由内向外收起。
 `FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；适合短表，悬停不移动行。
 `SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions` 滑开仅展示按钮。
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`

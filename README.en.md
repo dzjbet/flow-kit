@@ -4,7 +4,9 @@
 
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.5.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.6.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+
+Explore Flow Physics: `FlowGallery` expands a grid tile in place, `FlowIsland` reveals host-owned tasks, and `FlowDock` previews tools before activation. Try horizontal stretch indicators, `FlowButton magnetic` and nested disclosures.
 
 Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList magnetic` with optional `visibleRows`, and `WheelPicker kinetic`. Use `onTick` for decorative feedback only.
 

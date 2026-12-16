@@ -68,9 +68,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   align-items: center; background: transparent; border: 0; cursor: pointer; color: inherit;
   font: inherit; font-size: 14px; outline-offset: -4px; border-radius: inherit;
 }
-.fk-island > button span { flex: none; display: grid; place-items: center }
-.fk-island strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.fk-island small { margin-left: auto; color: #c2c1cc; white-space: nowrap; font-variant-numeric: tabular-nums }
+.fk-island-trigger > span { flex: none; display: grid; place-items: center }
+.fk-island-trigger strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fk-island-trigger small { margin-left: auto; color: #c2c1cc; white-space: nowrap; font-variant-numeric: tabular-nums }
 .fk-island > div { padding: 0 18px 18px }
 .fk-gallery {
   position: relative; isolation: isolate; display: grid; gap: 12px;
