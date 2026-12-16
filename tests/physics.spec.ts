@@ -1,5 +1,22 @@
 import { test, expect } from "@playwright/test";
 
+test("spatial disclosure yields on press and follows rapid reversals without losing focus", async ({ page }) => {
+  await page.goto("/#expand");
+  const panel = page.getByRole("button", { name: "离线收听" });
+  const width = (await panel.boundingBox())!.width;
+  await panel.hover();
+  await page.mouse.down();
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeLessThan(width - 1);
+  await expect(panel).toHaveAttribute("aria-expanded", "true");
+  await page.mouse.up();
+  for (let i = 0; i < 5; i++) await panel.press("Enter");
+  await expect(panel).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeFocused();
+  await expect(page.getByRole("button", { name: "自动下载" })).toBeVisible();
+  await page.getByText("基础展开", { exact: true }).click();
+  await expect(panel).toHaveAttribute("aria-expanded", "true");
+});
+
 test("disclosure closes one level at a time and preserves nested preferences", async ({ page }) => {
   await page.goto("/#expand");
   const download = page.getByRole("button", { name: "自动下载" });

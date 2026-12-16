@@ -127,15 +127,18 @@ export function FlowDisclosure({
   children,
   open,
   onChange,
+  spatial = false,
 }: {
   title: ReactNode;
   children: ReactNode;
   open: boolean;
   onChange: (open: boolean) => void;
+  spatial?: boolean;
 }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const { transition, reduced } = useFlow("FlowDisclosure");
+  const depth = spatial && !reduced;
   return (
     <section className="fk-disclosure" onKeyDown={e => {
       if (open && e.key === "Escape" && !e.defaultPrevented) {
@@ -144,8 +147,10 @@ export function FlowDisclosure({
         onChange(false);
       }
     }}>
-      <button
+      <motion.button
         ref={trigger}
+        whileTap={depth ? { scale: .982, y: 1.5 } : undefined}
+        transition={transition}
         type="button"
         aria-expanded={open}
         aria-controls={id}
@@ -154,7 +159,7 @@ export function FlowDisclosure({
         {title}
         <motion.span aria-hidden initial={false} transition={transition}
           animate={{ rotate: open ? 225 : 45 }} />
-      </button>
+      </motion.button>
       <motion.div
         id={id}
         inert={!open}
@@ -165,7 +170,13 @@ export function FlowDisclosure({
         style={{ overflow: "hidden" }}
       >
         <motion.div className="fk-content" initial={false} transition={transition}
-          animate={{ y: open || reduced ? 0 : -8, opacity: open ? 1 : 0 }}>
+          style={{ transformOrigin: "50% 0%" }}
+          animate={{
+            y: open || reduced ? 0 : depth ? -18 : -8,
+            scaleX: depth && !open ? .94 : 1,
+            scaleY: depth && !open ? .86 : 1,
+            opacity: open ? 1 : 0,
+          }}>
           {children}
         </motion.div>
       </motion.div>
