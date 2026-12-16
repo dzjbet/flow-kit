@@ -329,7 +329,7 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.locator(".presets button").last().click();
+  await page.getByRole("button", { name: /C\s*弹性/ }).click();
   await page.getByLabel("刚度").press("ArrowRight");
   await button("复制配置").click();
   await expect

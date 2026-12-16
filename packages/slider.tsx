@@ -9,7 +9,7 @@ export function FlowSlider({ value, label, onChange }: {
   label: string;
   onChange: (percent: number) => void;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("FlowSlider");
   const [pointer, setPointer] = useState<number | null>(null);
   const dragging = pointer !== null;
   const follow = dragging ? { duration: 0 } : transition;

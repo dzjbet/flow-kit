@@ -1,6 +1,6 @@
 "use client";
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
-import type { FlowConfig } from "./motion.js";
+import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { componentPhysics, type FlowConfig } from "./motion.js";
 
 const preference =
   typeof window !== "undefined"
@@ -19,7 +19,7 @@ export function useReducedMotion() {
 }
 const Flow = createContext<{
   reduced: boolean;
-  transition: { duration: 0 } | (FlowConfig & { type: "spring" });
+  config: FlowConfig;
 } | null>(
   null,
 );
@@ -32,17 +32,17 @@ export function FlowProvider({
   children: ReactNode;
 }) {
   const reduced = useReducedMotion();
-  const transition = reduced
-    ? { duration: 0 as const }
-    : { type: "spring" as const, ...config };
-  return <Flow.Provider value={{ transition, reduced }}>{children}</Flow.Provider>;
+  return <Flow.Provider value={{ config, reduced }}>{children}</Flow.Provider>;
 }
 
-export function useFlow() {
+export function useFlow(name = "") {
   const context = useContext(Flow);
   if (!context)
     throw new Error(
       "Place FlowKit components inside <FlowProvider config={defaults}>.",
     );
-  return context;
+  const { config, reduced } = context;
+  const transition = useMemo(() => reduced ? { duration: 0 as const }
+    : { type: "spring" as const, ...componentPhysics(config, name) }, [config, name, reduced]);
+  return { reduced, transition };
 }

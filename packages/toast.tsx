@@ -7,7 +7,7 @@ export function ToastStack({ items, onDismiss }: {
   items: readonly { id: string; message: string }[];
   onDismiss: (id: string) => void;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("ToastStack");
   const tactile = !reduced;
   const lift = useMotionValue(0);
   const [active, setActive] = useState<string | null>(null);

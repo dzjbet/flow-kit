@@ -9,7 +9,7 @@ export function FlowSelect({ label, items, value, onChange }: {
   value: number;
   onChange: (index: number) => void;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("FlowSelect");
   const tactile = !reduced;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);

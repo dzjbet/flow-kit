@@ -31,7 +31,7 @@ export function FlowDialog({ trigger, label, open, onChange, children }: {
   onChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("FlowDialog");
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const morph = !reduced && origin.width > 0;
   const closed = reduced ? { opacity: 0 } : {
@@ -92,7 +92,7 @@ export function BottomSheet(props: SheetProps) {
 }
 
 function SheetPanel({ label, snap, onChange, children }: SheetProps) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("BottomSheet");
   const height = useMotionValue(0);
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
   const tactile = !reduced;

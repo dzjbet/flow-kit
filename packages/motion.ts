@@ -5,8 +5,33 @@ export const presets = {
 };
 
 export type Physics = typeof presets.B;
-export type FlowConfig = Physics;
+export type FlowConfig = Physics & { adaptive?: boolean };
 export const defaults: FlowConfig = presets.B;
+
+// Scale response time without replacing the user's base preset.
+const profiles: Record<string, [number, number, number]> = {
+  FlowSelect: [1.55, 1.23, .68],
+  FlowSelector: [1.24, 1.08, .84],
+  FlowInput: [1.4, 1.1, .72],
+  FlowButton: [1.6, 1.05, .62],
+  FlowSwitch: [1.36, 1, .72],
+  FlowSlider: [1.24, 1.04, .82],
+  FlowDialog: [.95, 1.12, 1.12],
+  BottomSheet: [.9, 1.14, 1.26],
+  ToastStack: [1.12, 1.06, .92],
+  SortableList: [1.16, 1.06, .96],
+};
+
+export function componentPhysics(config: FlowConfig, name: string): Physics {
+  const { stiffness, damping, mass } = config;
+  const factors = config.adaptive !== false && Object.hasOwn(profiles, name) && profiles[name];
+  if (!factors) return { stiffness, damping, mass };
+  return {
+    stiffness: Math.round(stiffness * factors[0]),
+    damping: Math.round(damping * factors[1]),
+    mass: Math.round(mass * factors[2] * 100) / 100,
+  };
+}
 
 export function moveItem<T>(
   items: readonly T[],

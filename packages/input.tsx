@@ -17,7 +17,7 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">,
 export function FlowInput({
   label, value, onChange, hint, error, clearable, ...input
 }: InputProps) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("FlowInput");
   const generated = useId();
   const id = input.id ?? generated;
   const ref = useRef<HTMLInputElement>(null);

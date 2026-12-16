@@ -30,6 +30,7 @@ export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";
 
 type ShiftProps = {
+  profile: string;
   x?: string;
   y?: number | string;
   scale?: number;
@@ -41,6 +42,7 @@ type ShiftProps = {
 };
 
 function Shift({
+  profile,
   x = "0%",
   y = 0,
   scale = 1,
@@ -50,7 +52,7 @@ function Shift({
   style,
   inline,
 }: ShiftProps) {
-  const { transition } = useFlow();
+  const { transition } = useFlow(profile);
   const Animated = inline ? motion.span : motion.div;
   return (
     <Animated
@@ -86,6 +88,7 @@ export function FlowSelector({
       style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
     >
       <Shift
+        profile="FlowSelector"
         className="fk-selection"
         x={`${vertical ? 0 : value * 100}%`}
         y={`${vertical ? value * 100 : 0}%`}
@@ -122,7 +125,7 @@ export function FlowSwitch({
       aria-checked={checked}
       onClick={() => onChange(!checked)}
     >
-      <Shift inline className="fk-knob" x={checked ? "100%" : "0%"} />
+      <Shift profile="FlowSwitch" inline className="fk-knob" x={checked ? "100%" : "0%"} />
     </button>
   );
 }
@@ -196,6 +199,7 @@ export function FlowButton({
       onKeyUp={() => setPressed(false)}
     >
       <Shift
+        profile="FlowButton"
         inline
         className="fk-button-face"
         scale={pressed && !disabled && !reduced ? 0.95 : 1}
@@ -240,7 +244,7 @@ export function SortableList<T>({
   const pending = press?.pending ? press : null;
   const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
-  const { reduced, transition } = useFlow();
+  const { reduced, transition } = useFlow("SortableList");
   const tactile = !reduced;
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
@@ -349,6 +353,7 @@ export function SortableList<T>({
         }
         return (
           <Shift
+            profile="SortableList"
             key={key}
             className={`fk-row${held ? " fk-held" : ""}`}
             style={{ height: pitch }}

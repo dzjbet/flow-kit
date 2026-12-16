@@ -22,6 +22,7 @@ import {
   FlowProvider,
   presets,
   defaults,
+  componentPhysics,
   useReducedMotion,
   palettes, themeStyle, type FlowTheme,
   changeTheme, type ThemeEffect,
@@ -65,7 +66,7 @@ function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect 
     )
       return fallback;
     const { stiffness, damping, mass } = config as FlowConfig;
-    return { config: { stiffness, damping, mass }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
+    return { config: { stiffness, damping, mass, adaptive: config.adaptive !== false }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
       dark: dark === true,
       palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
       accent: typeof accent === "string" && /^#[\da-f]{6}$/i.test(accent) ? accent : undefined,
@@ -109,7 +110,7 @@ function Curve({ config }: { config: FlowConfig }) {
     <div className="curve">
       <div>
         <Waves />
-        响应曲线<small>Spring</small>
+        响应曲线<small>{config.stiffness} / {config.damping} / {config.mass}</small>
       </div>
       <svg
         viewBox="0 0 280 96"
@@ -148,7 +149,9 @@ function Curve({ config }: { config: FlowConfig }) {
 function Tuner({
   config,
   change,
+  api,
 }: {
+  api: string;
   config: FlowConfig;
   change: (c: FlowConfig) => void;
 }) {
@@ -175,7 +178,7 @@ function Tuner({
             <button
               key={m}
               aria-pressed={m === active}
-              onClick={() => change(presets[m])}
+              onClick={() => change({ ...presets[m], adaptive: config.adaptive })}
             >
               <b>{m}</b>
               {["克制", "丝滑", "弹性"][i]}
@@ -202,7 +205,13 @@ function Tuner({
             />
           </label>
         ))}
-        <Curve config={config} />
+        <div className="presets" role="group" aria-label="物理参数模式">
+          <button aria-pressed={config.adaptive === false}
+            onClick={() => change({ ...config, adaptive: false })}>统一参数</button>
+          <button aria-pressed={config.adaptive !== false}
+            onClick={() => change({ ...config, adaptive: true })}>组件专属</button>
+        </div>
+        <Curve config={componentPhysics(config, api)} />
         <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
       </div>
     </aside>
@@ -322,7 +331,7 @@ export default function Demo() {
               </footer>
             )}
           </section>
-          <Tuner config={config} change={change} />
+          <Tuner config={config} change={change} api={demo.api} />
         </div>
         <p className="explain">
           <Info />
