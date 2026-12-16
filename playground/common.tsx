@@ -8,7 +8,7 @@ import tableSource from "./basic-table.tsx?raw";
 import { Library } from "./library";
 import librarySource from "./library.tsx?raw";
 
-function PlaylistName({ enhanced }: { enhanced: boolean }) {
+function PlaylistName() {
   const field = useRef<HTMLInputElement>(null);
   const [text, set] = useState("");
   const [checked, check] = useState(false);
@@ -21,7 +21,7 @@ function PlaylistName({ enhanced }: { enhanced: boolean }) {
     if (text.trim()) confirm(true);
     else {
       field.current?.focus();
-      if (enhanced) reject(n => n + 1);
+      reject(n => n + 1);
     }
   }}>
     <h3>新建歌单</h3>
@@ -45,20 +45,19 @@ export const common = [
   {
     id: "input", name: "输入框", api: "FlowInput", icon: TextCursorInput,
     example: PlaylistName, detail: "聚焦时标签上移，清空后保留输入焦点。",
-    hint: "留空按 Enter 试试错误反馈 · 输入后再次检查",
-    compare: ["文字提示", "轻抖反馈"],
-    code: (enhanced: boolean) => `const [value, set] = useState("");
+    hint: "留空按 Enter 体验轻抖反馈 · 输入后再次检查",
+    code: `const [value, set] = useState("");
   const [checked, check] = useState(false);
-  ${enhanced ? "const [failures, reject] = useState(0);" : ""}
+  const [failures, reject] = useState(0);
   const [valid, confirm] = useState(false);
   return <form onSubmit={e => {
     e.preventDefault();
     check(true);
     if (value.trim()) confirm(true);
-    ${enhanced ? "else reject(n => n + 1);" : ""}
+    else reject(n => n + 1);
   }}>
     <FlowInput label="歌单名称" name="title" showCount clearable value={value} onChange={v => { set(v); confirm(false); }}
-      rejection={${enhanced ? "failures" : "undefined"}} onBlur={() => check(true)} maxLength={24}
+      rejection={failures} onBlur={() => check(true)} maxLength={24}
       success={valid ? "名称校验通过" : undefined} hint="最多 24 个字符"
       error={checked && !value.trim() ? "请填写歌单名称" : undefined} />
     <button type="submit">检查名称</button>

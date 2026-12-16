@@ -240,7 +240,7 @@ function Press({ enhanced }: { enhanced: boolean }) {
   );
 }
 
-function TimerWheel({ enhanced }: { enhanced: boolean }) {
+function TimerWheel() {
   const [value, set] = useState(5);
   const [sound, toggle] = useState(false);
   const audio = useRef<AudioContext | null>(null);
@@ -274,7 +274,7 @@ function TimerWheel({ enhanced }: { enhanced: boolean }) {
           toggle(!sound);
         }}>刻度音 · {sound ? "开" : "关"}</button>}
       </h3>
-      <WheelPicker kinetic={enhanced} onTick={sound ? tick : undefined}
+      <WheelPicker kinetic onTick={sound ? tick : undefined}
         items={times} label="定时关闭" value={value} onChange={set} />
       <p className="quality"><Timer />{times[value]}后停止播放</p>
     </div>
@@ -377,11 +377,11 @@ function AlbumDialog() {
   </div>;
 }
 
-function OutputDevice({ enhanced }: { enhanced: boolean }) {
+function OutputDevice() {
   const [value, set] = useState(1);
-  return <div className="demo-card" style={{ marginBottom: enhanced ? 140 : 0 }}>
+  return <div className="demo-card" style={{ marginBottom: 140 }}>
     <h3>播放设备</h3>
-    <FlowSelect floating={enhanced} label="播放设备" value={value} onChange={set}
+    <FlowSelect floating label="播放设备" value={value} onChange={set}
       disabledIndices={[2]} items={["内置扬声器", "无线耳机", "AirPlay · 离线", "客厅音响", "书房音箱"]} />
   </div>;
 }
@@ -509,12 +509,11 @@ export const demos = [
   },
   {
     id: "wheel", name: "滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
-    compare: ["经典", "动量"],
     detail: "慢拨感受刻度，快速连续拨动叠加动量，反向轻拨制动。",
     hint: "快拨后按住刹停 · 慢拖一格 · 拉过首尾再松手",
-    code: (enhanced: boolean) => `const [value, set] = useState(5);
+    code: `const [value, set] = useState(5);
   const times = Array.from({ length: 24 }, (_, i) => (i + 1) * 5 + " 分钟");
-  return <WheelPicker${enhanced ? " kinetic" : ""} items={times} label="定时关闭" value={value} onChange={set} />;`,
+  return <WheelPicker kinetic items={times} label="定时关闭" value={value} onChange={set} />;`,
   },
   {
     id: "slider", name: "滑块", api: "FlowSlider", icon: Volume2, example: Volume,
@@ -555,11 +554,10 @@ export const demos = [
   },
   {
     id: "select", name: "下拉选择", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
-    detail: "试试原位展开与浮层菜单。鼠标滑过时高亮跟随，勾选只标记已选设备。",
+    detail: "菜单浮在原控件上方或下方。高亮跟随指针，勾选只标记已选设备。",
     hint: "用 ↑ ↓ 跳过离线设备 · Enter 选中 · Esc 放弃选择",
-    compare: ["原位展开", "浮层跟随"],
-    code: (enhanced: boolean) => `const [value, set] = useState(1);
-  return <FlowSelect${enhanced ? " floating" : ""} label="播放设备" disabledIndices={[2]}
+    code: `const [value, set] = useState(1);
+  return <FlowSelect floating label="播放设备" disabledIndices={[2]}
     items={["内置扬声器", "无线耳机", "AirPlay · 离线", "客厅音响", "书房音箱"]}
     value={value} onChange={set} />;`,
   },

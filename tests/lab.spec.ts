@@ -26,8 +26,7 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await select.click();
   await page.getByRole("option", { name: "客厅音响" }).click();
   await expect(select).toHaveText("客厅音响");
-  await page.getByRole("button", { name: "原位展开" }).click();
-  await expect(select).toHaveText("客厅音响");
+  expect(await position()).toBeCloseTo(top, 0);
 });
 
 test("dialog returns focus to trigger after Escape and backdrop", async ({ page }) => {
