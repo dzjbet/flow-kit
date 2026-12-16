@@ -16,6 +16,9 @@
 `SortableList` 只支持固定行距、同层、唯一稳定字符串 ID；鼠标拖整行，触屏长按或直接拖手柄，
 键盘聚焦手柄按 ↑ ↓。自定义交互区标记 `data-no-drag`。
 宿主自行校验、更新、持久化。不要把序号当 ID，不要给内容再套一层排序动画。
+`magnetic` 仅改变排序预览，`visibleRows` 限制可视行数并启用边缘滚动。
+`FlowSelector` 的 `indicator` 可试 `slide`、`stretch`、`liquid`，以实际可读性选择。
+`WheelPicker kinetic` 支持连续拨动，`onTick` 仅表示经过刻度，不作为值变更事件。
 
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数百分比，
 有刻度吸附，不用于需要精确输入的价格或金额。`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），

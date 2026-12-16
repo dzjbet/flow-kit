@@ -30,11 +30,11 @@ npm run dev
 | [卡片展开](http://127.0.0.1:4319/#card) `FlowCard` | 传入标题、非交互封面、详情和 `open`，点击封面请求展开或收起 |
 | [浮动输入框](http://127.0.0.1:4319/#input) `FlowInput` | 字符串原样交给宿主，支持原生输入属性、`clearable`、`hint` 和 `error`；清空后保持焦点 |
 | [数据表格](http://127.0.0.1:4319/#table) `FlowTable` | 适合小型数据集。列的 `compare` 决定排序，`cell` 只负责展示；`selection` 由宿主按唯一稳定行 ID 管理 |
-| 拖拽排序 | 从歌名、封面或空白处拖动；触屏长按 260ms 或直接拖手柄；试 Esc、移出列表和键盘 ↑ ↓ |
-| 流动导航、分段选择 | 动画中改选，观察选中状态是否立即响应 |
+| [拖拽排序](http://127.0.0.1:4319/#sort) | 经典 / 磁吸；左右抓取比较倾斜，展开长列表试边缘滚动。触屏长按 260ms 或直接拖手柄；Esc、移出取消，键盘 ↑ ↓ |
+| [流动导航](http://127.0.0.1:4319/#nav) | 丝滑 / 拉伸 / 流体，同步实验室目录，本机记住选择；连续快速切换、途中反向 |
 | 空间展开 | 连续切换两个问题，观察相邻区域让位 |
 | 弹性开关、按压按钮 | 在松手前移开指针，再用键盘切换 |
-| 惯性滚轮 `WheelPicker` | 传入字符串列表和选中索引，拨动松手吸附，重新按住刹停，方向键微调 |
+| [惯性滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 经典 / 动量，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
 | 磁吸滑块 `FlowSlider` | 受控整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐点精调 |
 | 底部抽屉 `BottomSheet` | `snap` 为 0 关闭、1 半高、2 全高；拖动顶部短条或用键盘切换，Esc 关闭 |
 | 灵动通知 `ToastStack` | 宿主管理稳定 ID、消息列表和保留时间；横划或点击关闭触发 `onDismiss(id)` |
@@ -67,7 +67,7 @@ React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.4.0.tgz
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.5.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
@@ -94,6 +94,12 @@ export function Quality() {
 行内按钮、链接、表单控件等保留自身操作。自定义交互区可标记 `data-no-drag` 排除拖拽。
 
 [拖拽排序](http://127.0.0.1:4319/#sort) 让卡片弹性浮起、横拉微倾、落点跟随。拖出列表时落点淡出，松手取消；倾斜与边缘阻力只影响外观。
+
+v0.5 的对比版由宿主按需开启：
+
+- `SortableList magnetic` 只调整视觉吸附与让位；`visibleRows={4}` 超过四行时启用内部滚动，仍按等距、非虚拟列表设计。
+- `FlowSelector indicator="stretch"` 还支持 `slide`、`liquid`。分组目录可将 `FlowIndicator` 放在相对定位容器内，传 `value`、`variant`、`vertical` 和背景类名；唯一的 `button[aria-pressed=true]` 与滑块应共享定位父级。
+- `WheelPicker kinetic` 开启动量版。`onTick` 仅用于途经刻度的即时反馈，减少动态时跳过；选中仍由 `onChange` 提议、宿主 `value` 确定。
 
 [底部抽屉](http://127.0.0.1:4319/#sheet) 顶部可继续拉伸，遮罩随高度变化。停稳后松手就近停靠，快甩时速度最多额外推动半个抽屉高度。
 
