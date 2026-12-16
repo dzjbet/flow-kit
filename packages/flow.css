@@ -243,6 +243,28 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-card [aria-expanded=true] .fk-artwork { grid-column: 1/-1; justify-self: center; width: min(184px, 100%) }
 .fk-card [aria-expanded=true] strong { grid-column: span 2 }
 .fk-card-content { padding-top: 12px }
+.fk-multi-trigger, .fk-multi-panel {
+  background: var(--flow-surface, white); border: 1px solid var(--flow-border, #dedee9);
+  border-radius: 12px; color: var(--flow-text, inherit); font: inherit; font-size: 14px;
+}
+.fk-multi-trigger {
+  display: flex; min-width: 0; gap: 10px; padding: 11px 14px; width: 100%;
+  justify-content: space-between; align-items: center; cursor: pointer;
+}
+.fk-multi-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fk-multi-trigger[aria-expanded=true] { border-color: var(--flow-accent, #6850ed) }
+.fk-popover.fk-multi-panel { width: 290px; padding: 10px; border: 1px solid var(--flow-border, #dedee9) }
+.fk-multi-panel > input {
+  width: 100%; padding: 10px; box-sizing: border-box; border-radius: 9px;
+  color: inherit; font: inherit; background: transparent; border: 1px solid var(--flow-border, #dedee9);
+}
+.fk-multi-tools { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px }
+.fk-multi-tools button { border: 0; background: none; cursor: pointer; color: var(--flow-accent, #6850ed) }
+.fk-multi-list { max-height: 192px; overflow: auto; overscroll-behavior: contain }
+.fk-multi-list label { display: flex; gap: 9px; align-items: center; padding: 10px; border-radius: 9px; cursor: pointer }
+.fk-multi-list label:has(:checked), .fk-multi-list label:hover { background: var(--flow-soft, #f1efff) }
+.fk-multi-list input { width: 16px; height: 16px; margin: 0; accent-color: var(--flow-accent, #6850ed) }
+.fk-multi-list label:has(:disabled), .fk-multi-trigger:disabled, .fk-multi-tools button:disabled { opacity: .5; cursor: not-allowed }
 .fk-filters { display: flex; flex-wrap: wrap; gap: 7px }
 .fk-filters button {
   font: inherit; font-size: 13px; color: inherit; border-radius: 20px;

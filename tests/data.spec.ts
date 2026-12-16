@@ -1,5 +1,25 @@
 import { test, expect } from "@playwright/test";
 
+test("multi-select batches visible choices without replacing hidden or disabled values", async ({ page }) => {
+  await page.goto("/#multi");
+  const trigger = page.locator(".fk-multi-trigger");
+  await trigger.click();
+  const input = page.getByRole("textbox", { name: "搜索艺人" });
+  await expect(input).toBeFocused();
+  await input.fill("theo");
+  await page.getByText("全选匹配项", { exact: true }).click();
+  await input.fill("");
+  await expect(page.getByLabel("Mira Lane")).toBeChecked();
+  await expect(page.getByLabel("Theo Vale")).toBeChecked();
+  await expect(page.getByLabel(/Guest/)).toBeDisabled();
+  await input.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText(/Theo Vale/);
+  await expect(trigger).not.toContainText("Mira");
+});
+
 test("filters combine without shifting other options and preserve disabled choices", async ({ page }) => {
   await page.goto("/#filters");
   const button = (name: string) => page.getByRole("button", { name });

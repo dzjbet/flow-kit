@@ -1,6 +1,19 @@
 import { useState } from "react";
-import { PanelsTopLeft, Search, SlidersHorizontal } from "lucide-react";
-import { FlowPagination, FlowSearch, FlowFilters } from "../packages";
+import { PanelsTopLeft, Search, SlidersHorizontal, ListChecks } from "lucide-react";
+import { FlowPagination, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
+
+function Artists() {
+  const [ids, set] = useState(["mira"]);
+  return <div className="demo-card">
+    <h3>关注艺人</h3>
+    <FlowMultiSelect label="艺人" value={ids} onChange={set} options={[
+      { id: "mira", label: "Mira Lane" }, { id: "theo", label: "Theo Vale" },
+      { id: "june", label: "June Park" }, { id: "sol", label: "Sol Atlas" },
+      { id: "guest", label: "Guest · 暂不可选", disabled: true },
+    ]} />
+    <p className="data-summary">已关注 {ids.length} 位艺人</p>
+  </div>;
+}
 
 function Filters() {
   const [ids, set] = useState<string[]>([]);
@@ -41,6 +54,14 @@ function Pages() {
 }
 
 export const data = [
+  {
+    id: "multi", name: "搜索多选", api: "FlowMultiSelect", icon: ListChecks, example: Artists,
+    detail: "搜索候选项，批量选择匹配结果。清空关键词后，之前的勾选仍然保留。",
+    hint: "输入 Theo → 全选匹配项 · ↑ ↓ 移动 · 空格勾选 · Esc 收起",
+    code: `const [ids, set] = useState<string[]>([]);
+  return <FlowMultiSelect name="artist" label="艺人" value={ids} onChange={set}
+    options={[{id:"mira", label:"Mira Lane"}, {id:"theo", label:"Theo Vale"}]} />;`,
+  },
   {
     id: "filters", name: "组合筛选", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
     detail: "点选多个风格，计数立即更新。勾选位置提前保留，连续操作时按钮不跳动。",
