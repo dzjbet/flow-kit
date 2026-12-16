@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("table sorts numbers and keeps selected IDs through filtering", async ({ page }) => {
+  await page.goto("/#table");
+  const first = page.locator("tbody tr").first();
+  const checked = page.getByRole("checkbox", { name: "选择 Afterglow" });
+  await checked.check();
+  const sort = page.getByRole("button", { name: "播放次数" });
+  await sort.click();
+  await expect(first).toContainText("Soft Focus");
+  await sort.click();
+  await expect(first).toContainText("Blue Hour");
+  await expect(checked).toBeChecked();
+  await page.getByRole("textbox").fill("不存在");
+  await expect(first).toHaveText("没有匹配的歌曲");
+  await page.getByRole("button", { name: "清空搜索歌曲或艺人" }).click();
+  await expect(checked).toBeChecked();
+  await expect(first).toContainText("Blue Hour");
+});
+
 test("input keeps the caret, blur validates and clear returns focus", async ({ page }) => {
   await page.goto("/#input");
   const input = page.getByRole("textbox", { name: "歌单名称" });

@@ -346,6 +346,8 @@ h1 code {
     radial-gradient(ellipse at 50% 44%, var(--soft), transparent 75%),
     var(--bg);
 }
+.library-demo { width: min(100%, 510px); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+.library-demo small, .library-demo .fk-field { color: var(--ink) }
 .playlist,
 .demo-card,
 .disclosures {
