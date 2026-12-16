@@ -27,6 +27,7 @@ export { SwipeActions } from "./actions.js";
 export { FlowPages } from "./pages.js";
 export { FlowSidebar, type SidebarMode } from "./sidebar.js";
 export { FlowIconMorph } from "./icon.js";
+export { FlowSkeleton } from "./skeleton.js";
 export * from "./motion.js";
 export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";

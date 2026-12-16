@@ -19,6 +19,7 @@ npm run dev
 
 | 试什么 | 怎么看手感 |
 | --- | --- |
+| [智能骨架屏](http://127.0.0.1:4319/#skeleton) `FlowSkeleton` | `loading` 来自请求状态，`delay` / `minimum` 默认 120 / 380ms，`error` 立即展示；已有内容可用 `retain` 保留到占位出现。实时值直接刷新 |
 | [图标变形](http://127.0.0.1:4319/#icon) `FlowIconMorph` | `menu`、`play`、`add` 三组双态图标，`active` 来自真实状态，外层按钮提供名称 |
 | [共享元素转场](http://127.0.0.1:4319/#pages) `FlowPages` | 用 `open` 切换摘要和详情；非交互封面共享转场，正文保持挂载，返回恢复焦点 |
 | [滑动操作](http://127.0.0.1:4319/#actions) `SwipeActions` | 为非交互摘要提供左右操作。横滑仅露出按钮，点击后才触发宿主回调，保留纵向滚动 |

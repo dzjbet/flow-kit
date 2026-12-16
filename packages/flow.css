@@ -49,6 +49,19 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 @media (prefers-reduced-motion: reduce) {
   .fk-sidebar [data-rail-label] { transition: none }
 }
+.fk-placeholder > i {
+  display: block;
+  height: 16px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: var(--flow-border, #dedee9);
+}
+.fk-placeholder > i:first-child { width: 45% }
+.fk-placeholder > i:last-child { width: 72% }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-placeholder { animation: fk-pulse 1.25s ease-in-out infinite alternate }
+}
+@keyframes fk-pulse { from { opacity: .55 } to { opacity: 1 } }
 .fk-split { display: flex; overflow: hidden; border-radius: 14px; background: var(--flow-surface, white) }
 .fk-split > div:first-child { overflow: hidden; flex: none }
 .fk-split > div:last-child { min-width: 0; flex: 1; overflow: auto }

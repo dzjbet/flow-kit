@@ -1,6 +1,35 @@
-import { useState } from "react";
-import { Shapes } from "lucide-react";
-import { FlowIconMorph } from "../packages";
+import { useEffect, useRef, useState } from "react";
+import { Shapes, Loader } from "lucide-react";
+import { FlowIconMorph, FlowSkeleton } from "../packages";
+
+function Loading() {
+  const [status, set] = useState<"ready" | "waiting" | "failed">("ready");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function load(ms: number, fail = false) {
+    clearTimeout(timer.current);
+    set("waiting");
+    timer.current = setTimeout(() => set(fail ? "failed" : "ready"), ms);
+  }
+  return <div className="demo-card">
+    <h3>模拟加载 · 推荐专辑</h3>
+    <div style={{ minHeight: 108 }}>
+      <FlowSkeleton retain loading={status === "waiting"}
+        error={status === "failed" ? "加载失败，请重试" : undefined}>
+        <div className="playlist-heading">
+          <div className="cover art-1"><i /><b /></div>
+          <div className="track"><strong>Blue Hour</strong><small>Theo Vale</small></div>
+        </div>
+        <small>为你推荐 · 夜间旋律</small>
+      </FlowSkeleton>
+    </div>
+    <div className="presets">
+      <button onClick={() => load(60)}>快 · 60ms</button>
+      <button onClick={() => load(1100)}>慢 · 1.1s</button>
+      <button onClick={() => load(250, true)}>失败</button>
+    </div>
+  </div>;
+}
 
 function Icons() {
   const [on, set] = useState([false, false, false]);
@@ -26,5 +55,15 @@ export const feedback = [
   return <button aria-label={playing ? "暂停" : "播放"} onClick={() => set(!playing)}>
     <FlowIconMorph kind="play" active={playing} />
   </button>;`,
+  },
+  {
+    id: "skeleton", name: "智能骨架屏", api: "FlowSkeleton", icon: Loader, example: Loading,
+    detail: "超过 120ms 才显示占位，出现后至少保留 380ms，失败立即提示。",
+    hint: "分别模拟快、慢和失败响应 · 可以中途重试",
+    code: `const [loading, set] = useState(false);
+  return <>
+    <button onClick={() => set(!loading)}>切换加载</button>
+    <FlowSkeleton loading={loading}>Blue Hour · Theo Vale</FlowSkeleton>
+  </>;`,
   },
 ];
