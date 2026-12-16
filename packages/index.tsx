@@ -20,7 +20,7 @@ export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { FlowSwitch } from "./switch.js";
 export { BottomSheet, FlowDialog } from "./overlays.js";
-export { ToastStack } from "./toast.js";
+export { ToastStack, type FlowToast } from "./toast.js";
 export { FlowSelect } from "./select.js";
 export { FlowInput } from "./input.js";
 export { FlowTable, type FlowColumn } from "./table.js";

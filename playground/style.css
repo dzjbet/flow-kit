@@ -442,8 +442,8 @@ h1 code {
 .album-demo { display: flex; align-items: center; padding: 16px }
 .album-demo .fk-dialog-trigger { margin-left: auto; padding: 10px 14px }
 .album-demo .fk-dialog .cover { width: min(215px, 100%); margin: auto; border-radius: 16px }
-.toast-demo { width: min(100%, 350px); height: 306px; display: grid; gap: 28px; align-content: start }
-.toast-demo > button { justify-self: center }
+.toast-tools { display: flex; gap: 8px; flex-wrap: wrap }
+.toast-demo { width: min(100%, 350px); min-height: 306px; display: grid; gap: 28px; align-content: start }
 .queue { margin: 0; padding: 0; text-align: left }
 .queue li { display: flex; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) }
 .queue time { margin-left: auto; color: var(--muted) }

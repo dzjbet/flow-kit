@@ -36,6 +36,7 @@ import {
   FlowSlider,
   BottomSheet,
   ToastStack,
+  type FlowToast,
   FlowDialog,
   FlowSelect,
 } from "../packages";
@@ -315,14 +316,29 @@ function QueueSheet() {
 
 function Notifications() {
   const sequence = useRef(0);
-  const [items, set] = useState([{ id: "0", message: "正在播放 · Afterglow" }]);
+  const [items, set] = useState<FlowToast[]>([{ id: "0", message: "正在播放 · Afterglow" }]);
+  const [liked, like] = useState(false);
+  function favorite() {
+    const id = String(++sequence.current);
+    like(true);
+    set(old => [...old.slice(-2), { id, tone: "success", duration: 4500, message: "已收藏 Afterglow",
+      action: { label: "撤销", onClick: () => {
+        like(false);
+        set(rows => rows.filter(row => row.id !== id));
+      } } }]);
+  }
   function add() {
     const id = ++sequence.current;
     const message = `正在播放 · ${songs[id % songs.length][0]}`;
     set((old) => [...old.slice(-2), { id: String(id), message }]);
   }
   return <div className="toast-demo">
-    <FlowButton onClick={add}><Plus />模拟切歌</FlowButton>
+    <div className="toast-tools">
+      <FlowButton size="small" onClick={add}><Plus />模拟切歌</FlowButton>
+      <FlowButton size="small" variant="secondary" onClick={favorite} disabled={liked}>
+        {liked ? "已收藏" : "收藏"}
+      </FlowButton>
+    </div>
     <ToastStack items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
   </div>;
 }
@@ -485,8 +501,8 @@ export const demos = [
   {
     id: "toast", name: "灵动通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
     detail: "连续切歌，观察通知依次入场。划走其中一条，其余通知自动补位。",
-    hint: "左右滑动关闭 · 拖一小段松手回弹 · 示例保留最近三条",
-    code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
+    hint: "收藏后悬停暂停倒计时 · 撤销或横滑关闭 · 最多保留三条",
+    code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow", duration: 4500 }]);
   return <ToastStack items={items}
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },

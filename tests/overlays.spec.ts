@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("notification focus pauses expiration; undo and timeout have different effects", async ({ page }) => {
+  await page.goto("/#toast");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("收藏").click();
+  await button("撤销").focus();
+  const progress = page.locator(".fk-toast-content i");
+  const scale = () => progress.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  const frozen = await scale();
+  await page.waitForTimeout(250);
+  expect(await scale()).toBeCloseTo(frozen, 2);
+  await button("撤销").click();
+  await expect(button("收藏")).toBeEnabled();
+  await button("收藏").click();
+  await expect(button("撤销")).toBeVisible();
+  await expect(button("撤销")).toHaveCount(0, { timeout: 6500 });
+  await expect(button("已收藏")).toBeDisabled();
+});
+
 test("locked sheet stays open while its list scrolls, with explicit exit", async ({ page }) => {
   await page.goto("/#sheet");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
