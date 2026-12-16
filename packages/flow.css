@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts, .fk-select) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -23,6 +23,35 @@
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-select > button, .fk-options [role=option] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 42px;
+  padding: 0 14px;
+}
+.fk-select > button {
+  width: 100%;
+  border: 1px solid var(--fk-edge);
+  border-radius: 12px;
+  background: var(--fk-paper);
+}
+.fk-select > button[aria-expanded=true] { border-color: var(--fk-color) }
+.fk-select > button span {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+}
+.fk-select [role=listbox] { overflow: hidden }
+.fk-options { padding-top: 8px }
+.fk-options span { position: relative }
+.fk-options [aria-selected=true] { color: var(--fk-color); font-weight: 600 }
 .fk-toasts { position: relative; display: grid; gap: 10px }
 .fk-toast { min-width: 0 }
 .fk-toast-face {

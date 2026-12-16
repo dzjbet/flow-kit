@@ -28,6 +28,7 @@ npm run dev
 | 底部抽屉 `BottomSheet` | `snap` 为 0 关闭、1 半高、2 全高；拖动顶部短条或用键盘切换，Esc 关闭 |
 | 灵动通知 `ToastStack` | 宿主管理稳定 ID、消息列表和保留时间；横划或点击关闭触发 `onDismiss(id)` |
 | 空间弹窗 `FlowDialog` | 由 `open` 控制，`trigger` 为按钮内容；点击遮罩或按 Esc 关闭，焦点返回触发按钮 |
+| 流动下拉框 `FlowSelect` | 短字符串列表按索引选中，方向键预览，点击或 Enter 提交，Esc 或失焦取消 |
 
 图表显示从静止出发的前 800ms 理论响应，并非设备帧率或手势速度实测。系统减少动态效果优先。
 

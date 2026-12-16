@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("select previews separately from the committed choice", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "流动下拉框" }).click();
+  const select = page.getByRole("combobox");
+  await select.click();
+  await select.press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toHaveText(/无线耳机/);
+  await select.press("Escape");
+  await expect(select).toHaveText("无线耳机");
+  await select.press("Enter");
+  await select.press("End");
+  await select.press("Enter");
+  await expect(select).toHaveText("书房音箱");
+  await select.click();
+  await page.getByRole("option", { name: "客厅音响" }).click();
+  await expect(select).toHaveText("客厅音响");
+});
+
 test("dialog returns focus to trigger after Escape and backdrop", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "空间弹窗" }).click();
