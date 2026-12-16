@@ -289,16 +289,22 @@ function Volume({ enhanced }: { enhanced: boolean }) {
 
 function QueueSheet() {
   const [snap, set] = useState<0 | 1 | 2>(0);
+  const [pinned, pin] = useState(false);
   return <>
     <div className="press-demo">
     <div className="cover art-0"><i /><b /></div>
     <strong>Afterglow</strong><small>Mira Lane</small>
     <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
     </div>
-    <BottomSheet label="接下来播放" snap={snap} onChange={set}>
+    <BottomSheet label="接下来播放" snap={snap} onChange={set} dismissible={!pinned}
+      footer={<>
+        <FlowButton size="small" variant="secondary" aria-pressed={pinned}
+          onClick={() => pin(!pinned)}>{pinned ? "解除锁定" : "锁定抽屉"}</FlowButton>
+        <FlowButton size="small" onClick={() => { pin(false); set(0); }}>完成</FlowButton>
+      </>}>
       <ol className="queue">
-        {songs.map(([title, artist, time], i) => <li key={title}>
-          <div className={`cover art-${i}`}><i /><b /></div>
+        {[...songs, ...encore].map(([title, artist, time], i) => <li key={title}>
+          <div className={`cover art-${i % 4}`}><i /><b /></div>
           <div className="track"><strong>{title}</strong><small>{artist}</small></div>
           <time>{time}</time>
         </li>)}
@@ -468,11 +474,12 @@ export const demos = [
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
     detail: "拉起播放队列，在半屏、展开和关闭之间切换。",
-    hint: "拉到顶部再多拉一点 · 快速下甩或停稳后松手",
+    hint: "拖动或按 ↑ ↓ 切换档位 · 锁定后试着下甩 · 点完成退出",
     code: `const [snap, set] = useState<0 | 1 | 2>(0);
   return <>
     <button onClick={() => set(1)}>查看队列</button>
-    <BottomSheet label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
+    <BottomSheet label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
+      footer={<button type="button" onClick={() => set(0)}>完成</button>}>Afterglow</BottomSheet>
   </>;`,
   },
   {

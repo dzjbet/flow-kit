@@ -97,6 +97,10 @@ type SheetProps = {
   label: string;
   snap: Snap;
   onChange: (snap: Snap) => void;
+  footer?: ReactNode;
+  dismissible?: boolean;
+  maxHeight?: number;
+  halfRatio?: number;
   children: ReactNode;
 };
 
@@ -106,16 +110,20 @@ export function BottomSheet(props: SheetProps) {
   </AnimatePresence>;
 }
 
-function SheetPanel({ label, snap, onChange, children }: SheetProps) {
+function SheetPanel({ label, snap, onChange, children, footer, dismissible = true,
+  maxHeight: limit = 620, halfRatio = .5 }: SheetProps) {
   const { transition, reduced } = useFlow("BottomSheet");
+  const present = useIsPresent();
   const height = useMotionValue(0);
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
   const tactile = !reduced;
-  const maxHeight = () => Math.min(620, window.innerHeight * .86);
+  const ratio = Math.max(.25, Math.min(.8, halfRatio));
+  const maxHeight = () => Math.min(Math.max(240, limit), window.innerHeight * .86);
   const shade = useTransform(height, (h) =>
     h > 0 ? Math.min(.48, .48 * Math.sqrt(h / maxHeight())) : 0);
-  const settle = () => animate(height, maxHeight() * snap / 2, transition);
+  const settle = () => animate(height, maxHeight() * (snap === 1 ? ratio : 1), transition);
   useEffect(() => {
+    if (!present) return;
     function reset() {
       grab.current = null;
       settle();
@@ -128,15 +136,30 @@ function SheetPanel({ label, snap, onChange, children }: SheetProps) {
       window.removeEventListener("resize", reset);
       window.removeEventListener("blur", reset);
     };
-  }, [snap, transition]);
+  }, [snap, transition, limit, ratio, present]);
   return (
-    <ModalFrame label={label} dismiss={() => onChange(0)}>
+    <ModalFrame label={label} dismiss={dismissible ? () => onChange(0) : undefined}>
       {tactile && <motion.div className="fk-shade" aria-hidden
         style={{ opacity: shade }} exit={{ opacity: 0 }} transition={transition} />}
       <motion.section className="fk-sheet" style={{ height }}
         exit={{ y: "100%" }} transition={transition}>
         <div className="fk-sheet-title">
           <button type="button" className="fk-handle" aria-label={snap === 1 ? "展开抽屉" : "收起一半"}
+            aria-expanded={snap === 2}
+            onKeyDown={e => {
+              if (e.key === "Escape" && grab.current) {
+                e.preventDefault();
+                e.stopPropagation();
+                grab.current = null;
+                settle();
+              }
+              if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+              e.preventDefault();
+              grab.current = null;
+              settle();
+              const next = e.key === "ArrowUp" ? 2 : 1;
+              if (next !== snap) onChange(next);
+            }}
             onClick={(e) => { if (e.detail === 0) onChange(snap === 1 ? 2 : 1); }}
             onPointerDown={(e) => {
               if (!e.isPrimary || e.button !== 0) return;
@@ -150,7 +173,7 @@ function SheetPanel({ label, snap, onChange, children }: SheetProps) {
             onPointerMove={(e) => {
               const g = grab.current;
               if (g?.id !== e.pointerId) return;
-              if (tactile) sample(g, e.clientY, e.timeStamp);
+              sample(g, e.clientY, e.timeStamp);
               const raw = g.height + g.start - e.clientY;
               const max = maxHeight();
               const extra = Math.max(0, raw - max);
@@ -172,15 +195,17 @@ function SheetPanel({ label, snap, onChange, children }: SheetProps) {
               const fraction = (height.get() + Math.max(-max / 2, Math.min(max / 2, travel))) / max;
               const tap = !g.moved && Math.abs(g.start - e.clientY) < 4;
               const next = tap ? (snap === 1 ? 2 : 1)
-                : fraction < .25 ? 0 : fraction < .75 ? 1 : 2;
-              if (next === snap) settle();
-              else onChange(next);
+                : dismissible && fraction < ratio / 2 ? 0 : fraction < (1 + ratio) / 2 ? 1 : 2;
+              // Fall back to the controlled snap if a host declines a change.
+              settle();
+              if (next !== snap) onChange(next);
             }}
           ><span /></button>
           <strong>{label}</strong>
-          <button type="button" className="fk-close" aria-label="关闭" onClick={() => onChange(0)}>×</button>
+          {dismissible && <button type="button" className="fk-close" aria-label="关闭" onClick={() => onChange(0)}>×</button>}
         </div>
         <div className="fk-sheet-body">{children}</div>
+        {footer != null && <div className="fk-modal-actions">{footer}</div>}
       </motion.section>
     </ModalFrame>
   );

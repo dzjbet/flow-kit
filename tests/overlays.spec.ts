@@ -1,5 +1,21 @@
 import { test, expect } from "@playwright/test";
 
+test("locked sheet stays open while its list scrolls, with explicit exit", async ({ page }) => {
+  await page.goto("/#sheet");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("查看队列").click();
+  await button("锁定抽屉").click();
+  await button("展开抽屉").press("ArrowUp");
+  await button("收起一半").press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(10, 10);
+  await expect(button("展开抽屉")).toBeVisible();
+  await page.getByText("Moonrise", { exact: true }).scrollIntoViewIfNeeded();
+  await expect(button("完成")).toBeInViewport();
+  await button("完成").click();
+  await expect(button("查看队列")).toBeFocused();
+});
+
 test("dirty dialog keeps draft and only the top layer handles Escape", async ({ page }) => {
   await page.goto("/#dialog");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

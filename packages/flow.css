@@ -484,7 +484,9 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   overflow: hidden;
   box-shadow: 0 -8px 48px #19143b24;
 }
-.fk-sheet-title { position: relative; padding: 36px 24px 14px; font-size: 17px }
+.fk-sheet-title { position: relative; padding: 36px 54px 14px 24px; font-size: 17px }
+.fk-sheet > .fk-modal-actions { margin-top: auto; padding: 12px 24px max(12px, env(safe-area-inset-bottom)) }
+.fk-sheet:has(> .fk-modal-actions) .fk-sheet-body { padding-bottom: 0 }
 .fk-modal .fk-handle, .fk-modal .fk-close {
   position: absolute;
   border: 0;
