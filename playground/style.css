@@ -244,22 +244,8 @@ main {
   min-width: 0;
 }
 .heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
   margin-bottom: 26px;
 }
-.heading .fk-selector {
-  width: 200px;
-  padding: 0;
-  border-radius: 10px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--line);
-  font-size: 13px;
-}
-.heading .fk-selector button { min-height: 38px }
 h1 {
   font-size: 28px;
   letter-spacing: -0.6px;

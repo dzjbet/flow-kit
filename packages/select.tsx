@@ -3,15 +3,14 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 
-export function FlowSelect({ label, items, value, onChange, refined = false }: {
+export function FlowSelect({ label, items, value, onChange }: {
   label: string;
   items: readonly string[];
   value: number;
   onChange: (index: number) => void;
-  refined?: boolean;
 }) {
   const { transition, reduced } = useFlow();
-  const tactile = refined && !reduced;
+  const tactile = !reduced;
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<number | null>(null);

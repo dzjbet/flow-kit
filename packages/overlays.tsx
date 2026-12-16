@@ -24,17 +24,16 @@ function ModalFrame({ label, dismiss, children }: {
   );
 }
 
-export function FlowDialog({ trigger, label, open, onChange, children, refined = false }: {
+export function FlowDialog({ trigger, label, open, onChange, children }: {
   trigger: ReactNode;
   label: string;
   open: boolean;
   onChange: (open: boolean) => void;
   children: ReactNode;
-  refined?: boolean;
 }) {
   const { transition, reduced } = useFlow();
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
-  const morph = refined && !reduced && origin.width > 0;
+  const morph = !reduced && origin.width > 0;
   const closed = reduced ? { opacity: 0 } : {
     x: origin.x, y: origin.y, opacity: 0, scale: morph ? 1 : .25,
     ...(morph && {
@@ -82,7 +81,6 @@ type Snap = 0 | 1 | 2;
 type SheetProps = {
   label: string;
   snap: Snap;
-  refined?: boolean;
   onChange: (snap: Snap) => void;
   children: ReactNode;
 };
@@ -93,11 +91,11 @@ export function BottomSheet(props: SheetProps) {
   </AnimatePresence>;
 }
 
-function SheetPanel({ label, snap, onChange, children, refined }: SheetProps) {
+function SheetPanel({ label, snap, onChange, children }: SheetProps) {
   const { transition, reduced } = useFlow();
   const height = useMotionValue(0);
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
-  const tactile = refined && !reduced;
+  const tactile = !reduced;
   const maxHeight = () => Math.min(620, window.innerHeight * .86);
   const shade = useTransform(height, (h) =>
     h > 0 ? Math.min(.48, .48 * Math.sqrt(h / maxHeight())) : 0);
@@ -154,12 +152,9 @@ function SheetPanel({ label, snap, onChange, children, refined }: SheetProps) {
               if (g?.id !== e.pointerId) return;
               grab.current = null;
               const max = maxHeight();
-              const velocity = tactile
-                ? -releaseSpeed(g, e.clientY, e.timeStamp)
-                : reduced ? 0 : height.getVelocity();
+              const velocity = reduced ? 0 : -releaseSpeed(g, e.clientY, e.timeStamp);
               const travel = velocity * .15;
-              const fraction = (height.get() + (tactile
-                ? Math.max(-max / 2, Math.min(max / 2, travel)) : travel)) / max;
+              const fraction = (height.get() + Math.max(-max / 2, Math.min(max / 2, travel))) / max;
               const tap = !g.moved && Math.abs(g.start - e.clientY) < 4;
               const next = tap ? (snap === 1 ? 2 : 1)
                 : fraction < .25 ? 0 : fraction < .75 ? 1 : 2;

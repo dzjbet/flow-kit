@@ -45,7 +45,7 @@ const songs = [
   ["Night Drive", "Sol Atlas", "03:24"],
 ];
 
-function Playlist({ refined }: { refined: boolean }) {
+function Playlist() {
   const [items, setItems] = useState(songs);
   return (
     <div className="playlist">
@@ -53,7 +53,6 @@ function Playlist({ refined }: { refined: boolean }) {
         <ListMusic size={18} /> 播放队列 <span>4 首曲目</span>
       </div>
       <SortableList
-        refined={refined}
         items={items}
         itemKey={(s) => s[0]}
         label={(s) => s[0]}
@@ -224,16 +223,16 @@ function TimerWheel() {
   );
 }
 
-function Volume({ refined }: { refined: boolean }) {
+function Volume() {
   const [value, set] = useState(65);
   return <div className="demo-card">
     <h3>耳机音量</h3>
-    <FlowSlider refined={refined} value={value} onChange={set} label="耳机音量" />
+    <FlowSlider value={value} onChange={set} label="耳机音量" />
     <p className="quality"><Volume2 />{value ? `当前音量 ${value}%` : "已静音"}</p>
   </div>;
 }
 
-function QueueSheet({ refined }: { refined: boolean }) {
+function QueueSheet() {
   const [snap, set] = useState<0 | 1 | 2>(0);
   return <>
     <div className="press-demo">
@@ -241,7 +240,7 @@ function QueueSheet({ refined }: { refined: boolean }) {
     <strong>Afterglow</strong><small>Mira Lane</small>
     <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
     </div>
-    <BottomSheet refined={refined} label="接下来播放" snap={snap} onChange={set}>
+    <BottomSheet label="接下来播放" snap={snap} onChange={set}>
       <ol className="queue">
         {songs.map(([title, artist, time], i) => <li key={title}>
           <div className={`cover art-${i}`}><i /><b /></div>
@@ -253,7 +252,7 @@ function QueueSheet({ refined }: { refined: boolean }) {
   </>;
 }
 
-function Notifications({ refined }: { refined: boolean }) {
+function Notifications() {
   const sequence = useRef(0);
   const [items, set] = useState([{ id: "0", message: "正在播放 · Afterglow" }]);
   function add() {
@@ -263,16 +262,16 @@ function Notifications({ refined }: { refined: boolean }) {
   }
   return <div className="toast-demo">
     <FlowButton onClick={add}><Plus />模拟切歌</FlowButton>
-    <ToastStack refined={refined} items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
+    <ToastStack items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
   </div>;
 }
 
-function AlbumDialog({ refined }: { refined: boolean }) {
+function AlbumDialog() {
   const [open, set] = useState(false);
   return <div className="demo-card album-demo">
     <div className="cover art-1"><i /><b /></div>
     <div className="track"><strong>Blue Hour</strong><small>Theo Vale</small></div>
-    <FlowDialog refined={refined} label="曲目信息" trigger="详情" open={open} onChange={set}>
+    <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
       <div className="cover art-1"><i /><b /></div>
       <p className="quality">Blue Hour · Theo Vale</p>
       <p className="quality"><AudioLines />04:18 · 24 bit / 96 kHz</p>
@@ -280,11 +279,11 @@ function AlbumDialog({ refined }: { refined: boolean }) {
   </div>;
 }
 
-function OutputDevice({ refined }: { refined: boolean }) {
+function OutputDevice() {
   const [value, set] = useState(1);
   return <div className="demo-card">
     <h3>播放设备</h3>
-    <FlowSelect refined={refined} label="播放设备" value={value} onChange={set}
+    <FlowSelect label="播放设备" value={value} onChange={set}
       items={["内置扬声器", "无线耳机", "客厅音响", "书房音箱"]} />
   </div>;
 }
@@ -298,8 +297,8 @@ export const demos = [
     example: Playlist,
     detail: "拖动一首歌，试试中途反向、横向轻拉和松手落位。",
     hint: "整行可拖 · 触屏长按或直接拖手柄 · 聚焦手柄按 ↑ ↓ 排序",
-    code: (refined: boolean) => `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
-  return <SortableList${refined ? " refined" : ""} items={items} itemKey={s => s} label={s => s}
+    code: `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
+  return <SortableList items={items} itemKey={s => s} label={s => s}
     renderItem={s => <strong>{s}</strong>} onChange={set} />;`,
   },
   {
@@ -375,33 +374,33 @@ export const demos = [
     id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,
     detail: "拖动音量滑块，靠近四分之一刻度时自动吸附。",
     hint: "慢慢拉过 50%，感受吸附和脱离 · ← → 精调",
-    code: (refined: boolean) => `const [value, set] = useState(65);
-  return <FlowSlider${refined ? " refined" : ""} label="耳机音量" value={value} onChange={set} />;`,
+    code: `const [value, set] = useState(65);
+  return <FlowSlider label="耳机音量" value={value} onChange={set} />;`,
   },
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
     detail: "拉起播放队列，在半屏、展开和关闭之间切换。",
     hint: "拉到顶部再多拉一点 · 快速下甩或停稳后松手",
-    code: (refined: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
+    code: `const [snap, set] = useState<0 | 1 | 2>(0);
   return <>
     <button onClick={() => set(1)}>查看队列</button>
-    <BottomSheet${refined ? " refined" : ""} label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
+    <BottomSheet label="播放队列" snap={snap} onChange={set}>Afterglow</BottomSheet>
   </>;`,
   },
   {
     id: "toast", name: "灵动通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
     detail: "连续切歌，观察通知依次入场。划走其中一条，其余通知自动补位。",
     hint: "左右滑动关闭 · 拖一小段松手回弹 · 示例保留最近三条",
-    code: (refined: boolean) => `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
-  return <ToastStack${refined ? " refined" : ""} items={items}
+    code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
+  return <ToastStack items={items}
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },
   {
     id: "dialog", name: "空间弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
     detail: "从详情按钮展开曲目信息，关闭后回到原来的位置。",
     hint: "点击详情 · 按 Esc 或点击遮罩返回",
-    code: (refined: boolean) => `const [open, set] = useState(false);
-  return <FlowDialog${refined ? " refined" : ""} label="曲目信息" trigger="详情" open={open} onChange={set}>
+    code: `const [open, set] = useState(false);
+  return <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
     Blue Hour · Theo Vale
   </FlowDialog>;`,
   },
@@ -409,8 +408,8 @@ export const demos = [
     id: "select", name: "流动下拉框", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
     detail: "在原位展开设备列表，滑动高亮跟随指针，勾选标记保留当前设备。",
     hint: "用 ↑ ↓ 浏览，Enter 选中，Esc 放弃选择",
-    code: (refined: boolean) => `const [value, set] = useState(1);
-  return <FlowSelect${refined ? " refined" : ""} label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响"]}
+    code: `const [value, set] = useState(1);
+  return <FlowSelect label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响"]}
     value={value} onChange={set} />;`,
   },
 ];

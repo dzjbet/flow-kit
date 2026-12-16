@@ -4,17 +4,16 @@ import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
 
 /** Integer percentage. Pointer input snaps within two points of a tick. */
-export function FlowSlider({ value, label, onChange, refined = false }: {
+export function FlowSlider({ value, label, onChange }: {
   value: number;
   label: string;
   onChange: (percent: number) => void;
-  refined?: boolean;
 }) {
   const { transition, reduced } = useFlow();
   const [pointer, setPointer] = useState<number | null>(null);
   const dragging = pointer !== null;
   const follow = dragging ? { duration: 0 } : transition;
-  const tactile = refined && dragging && !reduced;
+  const tactile = dragging && !reduced;
   const tick = Math.round(value / 25) * 25;
   const proximity = tactile ? Math.max(0, 1 - Math.abs(value - tick) / 9) : 0;
   // A small visual stretch while pinned. The rail and readout always use the host value.
@@ -56,7 +55,7 @@ export function FlowSlider({ value, label, onChange, refined = false }: {
         onBlur={release}
         onChange={(e) => {
           const raw = e.currentTarget.valueAsNumber;
-          if (refined && dragging) setPointer(raw);
+          if (dragging) setPointer(raw);
           const tick = Math.round(raw / 25) * 25;
           const next = dragging && Math.abs(tick - raw) <= 2 ? tick : raw;
           if (next !== value) onChange(next);

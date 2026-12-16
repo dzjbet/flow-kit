@@ -218,7 +218,6 @@ export function SortableList<T>({
   renderItem,
   onChange,
   pitch = 80,
-  refined = false,
 }: {
   items: readonly T[];
   itemKey: (item: T) => string;
@@ -226,18 +225,17 @@ export function SortableList<T>({
   renderItem: (item: T) => ReactNode;
   onChange: (next: T[]) => void;
   pitch?: number;
-  refined?: boolean;
 }) {
   const [press, setPress] = useState<Drag | null>(null);
   const pending = press?.pending ? press : null;
   const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
   const { reduced, transition } = useFlow();
-  const tactile = refined && !reduced;
+  const tactile = !reduced;
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
   const keys = JSON.stringify(items.map(itemKey));
-  useEffect(() => setPress(null), [keys, pitch, refined]);
+  useEffect(() => setPress(null), [keys, pitch]);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => {
@@ -326,8 +324,8 @@ export function SortableList<T>({
           className="fk-slot"
           initial={false}
           style={{ top: 5, height: pitch - 10 }}
-          animate={{ y: drag.to * pitch, opacity: refined && drag.outside ? 0 : 1 }}
-          transition={tactile ? transition : { duration: 0 }}
+          animate={{ y: drag.to * pitch, opacity: drag.outside ? 0 : 1 }}
+          transition={transition}
         />
       )}
       {items.map((item, index) => {
@@ -345,7 +343,6 @@ export function SortableList<T>({
             className={`fk-row${held ? " fk-held" : ""}`}
             style={{ height: pitch }}
             y={held ? drag.offset : target * pitch}
-            scale={held && !reduced && !refined ? 1.025 : 1}
             direct={held}
           >
             <motion.div
@@ -356,7 +353,7 @@ export function SortableList<T>({
                 scale: lifted && !drag.outside ? 1.035 : 1,
                 x: lifted ? drag.pull * 10 : 0,
                 rotate: lifted ? drag.pull * 1.6 + .65 * Math.tanh(drag.offset / pitch - drag.from) : 0,
-                opacity: held && refined && drag.outside ? .72 : 1,
+                opacity: held && drag.outside ? .72 : 1,
               }}
               transition={transition}
               onPointerDown={(e) => {

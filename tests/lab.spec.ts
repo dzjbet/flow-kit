@@ -123,12 +123,6 @@ test("slider snaps pointer but allows single keyboard steps", async ({ page }) =
   await expect(slider).toHaveValue("50");
   await slider.press("ArrowRight");
   await expect(slider).toHaveValue("51");
-  await page.getByRole("button", { name: "V1 · 原版" }).click();
-  await expect(slider).toHaveValue("51");
-  await page.getByRole("button", { name: "代码", exact: true }).click();
-  await expect(page.locator("pre")).not.toContainText("refined");
-  await page.getByRole("button", { name: "V2 · 精修" }).click();
-  await expect(page.locator("pre")).toContainText("<FlowSlider refined");
 });
 
 test("wheel snaps, cancels and respects bounds", async ({ page }) => {
@@ -249,7 +243,7 @@ test("wheel reduced motion never adds momentum", async ({ page }) => {
   await expect(wheel.locator("[data-selected=true]")).toHaveText("40 分钟");
 });
 
-test("sort follows a reversal, cancels outside and preserves order between versions", async ({ page }) => {
+test("sort follows a reversal and cancels outside", async ({ page }) => {
   await page.goto("/#sort");
   const list = page.getByRole("list");
   const box = (await list.boundingBox())!;
@@ -267,9 +261,6 @@ test("sort follows a reversal, cancels outside and preserves order between versi
   await expect(order.first()).toHaveText("Afterglow");
   await page.mouse.up();
   await expect(order.nth(1)).toHaveText("Afterglow");
-  await page.getByRole("button", { name: "V1 · 原版" }).click();
-  await expect(order.nth(1)).toHaveText("Afterglow");
-  await page.getByRole("button", { name: "V2 · 精修" }).click();
   await order.nth(1).hover();
   await page.mouse.down();
   await page.mouse.move(box.x - 10, y + 220, { steps: 6 });

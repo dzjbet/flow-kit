@@ -3,13 +3,12 @@ import { useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
-export function ToastStack({ items, onDismiss, refined = false }: {
+export function ToastStack({ items, onDismiss }: {
   items: readonly { id: string; message: string }[];
   onDismiss: (id: string) => void;
-  refined?: boolean;
 }) {
   const { transition, reduced } = useFlow();
-  const tactile = refined && !reduced;
+  const tactile = !reduced;
   const lift = useMotionValue(0);
   const [active, setActive] = useState<string | null>(null);
   const dragging = items.findIndex(item => item.id === active);
