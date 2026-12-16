@@ -33,6 +33,9 @@ export function FlowSlider({ value, label, onChange }: {
           setDragging(true);
         }}
         onLostPointerCapture={() => setDragging(false)}
+        onPointerUp={() => setDragging(false)}
+        onPointerCancel={() => setDragging(false)}
+        onKeyDown={() => setDragging(false)}
         onBlur={() => setDragging(false)}
         onChange={(e) => {
           const raw = e.currentTarget.valueAsNumber;
