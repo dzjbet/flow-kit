@@ -11,8 +11,11 @@ test("table sorts numbers and keeps selected IDs through filtering", async ({ pa
   await sort.click();
   await expect(first).toContainText("Blue Hour");
   await expect(checked).toBeChecked();
-  await page.getByRole("textbox").fill("不存在");
+  const search = page.getByRole("textbox");
+  const top = (await search.boundingBox())!.y;
+  await search.fill("不存在");
   await expect(first).toHaveText("没有匹配的歌曲");
+  expect((await search.boundingBox())!.y).toBeCloseTo(top, 0);
   await page.getByRole("button", { name: "清空搜索歌曲或艺人" }).click();
   await expect(checked).toBeChecked();
   await expect(first).toContainText("Blue Hour");

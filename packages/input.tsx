@@ -28,7 +28,7 @@ export function FlowInput({
     <div className="fk-input">
       <motion.label htmlFor={id} initial={false}
         animate={{ y: raised ? -11 : 0, scale: raised ? .76 : 1 }}
-        transition={transition}>{label}</motion.label>
+        transition={value ? { duration: 0 } : transition}>{label}</motion.label>
       <input {...input} ref={ref} id={id} value={value}
         aria-invalid={error ? true : input["aria-invalid"]}
         aria-describedby={[input["aria-describedby"], message && `${id}-hint`].filter(Boolean).join(" ") || undefined}
