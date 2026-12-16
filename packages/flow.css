@@ -554,6 +554,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-command > button { color: var(--fk-color); background: none; border: 0; padding: 0 0 12px; cursor: pointer }
 .fk-command [role=listbox] {
+  position: relative;
   margin-top: 10px; max-height: 40dvh; overflow: auto; overscroll-behavior: contain; isolation: isolate;
 }
 .fk-command [role=option] {
@@ -623,9 +624,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-tabs > [role=tablist] [role=tab] { min-width: 0; flex: 1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
 .fk-tab-grip { padding: 10px 6px; cursor: grab; touch-action: none; user-select: none; opacity: .7 }
 .fk-menu-highlight {
-  position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  position: absolute; inset: 0 0 auto; z-index: -1; border-radius: 12px;
   background: var(--flow-soft, #f1efff); pointer-events: none;
 }
+.fk-context > .fk-menu-highlight { inset-inline: 6px; border-radius: 11px }
 .fk-tip-anchor { display: inline-flex; vertical-align: middle }
 .fk-tooltip {
   width: max-content; max-width: min(260px, 100vw - 16px);

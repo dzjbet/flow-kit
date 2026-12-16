@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, ty
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFloating, type Point } from "./floating.js";
 import { useFlow } from "./provider.js";
+import { MenuHighlight } from "./menu-highlight.js";
 
 export type FlowMenuItem = {
   id: string;
@@ -27,6 +28,7 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
   const present = useIsPresent();
   const { transition, reduced } = useFlow("FlowContextMenu");
   const [active, set] = useState("");
+  const highlighted = items.findIndex(item => item.id === active);
   const enabled = () => Array.from(panel.current!.querySelectorAll<HTMLButtonElement>("button:enabled"));
   useLayoutEffect(() => {
     if (!present) return;
@@ -76,6 +78,7 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
       e.preventDefault();
       buttons[(next[e.key as keyof typeof next] + buttons.length) % buttons.length]?.focus();
     }}>
+    {highlighted >= 0 && <MenuHighlight index={highlighted} />}
     {items.map(item => <button key={item.id} type="button" role="menuitem" tabIndex={-1}
       disabled={item.disabled} data-danger={item.danger}
       onPointerMove={e => {
@@ -87,8 +90,6 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
         close(true);
         onSelect(item.id);
       }}>
-      {active === item.id && <motion.span className="fk-menu-highlight" aria-hidden
-        layoutId={reduced ? undefined : id} transition={transition} />}
       {item.icon && <span aria-hidden>{item.icon}</span>}{item.label}
     </button>)}
   </motion.div>;

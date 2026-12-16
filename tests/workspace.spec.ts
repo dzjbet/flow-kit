@@ -123,6 +123,29 @@ test("tab highlight follows the last selection through reversal, scrolling and r
   }).toBeLessThan(1);
 });
 
+test("touch cancellation leaves tabs intact and the next drag can commit", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 790 });
+  await page.goto("/#workspace");
+  const session = await context.newCDPSession(page);
+  const grip = page.locator(".fk-tab-grip").first();
+  await grip.scrollIntoViewIfNeeded();
+  const box = (await grip.boundingBox())!;
+  const touch = (type: string, dx?: number) => session.send("Input.dispatchTouchEvent", {
+    type, touchPoints: dx == null ? [] : [{ x: box.x + 10 + dx, y: box.y + 15 }],
+  });
+  const tabs = page.getByRole("tab");
+  for (const cancel of [true, false]) {
+    await touch("touchStart", 0);
+    await touch("touchMove", 48);
+    await touch("touchMove", 130);
+    await expect(page.locator(".fk-tabs [data-held=true]")).toHaveCount(1);
+    await touch(cancel ? "touchCancel" : "touchEnd");
+    await expect(page.locator(".fk-tabs [data-held=true]")).toHaveCount(0);
+    await expect(tabs.nth(cancel ? 0 : 1)).toHaveText("收藏");
+    if (cancel) await expect.poll(async () => (await grip.boundingBox())!.x).toBeCloseTo(box.x, 0);
+  }
+});
+
 test("command shortcut, disabled items, nested escape and keyboard selection", async ({ page }) => {
   await page.goto("/#command");
   const trigger = page.getByRole("button", { name: /查找命令/ });
@@ -132,6 +155,11 @@ test("command shortcut, disabled items, nested escape and keyboard selection", a
   await expect(input).toBeFocused();
   await input.press("ArrowDown");
   await expect(page.getByRole("option", { selected: true })).toContainText("切换播放模式");
+  await expect.poll(async () => {
+    const active = (await page.getByRole("option", { selected: true }).boundingBox())!;
+    const highlight = (await page.locator(".fk-menu-highlight").boundingBox())!;
+    return Math.abs(active.y - highlight.y) + Math.abs(active.height - highlight.height);
+  }).toBeLessThan(1);
   await input.press("Enter");
   await expect(page.getByRole("option")).toHaveCount(2);
   await input.press("Escape");

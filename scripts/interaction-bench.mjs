@@ -148,29 +148,42 @@ try {
     await handle.hover();
   }
 
-  // Sample retained resources at rest, with the same route mounted at every checkpoint.
-  let previous = 0;
-  for (const cycles of [10, 50, 150, 300]) {
-    await page.evaluate(async count => {
-      async function show(hash, selector) {
-        location.replace(`#${hash}`);
-        const start = performance.now();
-        while (!document.querySelector(selector)) {
-          if (performance.now() - start > 5000) throw new Error(`Navigation to ${hash} failed`);
-          await new Promise(requestAnimationFrame);
+  // Each route gets a fresh document, with the same return screen at every checkpoint.
+  const routes = { workspace: ".fk-tab-grip", pagination: ".fk-pagination", pages: ".fk-pages",
+    context: ".fk-context-trigger", command: ".workspace-demo button" };
+  for (const [route, selector] of Object.entries(routes)) {
+    if (route !== "workspace") {
+      if (!process.argv.includes("--all-routes")) break;
+      await page.reload();
+      await handle.waitFor();
+    }
+    let previous = 0;
+    for (const cycles of route === "workspace" ? [10, 50, 150, 300] : [12, 72, 132]) {
+      await page.evaluate(async ({ count, route, selector }) => {
+        async function show(hash, target) {
+          location.replace(`#${hash}`);
+          const start = performance.now();
+          while (!document.querySelector(target)) {
+            if (performance.now() - start > 5000) throw new Error(`Navigation to ${hash} failed`);
+            await new Promise(requestAnimationFrame);
+          }
         }
-      }
-      for (let i = 0; i < count; i++) {
-        await show("workspace", ".fk-tab-grip");
-        await show("sort", ".fk-grip");
-      }
-    }, cycles - previous);
-    previous = cycles;
-    await page.waitForTimeout(700);
-    await cdp.send("HeapProfiler.collectGarbage");
-    const data = await metrics();
-    console.log({ cycles, heapMiB: round(data.JSHeapUsedSize / 1048576),
-      nodes: data.Nodes, listeners: data.JSEventListeners });
+        for (let i = 0; i < count; i++) {
+          await show(route, selector);
+          if (route === "context" || route === "command") {
+            document.querySelector(selector).click();
+            await new Promise(requestAnimationFrame);
+          }
+          await show("sort", ".fk-grip");
+        }
+      }, { count: cycles - previous, route, selector });
+      previous = cycles;
+      await page.waitForTimeout(700);
+      await cdp.send("HeapProfiler.collectGarbage");
+      const data = await metrics();
+      console.log({ route, cycles, heapMiB: round(data.JSHeapUsedSize / 1048576),
+        nodes: data.Nodes, listeners: data.JSEventListeners });
+    }
   }
   if (errors.length) throw new Error(errors.join("\n"));
 } finally {

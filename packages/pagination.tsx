@@ -1,6 +1,6 @@
 "use client";
-import { useId, useLayoutEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { useLayoutEffect, useRef } from "react";
+import { animate, motion, useMotionValue } from "motion/react";
 import { FlowIndicator } from "./indicator.js";
 import { useFlow } from "./provider.js";
 
@@ -26,16 +26,29 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
   sliding?: boolean;
 }) {
   const { transition, reduced } = useFlow("FlowSelector");
-  const scope = useId();
   const { count, current } = pageWindow(total, page, pageSize);
   const root = useRef<HTMLElement>(null);
+  const first = Math.max(1, Math.min(current - 2, count - 4));
+  const previous = useRef(first);
+  const shift = useMotionValue(0);
+  useLayoutEffect(() => {
+    const delta = first - previous.current;
+    previous.current = first;
+    // The five labels move together. Buttons and focus targets stay in place.
+    if (!sliding || reduced || !count || Math.abs(delta) >= 5) {
+      shift.jump(0);
+    } else if (delta) {
+      const width = root.current!.querySelector(".fk-page-window button")!.getBoundingClientRect().width;
+      shift.jump(Math.max(-2 * width, Math.min(2 * width, shift.get() + delta * width)));
+      animate(shift, 0, transition);
+    }
+  }, [first, count, sliding, reduced, shift, transition]);
   useLayoutEffect(() => {
     const nav = root.current;
     if (nav?.contains(document.activeElement))
       nav.querySelector<HTMLButtonElement>("[aria-current]")?.focus({ preventScroll: true });
   }, [current]);
   if (!count) return null;
-  const first = Math.max(1, Math.min(current - 2, count - 4));
   return <nav ref={root} className="fk-pagination" aria-label={label}
     onKeyDown={e => {
       const keys = { Home: 1, End: count, ArrowLeft: current - 1, ArrowRight: current + 1 };
@@ -54,7 +67,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
           aria-pressed={current === n} aria-current={current === n ? "page" : undefined}
           aria-label={`第 ${n} 页`} onClick={() => { if (n !== current) onChange(n); }}>
           {sliding && !reduced
-            ? <motion.span key={n} layoutId={`${scope}-${n}`} layout="position" transition={transition}
+            ? <motion.span key={n} style={{ x: shift }} transition={transition}
                 initial={{ opacity: .45, scale: .82 }} animate={{ opacity: 1, scale: 1 }}>{n}</motion.span>
             : n}
         </button>;

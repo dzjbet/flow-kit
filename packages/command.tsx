@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "motion/react";
 import { FlowDialog } from "./overlays.js";
-import { useFlow } from "./provider.js";
+import { MenuHighlight } from "./menu-highlight.js";
 
 export type CommandItem = {
   id: string;
@@ -17,8 +16,8 @@ type Commands = {
   onSelect: (id: string) => void;
 };
 
-function CommandList({ id, items, onSelect }: Commands & { id: string }) {
-  const { reduced, transition } = useFlow("FlowContextMenu");
+function CommandList({ items, onSelect }: Commands) {
+  const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState<string[]>([]);
   const [query, setQuery] = useState("");
@@ -37,10 +36,11 @@ function CommandList({ id, items, onSelect }: Commands & { id: string }) {
   const matches = level.filter(item => `${item.label} ${item.keywords ?? ""}`.toLowerCase().includes(term));
   const enabled = matches.filter(item => !item.disabled);
   const current = enabled.find(item => item.id === active) ?? enabled[0];
+  const index = current ? matches.indexOf(current) : -1;
   useEffect(() => { input.current?.focus({ preventScroll: true }); }, []);
   useLayoutEffect(() => {
-    if (current) document.getElementById(`${id}-${matches.indexOf(current)}`)?.scrollIntoView({ block: "nearest" });
-  }, [current?.id, query, depth]);
+    if (current) document.getElementById(`${id}-${index}`)?.scrollIntoView({ block: "nearest" });
+  }, [current?.id, index, query, depth]);
   function navigate(next: string[]) {
     setPath(next);
     setActive("");
@@ -63,7 +63,7 @@ function CommandList({ id, items, onSelect }: Commands & { id: string }) {
     {depth > 0 && <button type="button" onClick={() => navigate(path.slice(0, depth - 1))}>← {title}</button>}
     <input ref={input} role="combobox" aria-label="搜索命令" placeholder="搜索命令…" autoComplete="off"
       aria-expanded="true" aria-autocomplete="list" aria-controls={id}
-      aria-activedescendant={current ? `${id}-${matches.indexOf(current)}` : undefined}
+      aria-activedescendant={current ? `${id}-${index}` : undefined}
       value={query} onChange={e => { setQuery(e.target.value); setActive(""); }}
       onKeyDown={e => {
         if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -76,12 +76,11 @@ function CommandList({ id, items, onSelect }: Commands & { id: string }) {
         }
       }} />
     <div role="listbox" aria-label={title || "命令"} id={id}>
+      {current && <MenuHighlight index={index} />}
       {matches.map((item, i) => <div key={item.id} id={`${id}-${i}`} role="option"
         aria-selected={item === current} aria-disabled={!!item.disabled}
         onPointerMove={e => { if (!item.disabled && e.pointerType === "mouse") setActive(item.id); }}
         onMouseDown={e => e.preventDefault()} onClick={() => choose(item)}>
-        {item === current && <motion.span className="fk-menu-highlight" aria-hidden
-          layoutId={reduced ? undefined : id} transition={transition} />}
         {item.label}{item.children && <span aria-hidden>›</span>}
       </div>)}
     </div>
@@ -96,8 +95,6 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, o
   onChange: (open: boolean) => void;
   shortcut?: boolean;
 }) {
-  // Keep the highlight identity across openings, while resetting the query on close.
-  const id = useId();
   useEffect(() => {
     if (!shortcut) return;
     function key(e: KeyboardEvent) {
@@ -110,6 +107,6 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, o
     return () => window.removeEventListener("keydown", key);
   }, [shortcut, open, onChange]);
   return <FlowDialog label={label} trigger={trigger} open={open} onChange={onChange} fromTrigger={false}>
-    <CommandList id={id} items={items} onSelect={key => { onChange(false); onSelect(key); }} />
+    <CommandList items={items} onSelect={key => { onChange(false); onSelect(key); }} />
   </FlowDialog>;
 }

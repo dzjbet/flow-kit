@@ -13,6 +13,28 @@ test("shared artwork moves between views and returns focus", async ({ page }) =>
   await expect(back).toHaveCount(0);
 });
 
+test("reversing the shared artwork starts at its visible size and leaves one cover", async ({ page }) => {
+  await page.goto("/#pages");
+  const cover = page.locator(".fk-page-cover");
+  const initial = (await cover.boundingBox())!.width;
+  const jumps = await page.locator(".fk-pages").evaluate(async root => {
+    const width = () => root.querySelector(".fk-page-cover")!.getBoundingClientRect().width;
+    const jumps = [];
+    for (let i = 0; i < 6; i++) {
+      const before = width();
+      root.querySelector<HTMLButtonElement>('div[aria-hidden=false] > button')!.click();
+      await new Promise(requestAnimationFrame);
+      jumps.push(Math.abs(width() - before));
+      for (let j = 0; j < 4; j++) await new Promise(requestAnimationFrame);
+    }
+    return jumps;
+  });
+  expect(Math.max(...jumps)).toBeLessThan(30);
+  await expect(cover).toHaveCount(1);
+  await expect.poll(async () => (await cover.boundingBox())!.width).toBeCloseTo(initial, 0);
+  await expect(page.getByRole("button", { name: "Night Drive" })).toBeFocused();
+});
+
 test("swipe exposes an action without executing it", async ({ page }) => {
   await page.goto("/#actions");
   const face = page.getByRole("group", { name: "Afterglow 操作" });
