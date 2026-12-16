@@ -82,6 +82,8 @@ export function Quality() {
 
 [空间弹窗](http://127.0.0.1:4319/#dialog) 的 V2 从触发按钮的实际尺寸展开，内容保持原尺寸，遮罩同步淡入淡出。
 
+[流动下拉框](http://127.0.0.1:4319/#select) 的 V2 由一块高亮连续跟随鼠标，在选项内轻微偏移，键盘操作时对准行中心。勾选和按钮文案只跟随已确认的值。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：

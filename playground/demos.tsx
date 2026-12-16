@@ -280,11 +280,11 @@ function AlbumDialog({ refined }: { refined: boolean }) {
   </div>;
 }
 
-function OutputDevice() {
+function OutputDevice({ refined }: { refined: boolean }) {
   const [value, set] = useState(1);
   return <div className="demo-card">
     <h3>播放设备</h3>
-    <FlowSelect label="播放设备" value={value} onChange={set}
+    <FlowSelect refined={refined} label="播放设备" value={value} onChange={set}
       items={["内置扬声器", "无线耳机", "客厅音响", "书房音箱"]} />
   </div>;
 }
@@ -409,8 +409,8 @@ export const demos = [
     id: "select", name: "流动下拉框", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
     detail: "在原位展开设备列表，滑动高亮跟随指针，勾选标记保留当前设备。",
     hint: "用 ↑ ↓ 浏览，Enter 选中，Esc 放弃选择",
-    code: `const [value, set] = useState(1);
-  return <FlowSelect label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响"]}
+    code: (refined: boolean) => `const [value, set] = useState(1);
+  return <FlowSelect${refined ? " refined" : ""} label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响"]}
     value={value} onChange={set} />;`,
   },
 ];
