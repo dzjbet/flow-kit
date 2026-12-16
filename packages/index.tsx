@@ -25,6 +25,7 @@ export { FloatingPanel } from "./panel.js";
 export { SplitPane } from "./split.js";
 export { SwipeActions } from "./actions.js";
 export { FlowPages } from "./pages.js";
+export { FlowSidebar, type SidebarMode } from "./sidebar.js";
 export * from "./motion.js";
 export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";

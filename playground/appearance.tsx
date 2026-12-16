@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Palette as Paint } from "lucide-react";
-import { palettes, type FlowTheme, type Palette, type ThemeEffect } from "../packages";
+import { palettes, type FlowTheme, type Palette, type ThemeEffect, type SidebarMode } from "../packages";
 
-export function Appearance({ theme, change, effect, setEffect }: {
+export function Appearance({ theme, change, effect, setEffect, mode, setMode }: {
+  mode: SidebarMode;
+  setMode: (mode: SidebarMode) => void;
   theme: FlowTheme;
   change: (theme: FlowTheme, event?: React.MouseEvent) => void;
   effect: ThemeEffect;
@@ -47,7 +49,14 @@ export function Appearance({ theme, change, effect, setEffect }: {
             {["圆形扩散", "柔和渐变", "即时"][i]}
           </button>)}
       </div>
-      <button className="copy" onClick={e => change({ palette: "aurora", dark: false }, e)}>恢复默认外观</button>
+      <strong>桌面侧栏</strong>
+      <div className="presets">
+        {(["fixed", "push", "overlay"] as const).map((item, i) =>
+          <button key={item} aria-pressed={mode === item} onClick={() => setMode(item)}>
+            {["固定", "推移", "悬浮"][i]}
+          </button>)}
+      </div>
+      <button className="copy" onClick={e => change({ palette: "aurora", dark: false }, e)}>恢复默认配色</button>
     </section>}
   </div>;
 }

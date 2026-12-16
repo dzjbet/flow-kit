@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("hover sidebar leaves content stationary unless push mode is chosen", async ({ page }) => {
+  await page.goto("/");
+  const rail = page.locator(".fk-sidebar-panel");
+  const main = page.locator("main");
+  const origin = (await main.boundingBox())!.x;
+  await rail.hover();
+  await expect(rail).toHaveCSS("width", "224px");
+  expect((await main.boundingBox())!.x).toBe(origin);
+  await page.getByLabel("主题设置").click();
+  await page.getByRole("button", { name: "推移" }).click();
+  await expect(rail).toHaveCSS("width", "68px");
+  await rail.hover();
+  await expect.poll(async () => (await main.boundingBox())!.x).toBeGreaterThan(origin + 100);
+  await page.getByLabel("固定侧栏", { exact: true }).click();
+  await page.reload();
+  await expect(rail).toHaveCSS("width", "224px");
+});
+
 test("component tuning adapts actual response but keeps base physics", async ({ page }) => {
   await page.goto("/#select");
   const curve = page.locator(".curve small");

@@ -12,6 +12,8 @@ import {
   Eye,
   Info,
   Moon,
+  Pin,
+  PinOff,
   MousePointer2,
   RotateCcw,
   SlidersHorizontal,
@@ -20,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  FlowSidebar, type SidebarMode,
   presets,
   defaults,
   componentPhysics,
@@ -221,8 +224,11 @@ function Tuner({
 function Laboratory({
   config,
   theme,
+  mode, setMode,
   change,
 }: {
+  mode: SidebarMode;
+  setMode: (mode: SidebarMode) => void;
   config: FlowConfig;
   theme: FlowTheme;
   change: (c: FlowConfig) => void;
@@ -231,6 +237,13 @@ function Laboratory({
   const [id, setId] = useState(() => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort");
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
+  const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
+  useEffect(() => {
+    const query = matchMedia("(max-width: 1100px)");
+    const update = () => setCompact(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const demo = demos.find((d) => d.id === id)!;
   const Example = demo.example;
   const source = `"use client";
@@ -251,13 +264,23 @@ export default function Demo() {
 }`;
   return (
     <div className="workspace">
+      <FlowProvider config={config}>
+      <FlowSidebar mode={mode} compact={compact}>
+      <button className="pin" title={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
+        aria-label={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
+        onClick={() => setMode(mode === "fixed" ? "overlay" : "fixed")}>
+        {mode === "fixed" ? <PinOff /> : <Pin />}
+        <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
+      </button>
       <nav className="catalog" aria-label="组件">
         {groups.map(({ title, items }) => (
           <section key={title}>
-            <h3>{title}</h3>
+            <h3 data-rail-label>{title}</h3>
             {items.map((d) => (
               <button
                 key={d.id}
+                aria-label={d.name}
+                title={d.name}
                 aria-pressed={d.id === id}
                 onClick={() => {
                   history.replaceState(null, "", `#${d.id}`);
@@ -275,13 +298,15 @@ export default function Demo() {
                   />
                 )}
                 <d.icon />
-                {d.name}
-                {d.id === id && <ChevronRight className="arrow" />}
+                <span data-rail-label>{d.name}</span>
+                {d.id === id && <ChevronRight data-rail-label className="arrow" />}
               </button>
             ))}
           </section>
         ))}
       </nav>
+      </FlowSidebar>
+      </FlowProvider>
       <main>
         <div className="heading">
           <h1>
@@ -381,6 +406,16 @@ function Docs({ rules }: { rules: boolean }) {
 }
 
 function App() {
+  const [mode, setMode] = useState<SidebarMode>(() => {
+    try {
+      const saved = localStorage.getItem("flowkit.sidebar");
+      if (saved === "fixed" || saved === "push") return saved;
+    } catch { /* session only */ }
+    return "overlay";
+  });
+  useEffect(() => {
+    try { localStorage.setItem("flowkit.sidebar", mode); } catch { /* session only */ }
+  }, [mode]);
   const [{ config, theme, effect }, set] = useState(initial);
   const { dark } = theme;
   function paint(next: FlowTheme, event?: React.MouseEvent) {
@@ -413,7 +448,7 @@ function App() {
             </button>
           ))}
         </nav>
-        <Appearance theme={theme} change={paint} effect={effect}
+        <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
           setEffect={effect => set(prev => ({ ...prev, effect }))} />
         <button
           className="theme"
@@ -434,6 +469,7 @@ function App() {
       </header>
       <div hidden={tab !== 0}>
         <Laboratory
+          mode={mode} setMode={setMode}
           config={config}
           theme={theme}
           change={config => set(prev => ({ ...prev, config }))}

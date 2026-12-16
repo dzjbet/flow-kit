@@ -157,7 +157,8 @@ h1 code {
 .theme-menu label { justify-content: space-between; margin: 14px 0 }
 .theme-menu input { background: none; border: 0; cursor: pointer }
 .theme-menu .copy { width: 100%; margin-top: 14px }
-.theme-menu { max-height: calc(100dvh - 80px); overflow-y: auto }
+.theme-menu.panel { max-height: calc(100dvh - 80px); overflow-y: auto }
+.theme-menu .presets + strong { display: block; margin-top: 16px }
 .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px }
 .swatches button { padding: 9px; border-radius: 10px; border: 1px solid var(--line) }
 .swatches i { width: 17px; height: 17px; border-radius: 50% }
@@ -186,7 +187,7 @@ h1 code {
 }
 .workspace {
   display: grid;
-  grid-template-columns: clamp(190px, 16vw, 254px) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: calc(100dvh - 72px);
 }
 .catalog {
@@ -194,14 +195,27 @@ h1 code {
   border-right: 1px solid var(--line);
   padding: 38px 16px;
 }
+.pin { display: none }
 @media (min-width: 1101px) {
-  .catalog {
+  .workspace > .fk-sidebar {
     position: sticky;
     top: 0;
     align-self: start;
-    height: calc(100dvh - 72px);
-    overflow-y: auto;
   }
+  .workspace .fk-sidebar-panel {
+    height: calc(100dvh - 72px);
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+  }
+  .workspace .catalog { padding: 10px; overflow: hidden auto; border: 0 }
+  .workspace .catalog button, .pin {
+    height: 44px; padding: 0 15px; gap: 18px; white-space: nowrap;
+  }
+  .pin { flex: none; display: flex; align-items: center; margin: 8px 10px; color: var(--muted) }
+  .workspace .catalog section + section { margin-top: 16px }
+  .workspace .catalog h3 { white-space: nowrap; margin-bottom: 6px }
+  .workspace .catalog .arrow { margin-left: auto }
 }
 .catalog section + section {
   margin-top: 32px;
