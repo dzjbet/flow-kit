@@ -36,15 +36,12 @@ test("elastic actions resist overscroll and cancel without performing an action"
   const face = page.getByRole("group", { name: "Afterglow 操作" });
   const box = (await face.boundingBox())!;
   const offset = async () => (await face.boundingBox())!.x - box.x;
-  for (const mode of ["橡皮筋", "标准"]) {
-    await page.getByText(mode, { exact: true }).click();
+  for (const direction of [1, -1]) {
     await face.hover();
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 + 160, box.y + 36, { steps: 8 });
-    if (mode === "橡皮筋") {
-      await expect.poll(offset).toBeGreaterThan(100);
-      expect(await offset()).toBeLessThan(120);
-    } else await expect.poll(offset).toBeCloseTo(88, 0);
+    await page.mouse.move(box.x + box.width / 2 + direction * 160, box.y + 36, { steps: 8 });
+    await expect.poll(async () => direction * await offset()).toBeGreaterThan(100);
+    expect(Math.abs(await offset())).toBeLessThan(120);
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect.poll(offset).toBeCloseTo(0, 0);
