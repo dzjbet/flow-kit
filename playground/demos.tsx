@@ -253,7 +253,7 @@ function QueueSheet({ refined }: { refined: boolean }) {
   </>;
 }
 
-function Notifications() {
+function Notifications({ refined }: { refined: boolean }) {
   const sequence = useRef(0);
   const [items, set] = useState([{ id: "0", message: "正在播放 · Afterglow" }]);
   function add() {
@@ -263,7 +263,7 @@ function Notifications() {
   }
   return <div className="toast-demo">
     <FlowButton onClick={add}><Plus />模拟切歌</FlowButton>
-    <ToastStack items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
+    <ToastStack refined={refined} items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
   </div>;
 }
 
@@ -392,8 +392,8 @@ export const demos = [
     id: "toast", name: "灵动通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
     detail: "连续切歌，观察通知依次入场。划走其中一条，其余通知自动补位。",
     hint: "左右滑动关闭 · 拖一小段松手回弹 · 示例保留最近三条",
-    code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
-  return <ToastStack items={items}
+    code: (refined: boolean) => `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow" }]);
+  return <ToastStack${refined ? " refined" : ""} items={items}
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },
   {

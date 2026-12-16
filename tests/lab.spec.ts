@@ -42,6 +42,14 @@ test("toast swipes out only the targeted message", async ({ page }) => {
   const middle = page.getByText("正在播放 · Blue Hour", { exact: true });
   await middle.hover();
   const box = (await middle.boundingBox())!;
+  const below = page.getByText("正在播放 · Soft Focus", { exact: true });
+  const before = (await below.boundingBox())!.y;
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 18, box.y + 10, { steps: 5 });
+  await expect.poll(async () => (await below.boundingBox())!.y).toBeLessThan(before - 2);
+  await page.mouse.up();
+  await expect.poll(async () => (await below.boundingBox())!.y).toBeCloseTo(before, 0);
+  await middle.hover();
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 120, box.y + 10, { steps: 8 });
   await page.mouse.up();

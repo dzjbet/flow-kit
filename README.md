@@ -78,6 +78,8 @@ export function Quality() {
 
 [磁吸滑块](http://127.0.0.1:4319/#slider) 的 V2 在靠近刻度时放大刻度、抬起气泡，吸附期间滑块仍有少量弹性位移。数值仍按 ±2 吸附，键盘逐点精调。
 
+[灵动通知](http://127.0.0.1:4319/#toast) 的 V2 横划时后续通知先向上靠拢，短拖松手复位，有效划动沿原方向退出。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：
