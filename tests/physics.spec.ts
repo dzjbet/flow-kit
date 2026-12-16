@@ -1,5 +1,22 @@
 import { test, expect } from "@playwright/test";
 
+test("magnetic face yields without moving the button or firing on drag out", async ({ page }) => {
+  await page.goto("/#press");
+  const button = page.getByRole("button", { name: "加入收藏" });
+  const box = (await button.boundingBox())!;
+  const offset = () => button.locator(".fk-button-face").evaluate(el =>
+    new DOMMatrix(getComputedStyle(el).transform).m41);
+  await page.mouse.move(box.x + box.width - 6, box.y + 15);
+  await expect.poll(offset).toBeGreaterThan(2);
+  expect(await button.boundingBox()).toEqual(box);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 20, box.y);
+  await page.mouse.up();
+  await expect.poll(offset).toBeCloseTo(0, 0);
+  await button.press("Space");
+  await expect(page.getByRole("button", { name: "已收藏" })).toBeVisible();
+});
+
 test("dock lifts neighbours without moving hit targets or activating on preview", async ({ page }) => {
   await page.goto("/#dock");
   const buttons = page.locator(".fk-dock button");

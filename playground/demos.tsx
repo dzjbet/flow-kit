@@ -197,7 +197,7 @@ function Switches() {
     </div>
   );
 }
-function Press() {
+function Press({ enhanced }: { enhanced: boolean }) {
   const [added, set] = useState(false);
   return (
     <div className="press-demo">
@@ -207,7 +207,7 @@ function Press() {
       </div>
       <strong>Soft Focus</strong>
       <small>June Park</small>
-      <FlowButton onClick={() => set(!added)}>
+      <FlowButton magnetic={enhanced} onClick={() => set(!added)}>
         {added ? (
           <>
             <Check size={18} />
@@ -398,10 +398,11 @@ export const demos = [
     api: "FlowButton",
     icon: MousePointerClick,
     example: Press,
-    detail: "按下产生微小形变，松手后自然恢复。",
-    hint: "按住再松开，也可以试试键盘操作",
-    code: `const [added, set] = useState(false);
-  return <FlowButton onClick={() => set(!added)}>
+    compare: ["经典", "磁性"],
+    detail: "鼠标在按钮内轻扫，表面靠近指针。按下时微微下沉，松开回弹。",
+    hint: "沿按钮四角移动 · 按住拖出取消 · 也可以按空格",
+    code: (enhanced: boolean) => `const [added, set] = useState(false);
+  return <FlowButton${enhanced ? " magnetic" : ""} onClick={() => set(!added)}>
     {added ? "已收藏" : "加入收藏"}
   </FlowButton>;`,
   },

@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type CSSProperties,
 } from "react";
-import { motion } from "motion/react";
+import { motion, useSpring } from "motion/react";
 import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
 import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
@@ -43,7 +43,6 @@ type ShiftProps = {
   profile: string;
   x?: string;
   y?: number | string;
-  scale?: number;
   direct?: boolean;
   inline?: boolean;
   className: string;
@@ -55,7 +54,6 @@ function Shift({
   profile,
   x = "0%",
   y = 0,
-  scale = 1,
   direct,
   className,
   children,
@@ -69,7 +67,7 @@ function Shift({
       className={className}
       style={style}
       initial={false}
-      animate={{ x, y, scale }}
+      animate={{ x, y }}
       transition={direct ? { duration: 0 } : transition}
     >
       {children}
@@ -185,39 +183,60 @@ export function FlowButton({
   children,
   onClick,
   disabled,
+  magnetic = false,
 }: {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  magnetic?: boolean;
 }) {
   const [pressed, setPressed] = useState(false);
-  const { reduced } = useFlow();
+  const { reduced, transition } = useFlow("FlowButton");
+  const enabled = magnetic && !reduced && !disabled;
+  const options = "mass" in transition ? transition : {};
+  const x = useSpring(0, options);
+  const y = useSpring(0, options);
+  function reset() {
+    x.set(0);
+    y.set(0);
+    setPressed(false);
+  }
+  useEffect(() => {
+    if (!enabled) { x.jump(0); y.jump(0); }
+  }, [enabled, x, y]);
   return (
     <button
       type="button"
       className="fk-button"
       disabled={disabled}
       onClick={onClick}
+      onPointerMove={e => {
+        if (!enabled || e.pointerType !== "mouse" || e.buttons) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        x.set(6 * Math.tanh((e.clientX - box.left - box.width / 2) / 46));
+        y.set(3 * Math.tanh((e.clientY - box.top - box.height / 2) / 16));
+      }}
       onPointerDown={(e) => {
         if (e.button === 0) setPressed(true);
       }}
       onPointerUp={() => setPressed(false)}
-      onPointerLeave={() => setPressed(false)}
-      onPointerCancel={() => setPressed(false)}
-      onBlur={() => setPressed(false)}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      onBlur={reset}
       onKeyDown={(e) => {
         if (e.key === " " || e.key === "Enter") setPressed(true);
       }}
       onKeyUp={() => setPressed(false)}
     >
-      <Shift
-        profile="FlowButton"
-        inline
+      <motion.span
         className="fk-button-face"
-        scale={pressed && !disabled && !reduced ? 0.95 : 1}
+        style={enabled ? { x, y, pointerEvents: "none" } : undefined}
+        initial={false}
+        animate={{ scale: pressed && !disabled && !reduced ? 0.95 : 1 }}
+        transition={transition}
       >
         {children}
-      </Shift>
+      </motion.span>
     </button>
   );
 }
