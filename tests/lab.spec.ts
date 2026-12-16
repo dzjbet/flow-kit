@@ -1,5 +1,24 @@
 import { test, expect } from "@playwright/test";
 
+test("wheel snaps, cancels and respects bounds", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "惯性滚轮" }).click();
+  const wheel = page.getByRole("spinbutton");
+  const box = (await wheel.boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 105);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 60, box.y + 20, { steps: 5 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(wheel).toHaveAttribute("aria-valuetext", "30 分钟");
+  await wheel.press("Home");
+  await wheel.press("ArrowUp");
+  await expect(wheel).toHaveAttribute("aria-valuetext", "5 分钟");
+  await wheel.hover();
+  await page.mouse.wheel(0, 100);
+  await expect(wheel).toHaveAttribute("aria-valuetext", "10 分钟");
+});
+
 for (const reducedMotion of ["no-preference", "reduce"] as const) {
   test(`${reducedMotion} drag preview, escape and keyboard`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion });

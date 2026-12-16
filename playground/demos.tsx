@@ -17,6 +17,7 @@ import {
   Plus,
   Radio,
   ToggleRight,
+  Timer,
 } from "lucide-react";
 import {
   FlowButton,
@@ -24,6 +25,7 @@ import {
   FlowSelector,
   FlowSwitch,
   SortableList,
+  WheelPicker,
 } from "../packages";
 
 const songs = [
@@ -199,6 +201,16 @@ function Press() {
   );
 }
 
+function TimerWheel() {
+  const [value, set] = useState(5);
+  const times = Array.from({ length: 24 }, (_, i) => `${(i + 1) * 5} 分钟`);
+  return <div className="demo-card nav-example">
+    <h3>定时关闭</h3>
+    <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />
+    <p className="quality"><Timer />{times[value]}后停止播放</p>
+  </div>;
+}
+
 export const demos = [
   {
     id: "sort",
@@ -272,5 +284,13 @@ export const demos = [
   return <FlowButton onClick={() => set(!added)}>
     {added ? "已收藏" : "加入收藏"}
   </FlowButton>;`,
+  },
+  {
+    id: "wheel", name: "惯性滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
+    detail: "上下拨动定时器，松手后沿惯性滑向最近的刻度。",
+    hint: "快速拨动再按住刹停 · 也可点击、滚轮或 ↑ ↓ 微调",
+    code: `const [value, set] = useState(5);
+  const times = Array.from({ length: 24 }, (_, i) => (i + 1) * 5 + " 分钟");
+  return <WheelPicker items={times} label="定时关闭" value={value} onChange={set} />;`,
   },
 ];

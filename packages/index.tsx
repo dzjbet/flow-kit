@@ -1,64 +1,19 @@
 "use client";
 import {
-  createContext,
-  useContext,
   useEffect,
   useId,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   type CSSProperties,
 } from "react";
 import { motion } from "motion/react";
-import { moveItem, type FlowConfig } from "./motion.js";
+import { moveItem } from "./motion.js";
+import { useFlow } from "./provider.js";
+export { FlowProvider, useReducedMotion } from "./provider.js";
+export { WheelPicker } from "./wheel.js";
 export * from "./motion.js";
-
-const preference =
-  typeof window !== "undefined"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)")
-    : null;
-function subscribe(change: () => void) {
-  preference?.addEventListener("change", change);
-  return () => preference?.removeEventListener("change", change);
-}
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribe,
-    () => preference?.matches ?? true,
-    () => true,
-  );
-}
-const Flow = createContext<{ config: FlowConfig; reduced: boolean } | null>(
-  null,
-);
-
-export function FlowProvider({
-  config,
-  children,
-}: {
-  config: FlowConfig;
-  children: ReactNode;
-}) {
-  const reduced = useReducedMotion();
-  return <Flow.Provider value={{ config, reduced }}>{children}</Flow.Provider>;
-}
-
-function useFlow() {
-  const context = useContext(Flow);
-  if (!context)
-    throw new Error(
-      "Place FlowKit components inside <FlowProvider config={defaults}>.",
-    );
-  const { config, reduced } = context;
-  return {
-    reduced,
-    transition: reduced
-      ? { duration: 0 }
-      : { type: "spring" as const, ...config },
-  };
-}
 
 type ShiftProps = {
   x?: string;

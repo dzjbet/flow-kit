@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -23,6 +23,35 @@
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-wheel {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  font-variant-numeric: tabular-nums;
+}
+.fk-wheel:active { cursor: grabbing }
+.fk-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 40% 0;
+  background: var(--fk-soft);
+  border-radius: 12px;
+}
+.fk-wheel > div {
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fk-wheel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--fk-paper), transparent 40% 60%, var(--fk-paper));
+  pointer-events: none;
+}
+.fk-wheel [data-selected=true] { color: var(--fk-color); font-weight: 650 }
 .fk-selector {
   display: flex;
   position: relative;

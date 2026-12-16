@@ -223,7 +223,7 @@ export default function Demo() {
   return (
     <div className="workspace">
       <nav className="catalog" aria-label="组件">
-        {["布局与导航", "控件与反馈"].map((group, i) => (
+        {["布局与导航", "控件与反馈", "手势与惯性"].map((group, i) => (
           <section key={group}>
             <h3>{group}</h3>
             {demos.slice(i * 3, i * 3 + 3).map((d) => (
