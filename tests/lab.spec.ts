@@ -190,6 +190,20 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await expect(page.locator("article")).toContainText("flow-interaction");
 });
 
+test("new demos fit a narrow screen and expose matching code", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/");
+  const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
+  await expect(catalog).toHaveCount(12);
+  for (let i = 6; i < 12; i++) {
+    await catalog.nth(i).click();
+    const api = await page.locator("h1 code").innerText();
+    expect(await page.locator(".canvas").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.getByRole("button", { name: "代码", exact: true }).click();
+    await expect(page.locator("pre")).toContainText(`<${api}`);
+  }
+});
+
 test("small screens and both themes", async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
