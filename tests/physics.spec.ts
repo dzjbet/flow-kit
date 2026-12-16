@@ -13,8 +13,6 @@ test("spatial disclosure yields on press and follows rapid reversals without los
   await expect(panel).toHaveAttribute("aria-expanded", "true");
   await expect(panel).toBeFocused();
   await expect(page.getByRole("button", { name: "自动下载" })).toBeVisible();
-  await page.getByText("基础展开", { exact: true }).click();
-  await expect(panel).toHaveAttribute("aria-expanded", "true");
 });
 
 test("disclosure closes one level at a time and preserves nested preferences", async ({ page }) => {

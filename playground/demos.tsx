@@ -143,7 +143,7 @@ const details = [
   ],
   ["智能交叉淡化", "根据相邻两首歌的节拍调整过渡时间，让下一首歌自然地接上。"],
 ];
-function Disclosure({ enhanced }: { enhanced: boolean }) {
+function Disclosure() {
   const [active, set] = useState(0);
   const [nested, expand] = useState(false);
   const [wifi, toggle] = useState(true);
@@ -152,13 +152,13 @@ function Disclosure({ enhanced }: { enhanced: boolean }) {
       {details.map(([title, body], i) => (
         <FlowDisclosure
           key={title}
-          spatial={enhanced}
+          spatial
           open={active === i}
           title={title}
           onChange={(open) => set(open ? i : -1)}
         >
           {body}
-          {i === 0 && <FlowDisclosure spatial={enhanced} title="自动下载" open={nested} onChange={expand}>
+          {i === 0 && <FlowDisclosure spatial title="自动下载" open={nested} onChange={expand}>
             <div className="offline-pref">仅 Wi-Fi
               <FlowSwitch label="仅 Wi-Fi" checked={wifi} onChange={toggle} />
             </div>
@@ -452,13 +452,12 @@ export const demos = [
     api: "FlowDisclosure",
     icon: GalleryVerticalEnd,
     example: Disclosure,
-    compare: ["基础展开", "空间展开"],
     detail: "按住标题感受下沉，松开让内容从标题下方铺开。快速切换面板，观察相邻内容让位。",
     hint: "试试展开途中反向 · 在子层按 Esc 逐级返回",
-    code: (enhanced: boolean) => `const [open, set] = useState(false);
+    code: `const [open, set] = useState(false);
   const [nested, expand] = useState(false);
-  return <FlowDisclosure${enhanced ? " spatial" : ""} title="离线收听" open={open} onChange={set}>
-    <FlowDisclosure${enhanced ? " spatial" : ""} title="自动下载" open={nested} onChange={expand}>
+  return <FlowDisclosure spatial title="离线收听" open={open} onChange={set}>
+    <FlowDisclosure spatial title="自动下载" open={nested} onChange={expand}>
       仅使用 Wi-Fi。
     </FlowDisclosure>
   </FlowDisclosure>;`,
