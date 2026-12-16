@@ -272,6 +272,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-input label {
   position: absolute;
+  max-width: calc(100% - 32px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   left: 14px;
   font-size: 16px;
   transform-origin: left;
@@ -311,7 +315,6 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-input:has(:disabled) { opacity: .58; cursor: not-allowed }
 .fk-input input:disabled { cursor: inherit }
-.fk-input label { max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .fk-field-footer { display: flex; justify-content: space-between; gap: 10px }
 .fk-hint, .fk-count { margin: 6px 4px 0; font-size: 12px; opacity: .75 }
 .fk-hint { overflow-wrap: anywhere }

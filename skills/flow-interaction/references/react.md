@@ -12,7 +12,9 @@
 `changeTheme`。数据密集界面优先 `FlowSidebar` 的 `overlay` 模式，避免临时预览推动表格。
 
 组件均由宿主管理最终业务状态。`FlowSelector` 接索引，`FlowSwitch`、`FlowDisclosure`
-接布尔值，`FlowButton` 接点击处理函数。异步请求的禁用、提示和重试策略由宿主提供。
+接布尔值。`FlowButton` 默认普通按钮，提交时显式指定 `type="submit"`。先取表单数据再禁用，
+`loading` 仅用于等待反馈及禁用按钮；宿主负责请求去重、提示、重试与草稿重置。
+`FlowSwitch draggable` 松手才请求改值；未开启时不提交。`FlowSelect formValue` 可与展示文字分离。
 `SortableList` 只支持固定行距、同层、唯一稳定字符串 ID；鼠标拖整行，触屏长按或直接拖手柄，
 键盘聚焦手柄按 ↑ ↓。自定义交互区标记 `data-no-drag`。
 宿主自行校验、更新、持久化。不要把序号当 ID，不要给内容再套一层排序动画。
@@ -20,7 +22,7 @@
 `FlowSelector` 的 `indicator` 可试 `slide`、`stretch`、`liquid`，以实际可读性选择。
 `WheelPicker kinetic` 支持连续拨动，`onTick` 仅表示经过刻度，不作为值变更事件。
 
-`WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数百分比，
+`WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
 有刻度吸附，不用于需要精确输入的价格或金额。`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
 

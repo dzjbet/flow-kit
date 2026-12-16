@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
 
@@ -27,8 +27,11 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   const percent = (n: number) => (n - min) / range * 100;
   const position = percent(value);
   const text = formatValue ? formatValue(value) : min === 0 && max === 100 ? `${value}%` : String(value);
-  const ticks = [...new Set(marks ?? [min, min + range / 4, min + range / 2, min + range * .75, max])]
-    .filter(n => n >= min && n <= max && (n - min) % step === 0);
+  const ticks = useMemo(() =>
+    [...new Set(marks ?? [min, min + range / 4, min + range / 2, min + range * .75, max])]
+      .filter(n => n >= min && n <= max && (n - min) % step === 0),
+    [marks, min, max, range, step]);
+  useEffect(() => { setPointer(null); }, [disabled, min, max, step]);
   const nearest = (n: number) => ticks.reduce((a, b) => Math.abs(n - b) < Math.abs(n - a) ? b : a, ticks[0] ?? n);
   const dragging = pointer !== null && !disabled;
   const follow = dragging ? { duration: 0 } : transition;

@@ -103,7 +103,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
   }
   return (
     <div ref={root} className="fk-select" data-floating={floating} data-above={above}>
-      {name && items[value] !== undefined &&
+      {name && available(value) &&
         <input type="hidden" name={name} value={formValue ?? items[value]} disabled={blocked} />}
       <button type="button" role="combobox" disabled={blocked}
         aria-label={label} aria-controls={id} aria-expanded={open}

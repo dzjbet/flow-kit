@@ -19,6 +19,7 @@ npm run dev
 
 | 试什么 | 怎么看手感 |
 | --- | --- |
+| [组合表单](http://127.0.0.1:4319/#form) | 试试原生必填校验、禁用、模拟失败和重试。切换到代码可复制完整示例 |
 | [磁吸 Dock](http://127.0.0.1:4319/#dock) `FlowDock` | 等宽按钮承载非交互图标，鼠标或方向键预览，点击、回车或空格激活稳定 ID |
 | [灵动岛](http://127.0.0.1:4319/#island) `FlowIsland` | 点击展开、Esc 收起；进度与操作由宿主负责，详情收起时卸载。实验室播放与下载都是模拟状态 |
 | [共享元素唱片架](http://127.0.0.1:4319/#gallery) `FlowGallery` | 短两列网格，宿主用稳定 ID 或 null 选择详情。封面非交互；详情卸载后需保留的数据放在宿主 |
@@ -39,7 +40,7 @@ npm run dev
 | [空间展开](http://127.0.0.1:4319/#expand) | 组合多个 `FlowDisclosure` 实现多级展开，Esc 从内向外逐层收起 |
 | 弹性开关、[按压按钮](http://127.0.0.1:4319/#press) | `FlowButton magnetic` 可选磁性表面，按住拖出取消，键盘仍可激活 |
 | [惯性滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 经典 / 动量，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
-| 磁吸滑块 `FlowSlider` | 受控整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐点精调 |
+| [磁吸滑块](http://127.0.0.1:4319/#slider) `FlowSlider` | 默认整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐步精调；可切换自由模式 |
 | 底部抽屉 `BottomSheet` | `snap` 为 0 关闭、1 半高、2 全高；拖动顶部短条或用键盘切换，Esc 关闭 |
 | 灵动通知 `ToastStack` | 宿主管理稳定 ID、消息列表和保留时间；横划或点击关闭触发 `onDismiss(id)` |
 | 空间弹窗 `FlowDialog` | 由 `open` 控制，`trigger` 为按钮内容；点击遮罩或按 Esc 关闭，焦点返回触发按钮 |
@@ -71,7 +72,7 @@ React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.6.0.tgz
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.7.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
@@ -93,7 +94,17 @@ export function Quality() {
 }
 ```
 
-组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。`FlowDisclosure`、`FlowSwitch`、`FlowButton` 和 `FlowSelector` 的类型见 `packages/index.tsx`。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+
+### 表单接入
+
+受控值来自宿主。先在提交入口用 `new FormData(event.currentTarget)` 取值，再进入等待状态；禁用字段不参与提交。由宿主处理去重、保存、错误与草稿重置。
+
+- `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`，`size` 有 `small / regular / large`。
+- `FlowInput` 的 `ref` 指向原生输入框，`showCount` 按 `maxLength` 的 UTF-16 单位计数。业务校验与组合输入仍交给宿主。
+- [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，可选 `draggable`。拖动只预览，松手请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
+- `FlowSelect` 仍以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
+- `FlowSlider` 的 `min / max / step` 默认 `0 / 100 / 1`，要求递增整数范围且正步长可整除跨度，宿主值应落在有效步点上。`marks` 只保留有效步点，指针在跨度 2% 内吸附；`snap={false}` 关闭吸附。`formatValue` 只变更读数与朗读，提交值始终为原始整数。
 
 行内按钮、链接、表单控件等保留自身操作。自定义交互区可标记 `data-no-drag` 排除拖拽。
 

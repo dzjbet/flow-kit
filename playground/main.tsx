@@ -404,7 +404,7 @@ export default function Demo() {
 }
 
 const install = `npm install motion
-npm install /path/to/flow-kit/flow-kit-react-0.6.0.tgz`;
+npm install /path/to/flow-kit/flow-kit-react-0.7.0.tgz`;
 function Docs({ rules }: { rules: boolean }) {
   return (
     <article className="docs">
@@ -472,7 +472,7 @@ function App() {
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
-          FlowKit<small>v0.6</small>
+          FlowKit<small>v0.7</small>
         </div>
         <nav>
           {["组件实验室", "接入指南", "交互规范"].map((name, i) => (
