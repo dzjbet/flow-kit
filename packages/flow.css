@@ -160,6 +160,10 @@
   z-index: 2;
 }
 .fk-item {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -192,6 +196,7 @@
   user-select: none;
   border-radius: 12px;
 }
+.fk-held .fk-item,
 .fk-held .fk-grip {
   cursor: grabbing;
 }

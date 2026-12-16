@@ -243,6 +243,8 @@ type Drag = {
   from: number;
   to: number;
   start: number;
+  startX: number;
+  pending: boolean;
   offset: number;
   grab: number;
 };
@@ -263,16 +265,37 @@ export function SortableList<T>({
   onChange: (next: T[]) => void;
   pitch?: number;
 }) {
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [press, setPress] = useState<Drag | null>(null);
+  const pending = press?.pending ? press : null;
+  const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
   const { reduced } = useFlow();
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
   const keys = JSON.stringify(items.map(itemKey));
-  useEffect(() => setDrag(null), [keys, pitch]);
+  useEffect(() => setPress(null), [keys, pitch]);
   useEffect(() => {
-    if (!drag) return;
-    const cancel = () => setDrag(null);
+    if (!pending) return;
+    const timer = setTimeout(() => {
+      setPress((current) =>
+        current === pending ? { ...pending, pending: false } : current,
+      );
+    }, 260);
+    return () => clearTimeout(timer);
+  }, [pending]);
+  useEffect(() => {
+    // Let a swipe scroll normally until the long press lifts the row.
+    const node = list.current!;
+    const move = (e: TouchEvent) => {
+      if (e.cancelable && (e.target as Element).closest(".fk-held"))
+        e.preventDefault();
+    };
+    node.addEventListener("touchmove", move, { passive: false });
+    return () => node.removeEventListener("touchmove", move);
+  }, []);
+  useEffect(() => {
+    if (!press) return;
+    const cancel = () => setPress(null);
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") cancel();
     };
@@ -284,7 +307,7 @@ export function SortableList<T>({
       window.removeEventListener("keydown", key);
       window.removeEventListener("resize", cancel);
     };
-  }, [drag?.id]);
+  }, [press?.id]);
 
   function commit(from: number, to: number) {
     if (from === to || to < 0 || to >= items.length) return;
@@ -353,43 +376,65 @@ export function SortableList<T>({
             scale={held && !reduced ? 1.025 : 1}
             direct={held}
           >
-            <div role="listitem" className="fk-item">
+            <div
+              role="listitem"
+              className="fk-item"
+              onPointerDown={(e) => {
+                if (press || e.button !== 0 || !e.isPrimary) return;
+                const target = e.target as Element;
+                const grip = target.closest(".fk-grip");
+                const control = target.closest(
+                  "a,button,input,textarea,select,label,summary,[contenteditable],[role=button],[tabindex],[data-no-drag]",
+                );
+                if (!grip && e.currentTarget.contains(control)) return;
+                const top = e.currentTarget.parentElement!
+                  .getBoundingClientRect().top;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setPress({
+                  id: e.pointerId,
+                  key,
+                  from: index,
+                  to: index,
+                  start: e.clientY,
+                  startX: e.clientX,
+                  pending: e.pointerType === "touch" && !grip,
+                  offset: top - list.current!.getBoundingClientRect().top,
+                  grab: e.clientY - top,
+                });
+              }}
+              onPointerMove={(e) => {
+                if (press?.id !== e.pointerId) return;
+                if (press.pending) {
+                  if (Math.hypot(e.clientX - press.startX, e.clientY - press.start) > 6)
+                    setPress(null);
+                } else if (held) setPress(position(e, press));
+              }}
+              onPointerUp={(e) => {
+                if (press?.id !== e.pointerId) return;
+                setPress(null);
+                if (held && Math.abs(e.clientY - drag.start) > 4)
+                  commit(drag.from, position(e, drag).to);
+              }}
+              onLostPointerCapture={(e) => {
+                if (press?.id === e.pointerId) setPress(null);
+              }}
+              onPointerCancel={(e) => {
+                if (press?.id === e.pointerId) setPress(null);
+              }}
+              onContextMenu={(e) => {
+                if (press?.key === key) e.preventDefault();
+              }}
+              onDragStart={(e) => {
+                if (press?.key === key) e.preventDefault();
+              }}
+            >
               <button
                 type="button"
                 className="fk-grip"
                 aria-label={`移动 ${label(item)}`}
                 aria-describedby={help}
-                onPointerDown={(e) => {
-                  if (drag || e.button !== 0 || !e.isPrimary) return;
-                  const top = e.currentTarget
-                    .closest(".fk-row")!
-                    .getBoundingClientRect().top;
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  setDrag({
-                    id: e.pointerId,
-                    key,
-                    from: index,
-                    to: index,
-                    start: e.clientY,
-                    offset: top - list.current!.getBoundingClientRect().top,
-                    grab: e.clientY - top,
-                  });
-                }}
-                onPointerMove={(e) => {
-                  if (held && drag.id === e.pointerId)
-                    setDrag(position(e, drag));
-                }}
-                onPointerUp={(e) => {
-                  if (!held || drag.id !== e.pointerId) return;
-                  setDrag(null);
-                  if (Math.abs(e.clientY - drag.start) > 4)
-                    commit(drag.from, position(e, drag).to);
-                }}
-                onLostPointerCapture={(e) => {
-                  if (drag?.id === e.pointerId) setDrag(null);
-                }}
                 onKeyDown={(e) => {
-                  if (!drag && ["ArrowUp", "ArrowDown"].includes(e.key)) {
+                  if (!press && ["ArrowUp", "ArrowDown"].includes(e.key)) {
                     e.preventDefault();
                     commit(index, index + (e.key === "ArrowUp" ? -1 : 1));
                   }

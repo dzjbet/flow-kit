@@ -7,10 +7,12 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     const grip = page.getByRole("button", { name: "移动 Afterglow" });
     const order = page.locator(".track strong");
     for (const cancel of [true, false]) {
-      const from = (await grip.boundingBox())!;
-      await page.mouse.move(from.x + 20, from.y + 35);
+      const from = (await (cancel ? grip : order.first()).boundingBox())!;
+      const x = from.x + from.width / 2;
+      const y = from.y + from.height / 2;
+      await page.mouse.move(x, y);
       await page.mouse.down();
-      await page.mouse.move(from.x + 20, from.y + 200, { steps: 10 });
+      await page.mouse.move(x, y + 165, { steps: 10 });
       await expect(page.locator(".fk-held")).toHaveCount(1);
       await expect(order.first()).toHaveText("Afterglow");
       if (cancel) await page.keyboard.press("Escape");
@@ -25,6 +27,33 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     await expect(order.first()).toHaveText("Afterglow");
   });
 }
+
+test("touch: swipe scrolls, long press on title reorders", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await page.goto("/");
+  const session = await context.newCDPSession(page);
+  const order = page.locator(".track strong");
+  const touch = async (type: "touchStart" | "touchMove" | "touchEnd", dy = 0) => {
+    await session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y: y + dy }],
+    });
+  };
+  const box = (await order.first().boundingBox())!;
+  const x = box.x + 10, y = box.y + 6;
+  await touch("touchStart");
+  await expect(page.locator(".fk-held")).toHaveCount(1);
+  await touch("touchMove", 70);
+  await touch("touchMove", 155);
+  await touch("touchEnd");
+  await expect(order.nth(2)).toHaveText("Afterglow");
+  await touch("touchStart");
+  await touch("touchMove", -40);
+  await touch("touchMove", -100);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(order.nth(2)).toHaveText("Afterglow");
+});
 
 test("configuration, handoff and controls", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

@@ -207,7 +207,7 @@ export const demos = [
     icon: ArrowDownUp,
     example: Playlist,
     detail: "拖起一首歌，感受列表让位、跟手移动和松手回弹。",
-    hint: "拖动左侧手柄，或聚焦后按 ↑ ↓ 排序",
+    hint: "整行可拖 · 触屏长按或直接拖手柄 · 聚焦手柄按 ↑ ↓ 排序",
     code: `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
   return <SortableList items={items} itemKey={s => s} label={s => s}
     renderItem={s => <strong>{s}</strong>} onChange={set} />;`,

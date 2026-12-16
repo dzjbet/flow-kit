@@ -19,7 +19,7 @@ npm run dev
 
 | 试什么 | 怎么看手感 |
 | --- | --- |
-| 拖拽排序 | 拖手柄跨越两行，反向后松手；试 Esc、移出列表和键盘 ↑ ↓ |
+| 拖拽排序 | 从歌名、封面或空白处拖动；触屏长按 260ms 或直接拖手柄；试 Esc、移出列表和键盘 ↑ ↓ |
 | 流动导航、分段选择 | 动画中改选，观察选中状态是否立即响应 |
 | 空间展开 | 连续切换两个问题，观察相邻区域让位 |
 | 弹性开关、按压按钮 | 在松手前移开指针，再用键盘切换 |
@@ -58,6 +58,8 @@ export function Quality() {
 ```
 
 组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。`FlowDisclosure`、`FlowSwitch`、`FlowButton` 和 `FlowSelector` 的类型见 `packages/index.tsx`。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+
+行内按钮、链接、表单控件等保留自身操作。自定义交互区可标记 `data-no-drag` 排除拖拽。
 
 ## 只复用 Skill
 
