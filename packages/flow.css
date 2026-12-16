@@ -39,6 +39,33 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-gallery {
+  position: relative; isolation: isolate; display: grid; gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fk-gallery-slot { position: relative; height: 180px }
+.fk-gallery:has(.fk-record[data-open=true]) { min-height: 372px }
+.fk-gallery-slot:has([data-open=true]) { position: static }
+.fk-record {
+  display: flex; flex-direction: column; position: absolute; inset: 0;
+  background: var(--flow-surface, white); box-shadow: 0 5px 18px #17143312;
+  border: 1px solid var(--flow-border, #dedee9); overflow: hidden;
+}
+.fk-record[data-open=true], .fk-record:focus-within { z-index: 1 }
+.fk-record > button {
+  flex: none; position: relative; display: grid; width: 100%; gap: 9px;
+  background: transparent; color: inherit; font: inherit; border: 0; cursor: pointer;
+  padding: 9px; text-align: left; outline-offset: -4px; border-radius: inherit;
+}
+.fk-record-art { display: block; height: 130px; overflow: hidden }
+.fk-record strong { padding-inline: 5px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.fk-record[data-open=true] .fk-record-art { height: 186px }
+.fk-record[data-open=true] strong { font-size: 20px }
+.fk-record-close {
+  position: absolute; top: 20px; right: 20px; border-radius: 50%;
+  color: white; background: #15152680; width: 32px; line-height: 32px; text-align: center;
+}
+.fk-record-body { padding: 0 16px 16px; overflow: auto }
 .fk-sidebar { position: relative; min-width: 0; z-index: 2; flex: none }
 .fk-sidebar-panel { overflow: hidden; background: var(--flow-surface, white) }
 .fk-sidebar[data-mode=overlay][data-expanded=true][data-compact=false] > .fk-sidebar-panel {

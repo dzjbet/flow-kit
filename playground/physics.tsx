@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { Disc3, Heart } from "lucide-react";
+import { FlowGallery } from "../packages";
+
+const records = [
+  { id: "sun", title: "Afterglow", artist: "Mira Lane", mood: "Sunset pop", colors: ["#7d3480", "#ff866a", "#ffda93", "#411d56"] },
+  { id: "sea", title: "Blue Hour", artist: "Theo Vale", mood: "Ambient", colors: ["#14205e", "#617dfc", "#afe7ff", "#112665"] },
+  { id: "mint", title: "Soft Focus", artist: "June Park", mood: "Dream pop", colors: ["#155c61", "#65c9ac", "#fff1b7", "#144247"] },
+  { id: "violet", title: "Night Drive", artist: "Sol Atlas", mood: "Synthwave", colors: ["#201442", "#ac65e2", "#ffc2bc", "#28174e"] },
+];
+
+function Landscape({ record }: { record: typeof records[number] }) {
+  const [sky, horizon, sun, rock] = record.colors;
+  const index = records.indexOf(record);
+  return <div className="landscape" style={{ background: `linear-gradient(${sky}, ${horizon} 72%, ${sun})` }}>
+    <svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <circle cx={154 + index * 18} cy={72 + index * 7} r={43 - index * 4} fill={sun} />
+      {Array.from({ length: 6 }, (_, i) => <path key={i} fill={rock} opacity={.24 + .14 * i}
+        d={`M0 ${65 + i * 15} Q${95 + index * 30} ${175 + i * 4} 230 ${86 + i * 17} T400 ${90 + i * 11} V190 H0Z`} />)}
+    </svg>
+    <small>FK / 0{index + 1}</small>
+  </div>;
+}
+
+function Gallery() {
+  const [value, set] = useState<string | null>(null);
+  const [saved, save] = useState<string[]>([]);
+  return <div className="record-demo">
+    <FlowGallery items={records} value={value} onChange={set}
+      artwork={record => <Landscape record={record} />}
+      detail={record => {
+        const liked = saved.includes(record.id);
+        return <>
+          <small>{record.artist} · {record.mood}</small>
+          <button aria-pressed={liked} onClick={() => save(liked
+            ? saved.filter(id => id !== record.id) : [...saved, record.id])}>
+            <Heart size={17} fill={liked ? "currentColor" : "none"} />{liked ? "已收藏" : "收藏专辑"}
+          </button>
+        </>;
+      }} />
+  </div>;
+}
+
+export const physics = [
+  {
+    id: "gallery", name: "共享元素唱片架", api: "FlowGallery", icon: Disc3, example: Gallery,
+    detail: "点开一张唱片，封面与标题一起长成详情页。再点封面，回到原来的格子。",
+    hint: "分别从四个角展开 · 途中点封面反向 · Esc 返回",
+    code: `const [value, set] = useState<string | null>(null);
+  const items = [{id:"a", title:"Afterglow"}, {id:"b", title:"Blue Hour"},
+    {id:"c", title:"Soft Focus"}, {id:"d", title:"Night Drive"}];
+  return <FlowGallery items={items} value={value} onChange={set}
+    artwork={item => <div style={{height:"100%", background:item.id < "c" ? "coral" : "teal"}} />}
+    detail={item => <p>{item.title} · 精选专辑</p>} />;`,
+  },
+];
