@@ -62,12 +62,14 @@ function ToastContent({ item, dismiss }: { item: FlowToast; dismiss: () => void 
   </div>;
 }
 
-export function ToastStack({ items, onDismiss }: {
+export function ToastStack({ items, onDismiss, depth = false }: {
   items: readonly FlowToast[];
   onDismiss: (id: string) => void;
+  depth?: boolean;
 }) {
   const { transition, reduced } = useFlow("ToastStack");
   const tactile = !reduced;
+  const layered = depth && tactile;
   const lift = useMotionValue(0);
   const [active, setActive] = useState<string | null>(null);
   const dragging = items.findIndex(item => item.id === active);
@@ -79,13 +81,17 @@ export function ToastStack({ items, onDismiss }: {
           <motion.div key={item.id} layout={reduced ? false : "position"}
             className="fk-toast" transition={transition}
             initial={{ opacity: 0, y: reduced ? 0 : 18, scale: tactile ? .94 : 1 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 0, scale: layered ? 1 - Math.min(2, items.length - index - 1) * .032 : 1 }}
             variants={{ dismiss: (swipe: typeof exit) => ({
               opacity: 0, scale: reduced ? 1 : .96,
               x: tactile && swipe?.id === item.id ? swipe.direction * 310 : 0,
             }) }}
             exit="dismiss">
             <motion.div className="fk-toast-face" data-tone={item.tone} drag="x" dragSnapToOrigin
+              initial={false} transition={transition}
+              animate={{ boxShadow: !layered ? "0 6px 22px #18153012" : index === items.length - 1
+                ? "0 9px 24px #18153020" : "0 3px 10px #1815300e" }}
+              whileDrag={layered ? { scale: 1.035, boxShadow: "0 12px 28px #18153026" } : undefined}
               style={{ y: tactile && dragging >= 0 && index > dragging ? lift : 0 }}
               onDragStart={() => {
                 if (!tactile) return;
