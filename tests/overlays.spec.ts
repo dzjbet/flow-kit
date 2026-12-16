@@ -1,5 +1,27 @@
 import { test, expect } from "@playwright/test";
 
+test("context menu clamps to viewport, skips disabled actions and restores focus", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#context");
+  const trigger = page.getByRole("button", { name: "Blue Hour 操作" });
+  const menu = page.getByRole("menu");
+  await trigger.click({ button: "right", position: { x: 190, y: 40 } });
+  await expect(menu).toBeInViewport({ ratio: .99 });
+  await expect(page.getByRole("menuitem", { name: "收藏曲目" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "下一首播放" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole("status")).toContainText("未加入队列");
+  await trigger.press("Shift+F10");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("已加入队列");
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "收藏曲目" }).click();
+  await expect(page.getByRole("status")).toContainText("已收藏");
+});
+
 test("tooltip is described before hover, follows focus and escapes a clipping panel", async ({ page }) => {
   await page.goto("/#tooltip");
   const bell = page.getByRole("button", { name: "新歌提醒" });

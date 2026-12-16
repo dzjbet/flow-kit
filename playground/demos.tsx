@@ -28,6 +28,7 @@ import {
   FlowButton,
   FlowInput,
   FlowTooltip,
+  FlowContextMenu,
   FlowDisclosure,
   FlowSelector,
   FlowSwitch,
@@ -385,6 +386,24 @@ function OutputDevice({ enhanced }: { enhanced: boolean }) {
   </div>;
 }
 
+function TrackMenu() {
+  const [liked, like] = useState(false);
+  const [queued, queue] = useState(false);
+  return <div className="demo-card track-menu">
+    <h3>曲目操作</h3>
+    <FlowContextMenu label="Blue Hour 操作" items={[
+      { id: "like", label: liked ? "取消收藏" : "收藏曲目", icon: <FolderHeart /> },
+      { id: "offline", label: "下载 · 离线", disabled: true, icon: <Cloud /> },
+      { id: "queue", label: queued ? "移出队列" : "下一首播放", danger: queued, icon: <ListMusic /> },
+    ]} onSelect={id => id === "like" ? like(!liked) : queue(!queued)}>
+      <span className="cover art-1"><i /><b /></span>
+      <span className="track"><strong>Blue Hour</strong><small>Theo Vale</small></span>
+      <span aria-hidden>•••</span>
+    </FlowContextMenu>
+    <p role="status">{liked ? "已收藏" : "未收藏"} · {queued ? "已加入队列" : "未加入队列"}</p>
+  </div>;
+}
+
 function Tips() {
   const [on, set] = useState([false, false, false]);
   return <div className="demo-card">
@@ -552,5 +571,17 @@ export const demos = [
   return <FlowTooltip text={on ? "关闭提醒" : "开启提醒"} delay={320}>
     <button type="button" aria-pressed={on} onClick={() => set(!on)}>新歌提醒</button>
   </FlowTooltip>;`,
+  },
+  {
+    id: "context", name: "右键菜单", api: "FlowContextMenu", icon: MousePointerClick, example: TrackMenu,
+    detail: "右键在指针处打开，点击或键盘操作则贴近曲目。选中前只预览，不执行。",
+    hint: "右键或轻点曲目 · Shift + F10 · ↑ ↓ 跳过禁用项 · Esc 返回",
+    code: `const [liked, set] = useState(false);
+  return <FlowContextMenu label="曲目操作" items={[
+    {id:"like", label:liked ? "取消收藏" : "收藏曲目"},
+    {id:"offline", label:"下载 · 离线", disabled:true}
+  ]} onSelect={id => { if (id === "like") set(!liked); }}>
+    Blue Hour · {liked ? "已收藏" : "更多操作"}
+  </FlowContextMenu>;`,
   },
 ];

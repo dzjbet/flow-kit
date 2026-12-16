@@ -373,7 +373,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
   const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
   await expect(catalog.first()).toBeVisible();
   const count = await catalog.count();
-  expect(count).toBe(28);
+  expect(count).toBe(29);
   for (let i = 0; i < count; i++) {
     await catalog.nth(i).click();
     const api = await page.locator("h1 code").innerText();

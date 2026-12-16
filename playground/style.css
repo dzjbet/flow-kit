@@ -442,6 +442,12 @@ h1 code {
 .album-demo { display: flex; align-items: center; padding: 16px }
 .album-demo .fk-dialog-trigger { margin-left: auto; padding: 10px 14px }
 .album-demo .fk-dialog .cover { width: min(215px, 100%); margin: auto; border-radius: 16px }
+.track-menu .fk-context-trigger {
+  width: 100%; display: flex; align-items: center; background: var(--tile); border-radius: 16px;
+  padding: 14px; text-align: left;
+}
+.track-menu .fk-context-trigger > span:last-child { margin-left: auto; color: var(--accent) }
+.track-menu p { font-size: 13px; color: var(--muted); margin: 18px 0 0 }
 .tip-tools { display: flex; gap: 12px; justify-content: center }
 .tip-tools button { width: 50px; height: 50px; display: grid; place-items: center; background: var(--tile); border-radius: 15px }
 .tip-tools button[aria-pressed=true] { color: var(--accent); background: var(--soft) }

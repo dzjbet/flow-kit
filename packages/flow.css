@@ -385,6 +385,27 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;
   box-shadow: 0 10px 30px #17153324; z-index: 1000;
 }
+.fk-context-trigger {
+  font: inherit; color: inherit; border: none; padding: 0; background: transparent; cursor: pointer;
+}
+.fk-context {
+  min-width: min(185px, 100vw - 16px); width: max-content; padding: 6px; border-radius: 16px;
+  background: var(--flow-surface, white); color: var(--flow-text, inherit);
+  border: 1px solid var(--flow-border, #dedee9);
+}
+.fk-context button {
+  display: flex; position: relative; align-items: center; width: 100%; gap: 10px;
+  background: none; border: 0; padding: 11px 14px; color: inherit; font: inherit;
+  text-align: left; font-size: 14px; cursor: pointer; border-radius: 11px;
+}
+.fk-context button > span { display: grid }
+.fk-context button:focus-visible { outline: 2px solid var(--flow-accent, #6850ed); outline-offset: -2px }
+.fk-context button[data-danger=true] { color: var(--flow-error, #bd2443) }
+.fk-context button:disabled { cursor: not-allowed; opacity: .45 }
+.fk-menu-highlight {
+  position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--flow-soft, #f1efff); pointer-events: none;
+}
 .fk-tip-anchor { display: inline-flex; vertical-align: middle }
 .fk-tooltip {
   width: max-content; max-width: min(260px, 100vw - 16px);
