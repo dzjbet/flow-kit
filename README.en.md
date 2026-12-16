@@ -6,11 +6,13 @@ With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:431
 
 Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.10.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
-Browse 19 component entries (`#sort`), six interaction experiments (`#dock`), three composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 24 component entries (`#sort`), six interaction experiments (`#dock`), three composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+
+Try `FlowNumberField` (`#number`) and `FlowRangeSlider` (`#range`) with a positive step dividing the range. Pointer edits preview until release; Escape cancels. `FlowTabs` (`#workspace`) selects by stable ID; the host handles reordering and closing. `FlowCommand` (`#command`) supports nested commands and an opt-in Ctrl/⌘ + K shortcut. `FlowPopover` (`#popover`) positions a non-modal panel above or below its trigger.
 
 Try `#table` for a complete music library. `FlowSearch`, `FlowFilters` and `FlowMultiSelect` feed a locally sorted and paginated `FlowTable`. Selection uses stable IDs; select-all only changes enabled rows on this page. Build a separate playlist snapshot and rearrange it with `SortableTree`. Use standalone `FlowPagination` with one-based pages for server-side data.
 
-Try `#dialog`, `#sheet`, `#toast`, `#tooltip` and `#context`. Dialogs and sheets support a fixed footer. When disabling dismissal, provide an explicit exit. Toast expiration only requests removal; undo is a separate host action. Tooltips require a focusable child, while context menus supply their own trigger button.
+Try `#dialog`, `#sheet`, `#toast`, `#tooltip` and `#context`. Dialogs and sheets support a fixed footer. Use `fromTrigger={false}` on `FlowDialog` for a centered fade. When disabling dismissal, provide an explicit exit. `ToastStack compact` shows the newest message and pauses all timers while expanded. Toast expiration only requests removal; undo is a separate host action. Tooltips require a focusable child, while context menus supply their own trigger button.
 
 Try `#form` for a complete controlled form. Capture `FormData` before disabling controls. `FlowButton` defaults to `type="button"`; use `type="submit"` for submission. Use `FlowSwitch draggable`, `FlowSelect formValue`, `FlowInput showCount`, and `FlowSlider` with an integer range divisible by its positive step.
 

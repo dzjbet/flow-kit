@@ -1,0 +1,131 @@
+import { test, expect } from "@playwright/test";
+
+test("decimal field keeps edits provisional and commits whole steps without drift", async ({ page }) => {
+  await page.goto("/#number");
+  const input = page.getByRole("spinbutton", { name: "倍速" });
+  const accepted = page.locator(".workspace-demo strong");
+  await input.fill("1.23");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await input.press("Enter");
+  await expect(input).toHaveValue("1");
+  await input.fill("1.15");
+  await expect(accepted).toHaveText("播放速度 · 1×");
+  await input.press("Enter");
+  await input.press("ArrowUp");
+  await expect(input).toHaveValue("1.2");
+  await input.hover();
+  await page.mouse.wheel(0, 50);
+  await expect(input).toHaveValue("1.15");
+  const handle = page.locator(".fk-scrub");
+  await handle.hover();
+  const box = (await handle.boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.down();
+  await page.mouse.move(x + 32, y);
+  await expect(input).toHaveValue("1.35");
+  await expect(accepted).toHaveText("播放速度 · 1.15×");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(input).toHaveValue("1.15");
+  await handle.hover();
+  await page.mouse.down();
+  await page.mouse.move(x + 32, y);
+  await page.mouse.up();
+  await expect(accepted).toHaveText("播放速度 · 1.35×");
+});
+
+test("range moves as a unit, clamps at the edge and cancels endpoint drags", async ({ page }) => {
+  await page.goto("/#range");
+  const low = page.getByRole("slider", { name: /下限/ });
+  const high = page.getByRole("slider", { name: /上限/ });
+  const band = page.locator('[data-part="band"]');
+  await band.hover();
+  const box = (await band.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 2, box.y + 20);
+  await page.mouse.up();
+  await expect(low).toHaveAttribute("aria-valuenow", "60");
+  await expect(high).toHaveAttribute("aria-valuenow", "120");
+  await low.hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x, box.y + 20);
+  await expect(low).toHaveAttribute("aria-valuenow", "20");
+  await expect(page.locator(".workspace-demo small")).toContainText("已选 60 秒");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(low).toHaveAttribute("aria-valuenow", "60");
+  await high.press("Home");
+  await high.press("ArrowLeft");
+  await expect(high).toHaveAttribute("aria-valuenow", "60");
+  await low.press("ArrowLeft");
+  await expect(low).toHaveAttribute("aria-valuenow", "59");
+});
+
+test("tabs preview, cancel, reorder and close without losing the selected identity", async ({ page }) => {
+  await page.goto("/#workspace");
+  const tabs = page.getByRole("tab");
+  const grip = page.locator(".fk-tab-grip").first();
+  for (const cancel of [true, false]) {
+    await grip.hover();
+    const box = (await grip.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(box.x + 143, box.y + 20, { steps: 5 });
+    await expect(tabs.first()).toHaveText("收藏");
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(tabs.nth(cancel ? 0 : 1)).toHaveAttribute("aria-selected", "true");
+  }
+  await expect(page.getByRole("tabpanel")).toContainText("Afterglow");
+  await tabs.nth(1).press("Alt+ArrowLeft");
+  await expect(tabs.first()).toHaveText("收藏");
+  await tabs.first().press("Delete");
+  await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Blue Hour");
+  await tabs.first().press("End");
+  await expect(tabs.last()).toBeInViewport();
+});
+
+test("command shortcut, disabled items, nested escape and keyboard selection", async ({ page }) => {
+  await page.goto("/#command");
+  const trigger = page.getByRole("button", { name: /查找命令/ });
+  await trigger.focus();
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("combobox", { name: "搜索命令" });
+  await expect(input).toBeFocused();
+  await input.press("ArrowDown");
+  await expect(page.getByRole("option", { selected: true })).toContainText("切换播放模式");
+  await input.press("Enter");
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await input.press("Escape");
+  await expect(page.getByRole("option")).toHaveCount(4);
+  await input.fill("missing");
+  await expect(page.getByText("没有匹配的命令")).toBeVisible();
+  await input.fill("mode");
+  await input.press("Enter");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("模拟执行：随机播放");
+  await expect(trigger).toBeFocused();
+});
+
+test("popover fits a clipped narrow host and separates dismissal from selection", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#popover");
+  const trigger = page.getByRole("button", { name: /定时关闭/ });
+  const panel = page.getByRole("dialog", { name: "定时设置" });
+  await trigger.click();
+  await expect(panel).toBeInViewport({ ratio: .99 });
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("button").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.mouse.click(2, 2);
+  await expect(panel).toHaveCount(0);
+  await expect(trigger).toContainText("30 分钟");
+  await trigger.click();
+  await panel.getByRole("button").first().click();
+  await expect(trigger).toContainText("15 分钟");
+  await expect(trigger).toBeFocused();
+});

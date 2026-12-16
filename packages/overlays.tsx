@@ -42,8 +42,9 @@ function ModalFrame({ label, dismiss, children }: {
   );
 }
 
-export function FlowDialog({ trigger, label, open, onChange, children, footer, dismissible = true }: {
+export function FlowDialog({ trigger, label, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
   trigger?: ReactNode;
+  fromTrigger?: boolean;
   footer?: ReactNode;
   dismissible?: boolean;
   label: string;
@@ -52,24 +53,33 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
   children: ReactNode;
 }) {
   const { transition, reduced } = useFlow("FlowDialog");
+  const button = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
-  const morph = !reduced && origin.width > 0;
-  const closed = reduced ? { opacity: 0 } : {
-    x: origin.x, y: origin.y, opacity: 0, scale: morph ? 1 : .25,
-    ...(morph && {
-      clipPath: `inset(calc(50% - ${origin.height / 2}px) calc(50% - ${origin.width / 2}px) round 12px)`,
-    }),
+  const anchored = fromTrigger && !reduced && trigger != null;
+  function measure() {
+    const box = button.current!.getBoundingClientRect();
+    setOrigin({
+      width: box.width, height: box.height,
+      x: box.left + box.width / 2 - window.innerWidth / 2,
+      y: box.top + box.height / 2 - window.innerHeight / 2,
+    });
+  }
+  useLayoutEffect(() => {
+    if (!open || !anchored) return;
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, anchored]);
+  const morph = anchored && origin.width > 0;
+  const closed = reduced ? { opacity: 0 } : !morph ? { opacity: 0, scale: .92 } : {
+    x: origin.x, y: origin.y, opacity: 0, scale: 1,
+    clipPath: `inset(calc(50% - ${origin.height / 2}px) calc(50% - ${origin.width / 2}px) round 12px)`,
   };
   return <>
-    {trigger != null && <button type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
+    {trigger != null && <button ref={button} type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
       aria-expanded={open}
-      onClick={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        setOrigin({
-          width: box.width, height: box.height,
-          x: box.left + box.width / 2 - window.innerWidth / 2,
-          y: box.top + box.height / 2 - window.innerHeight / 2,
-        });
+      onClick={() => {
+        if (anchored) measure();
         onChange(true);
       }}>
       {trigger}
@@ -77,7 +87,7 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
     <AnimatePresence>
       {open && (
         <ModalFrame key="dialog" label={label} dismiss={dismissible ? () => onChange(false) : undefined}>
-          {morph && (
+          {!reduced && (
             <motion.div className="fk-shade" aria-hidden initial={{ opacity: 0 }}
               animate={{ opacity: .4 }} exit={{ opacity: 0 }} transition={transition} />
           )}
@@ -183,6 +193,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
     let start: Touch | null = null;
     let pulling = false;
     let origin = 0;
+    let travel = 0;
     function cancel() {
       start = null;
       if (pulling) settle();
@@ -206,10 +217,17 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
         height.jump(origin);
       }
       if (e.cancelable) e.preventDefault();
-      height.set(Math.max(half(maxHeight()), origin - Math.max(0, dy)));
+      const floor = half(maxHeight());
+      travel = Math.max(0, dy);
+      const raw = origin - travel;
+      // Ease into the half stop without changing the fold threshold or crossing it.
+      const band = tactile ? Math.min(64, (origin - floor) * .35) : 0;
+      const over = floor + band - raw;
+      height.set(band > 0 && over > 0 ? floor + band / (1 + over / band) : Math.max(floor, raw));
     }
     function finish() {
-      const fold = pulling && origin - height.get() > Math.min(72, (maxHeight() - half(maxHeight())) * .4);
+      const max = maxHeight();
+      const fold = pulling && Math.min(travel, origin - half(max)) > Math.min(72, (max - half(max)) * .4);
       cancel();
       if (fold) request.current(1);
     }

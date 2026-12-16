@@ -25,6 +25,9 @@
 
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
 `snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
+`FlowNumberField` 和 `FlowRangeSlider` 可用小数步长，要求正步长整除区间，受控值在刻度上，缩放后为安全整数。拖动只预览，松手提交，Esc 取消。数字输入的 `wheel` 需显式开启；双端滑块传有序二元组。
+`FlowTabs` 以稳定 ID 选择，`onReorder` 请求新顺序，`onClose` 后由宿主决定后继项。`FlowCommand` 的 `shortcut` 仅在需要全局快捷键时开启，`onSelect` 只接收叶子 ID。
+`FlowPopover` 使用非模态浮层，`open` 和 `onChange` 由宿主提供，关闭不等于提交。
 `BottomSheet` 的 `snap` 为 0/1/2（关/半/全）。`depth` 只缩放显式传入的 `background`，
 全高时从列表顶部下拉最多退到半高，不直接关闭。
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。

@@ -1,0 +1,69 @@
+"use client";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { useFloating } from "./floating.js";
+import { useFlow } from "./provider.js";
+
+type PanelProps = {
+  label: string;
+  placement?: "top" | "bottom";
+  onChange: (open: boolean) => void;
+  children: ReactNode;
+};
+
+function Panel({ anchor, id, label, placement = "bottom", onChange, children }: PanelProps & {
+  anchor: RefObject<HTMLButtonElement | null>;
+  id: string;
+}) {
+  const panel = useFloating(anchor, placement);
+  const present = useIsPresent();
+  const { transition, reduced } = useFlow("FlowContextMenu");
+  useLayoutEffect(() => {
+    if (!present) return;
+    const node = panel.current!;
+    node.focus({ preventScroll: true });
+    return () => {
+      if (node.contains(document.activeElement)) anchor.current?.focus({ preventScroll: true });
+    };
+  }, [present, panel, anchor]);
+  useEffect(() => {
+    if (!present) return;
+    function outside(e: Event) {
+      const target = e.target as Node;
+      if (!panel.current?.contains(target) && !anchor.current?.contains(target)) onChange(false);
+    }
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [present, panel, anchor, onChange]);
+  const hidden = { opacity: 0, scale: reduced ? 1 : .94 };
+  return <motion.div ref={panel} id={id} className="fk-popover fk-panel" popover="manual"
+    role="dialog" aria-label={label} tabIndex={-1} inert={!present}
+    initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
+    onKeyDown={e => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onChange(false);
+    }}>
+    {children}
+  </motion.div>;
+}
+
+export function FlowPopover({ trigger, open, ...props }: PanelProps & { trigger: ReactNode; open: boolean }) {
+  const anchor = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  return <>
+    <button type="button" ref={anchor} className="fk-dialog-trigger" aria-haspopup="dialog"
+      aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => props.onChange(!open)}
+      onKeyDown={e => {
+        if (open && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); props.onChange(false); }
+      }}>{trigger}</button>
+    <AnimatePresence>
+      {open && <Panel key="panel" {...props} anchor={anchor} id={id} />}
+    </AnimatePresence>
+  </>;
+}

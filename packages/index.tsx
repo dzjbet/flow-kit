@@ -10,7 +10,7 @@ import {
   type CSSProperties,
   type ComponentPropsWithRef,
 } from "react";
-import { motion, useSpring } from "motion/react";
+import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
 import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
@@ -18,6 +18,10 @@ export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
+export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
+export { FlowTabs, type FlowTab } from "./tabs.js";
+export { FlowCommand, type CommandItem } from "./command.js";
+export { FlowPopover } from "./popover.js";
 export { FlowSwitch } from "./switch.js";
 export { BottomSheet, FlowDialog } from "./overlays.js";
 export { FlowTooltip } from "./tooltip.js";
@@ -47,39 +51,6 @@ export * from "./motion.js";
 export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";
 
-type ShiftProps = {
-  profile: string;
-  x?: string;
-  y?: number | string;
-  direct?: boolean;
-  className: string;
-  children?: ReactNode;
-  style?: CSSProperties;
-};
-
-function Shift({
-  profile,
-  x = "0%",
-  y = 0,
-  direct,
-  className,
-  children,
-  style,
-}: ShiftProps) {
-  const { transition } = useFlow(profile);
-  return (
-    <motion.div
-      className={className}
-      style={style}
-      initial={false}
-      animate={{ x, y }}
-      transition={direct ? { duration: 0 } : transition}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 export function FlowSelector({
   items,
   value,
@@ -95,6 +66,7 @@ export function FlowSelector({
   indicator?: IndicatorStyle;
   label: string;
 }) {
+  const { transition } = useFlow("FlowSelector");
   return (
     <div
       className={`fk-selector${vertical ? " fk-vertical" : ""}`}
@@ -102,11 +74,9 @@ export function FlowSelector({
       aria-label={label}
       style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
     >
-      {indicator ? <FlowIndicator value={value} vertical={vertical} variant={indicator} /> : <Shift
-        profile="FlowSelector"
-        className="fk-selection"
-        x={`${vertical ? 0 : value * 100}%`}
-        y={`${vertical ? value * 100 : 0}%`}
+      {indicator ? <FlowIndicator value={value} vertical={vertical} variant={indicator} /> : <motion.div
+        className="fk-selection" initial={false} transition={transition}
+        animate={{ x: `${vertical ? 0 : value * 100}%`, y: `${vertical ? value * 100 : 0}%` }}
       />}
       {items.map((item, i) => (
         <button
@@ -271,6 +241,36 @@ export function FlowButton({
         transition={reduced ? { duration: 0 } : { duration: .8, repeat: Infinity, ease: "linear" }} />}
     </button>
   );
+}
+
+function SortRow({ target, pitch, held, momentum, children }: {
+  target: number;
+  pitch: number;
+  held: boolean;
+  momentum: boolean;
+  children: ReactNode;
+}) {
+  const { transition, reduced } = useFlow("SortableList");
+  const y = useMotionValue(target);
+  const grabbed = useRef(false);
+  useLayoutEffect(() => {
+    const wasHeld = grabbed.current;
+    grabbed.current = held;
+    if (reduced || held) {
+      if (held && wasHeld && !reduced) y.set(target);
+      else y.jump(target);
+      return;
+    }
+    if (wasHeld) {
+      // Carry only a short tail of the gesture into the already chosen slot.
+      const limit = momentum ? pitch * 6 : 0;
+      const velocity = Math.max(-limit, Math.min(limit, y.getVelocity()));
+      animate(y, target, { ...transition, velocity });
+    } else if (target !== y.get() || y.isAnimating()) animate(y, target, transition);
+  }, [target, held, reduced, momentum, pitch, transition, y]);
+  return <motion.div className={`fk-row${held ? " fk-held" : ""}`} style={{ height: pitch, y }}>
+    {children}
+  </motion.div>;
 }
 
 type Drag = {
@@ -475,13 +475,8 @@ export function SortableList<T>({
         const snap = magnet && held && !drag.outside && Math.abs(delta) < .5
           ? -Math.sin(delta * 2 * Math.PI) * pitch * .038 : 0;
         return (
-          <Shift
-            profile="SortableList"
-            key={key}
-            className={`fk-row${held ? " fk-held" : ""}`}
-            style={{ height: pitch }}
-            y={held ? drag.offset + snap : target * pitch + preview}
-            direct={held}
+          <SortRow key={key} pitch={pitch} held={held} momentum={magnet}
+            target={held ? drag.offset + snap : target * pitch + preview}
           >
             <motion.div
               role="listitem"
@@ -569,7 +564,7 @@ export function SortableList<T>({
               </button>
               {renderItem(item)}
             </motion.div>
-          </Shift>
+          </SortRow>
         );
       })}
     </div>

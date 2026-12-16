@@ -11,7 +11,7 @@ export type FlowToast = {
   action?: { label: string; onClick: () => void };
 };
 
-function ToastContent({ item, dismiss }: { item: FlowToast; dismiss: () => void }) {
+function ToastContent({ item, dismiss, inspecting }: { item: FlowToast; dismiss: () => void; inspecting: boolean }) {
   const { reduced } = useFlow();
   const present = useIsPresent();
   const { duration = 0, action, message } = item;
@@ -31,7 +31,7 @@ function ToastContent({ item, dismiss }: { item: FlowToast; dismiss: () => void 
     document.addEventListener("visibilitychange", visibility);
     return () => document.removeEventListener("visibilitychange", visibility);
   }, [duration, progress]);
-  const paused = hover || focus || hidden || !present;
+  const paused = inspecting || hover || focus || hidden || !present;
   useEffect(() => {
     if (duration <= 0 || paused) return;
     const start = performance.now();
@@ -62,24 +62,62 @@ function ToastContent({ item, dismiss }: { item: FlowToast; dismiss: () => void 
   </div>;
 }
 
-export function ToastStack({ items, onDismiss, depth = false }: {
+export function ToastStack({ items, onDismiss, depth = false, compact = false }: {
   items: readonly FlowToast[];
   onDismiss: (id: string) => void;
   depth?: boolean;
+  compact?: boolean;
 }) {
   const { transition, reduced } = useFlow("ToastStack");
   const tactile = !reduced;
-  const layered = depth && tactile;
+  const collapsible = compact && items.length > 1;
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [expanded, expand] = useState(false);
+  const close = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function show() {
+    clearTimeout(close.current);
+    expand(true);
+  }
+  function leave(node: HTMLElement) {
+    clearTimeout(close.current);
+    close.current = setTimeout(() => {
+      if (!node.matches(":focus-within")) expand(false);
+    }, 220);
+  }
+  useEffect(() => {
+    if (!collapsible) expand(false);
+    return () => clearTimeout(close.current);
+  }, [collapsible]);
+  const folded = collapsible && !expanded;
+  const layered = (depth || folded) && tactile;
   const lift = useMotionValue(0);
   const [active, setActive] = useState<string | null>(null);
   const dragging = items.findIndex(item => item.id === active);
   const [exit, setExit] = useState<{ id: string; direction: number } | null>(null);
-  return (
-    <div className="fk-toasts" aria-live="polite" aria-relevant="additions">
+  return <>
+    {collapsible && <button ref={toggle} type="button" className="fk-toast-toggle" aria-expanded={expanded}
+      onBlur={e => leave(e.currentTarget)}
+      onClick={() => { clearTimeout(close.current); expand(!expanded); }}>
+      {expanded ? "收起通知" : `展开 ${items.length} 条通知`}
+    </button>}
+    <div className="fk-toasts" aria-live="polite" aria-relevant="additions" data-folded={folded}
+      onPointerEnter={e => { if (collapsible && e.pointerType === "mouse") show(); }}
+      onPointerLeave={e => { if (collapsible && e.pointerType === "mouse") leave(e.currentTarget); }}
+      onFocus={collapsible ? show : undefined}
+      onKeyDown={e => {
+        if (e.key !== "Escape" || !collapsible || !expanded) return;
+        e.preventDefault();
+        e.stopPropagation();
+        toggle.current?.focus();
+        expand(false);
+      }}
+      onBlur={e => { if (collapsible && !e.currentTarget.matches(":hover")) leave(e.currentTarget); }}>
       <AnimatePresence mode="popLayout" custom={exit}>
         {items.map((item, index) => (
           <motion.div key={item.id} layout={reduced ? false : "position"}
             className="fk-toast" transition={transition}
+            inert={folded && index < items.length - 1}
+            style={folded ? { marginTop: Math.max(0, index - items.length + 3) * 9 } : undefined}
             initial={{ opacity: 0, y: reduced ? 0 : 18, scale: tactile ? .94 : 1 }}
             animate={{ opacity: 1, y: 0, scale: layered ? 1 - Math.min(2, items.length - index - 1) * .032 : 1 }}
             variants={{ dismiss: (swipe: typeof exit) => ({
@@ -113,11 +151,11 @@ export function ToastStack({ items, onDismiss, depth = false }: {
                   onDismiss(item.id);
                 }
               }}>
-              <ToastContent item={item} dismiss={() => onDismiss(item.id)} />
+              <ToastContent item={item} inspecting={collapsible && expanded} dismiss={() => onDismiss(item.id)} />
             </motion.div>
           </motion.div>
         ))}
       </AnimatePresence>
     </div>
-  );
+  </>;
 }

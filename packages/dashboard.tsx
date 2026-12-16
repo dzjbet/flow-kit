@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
@@ -28,6 +28,14 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
   const [gesture, setDrag] = useState<Drag | null>(null);
   const drag = editing && gesture?.source === items ? gesture : null;
   useEffect(() => setDrag(null), [items, editing]);
+  useLayoutEffect(() => {
+    if (!drag) return;
+    // A wide tile can create another row and shift a centered grid under the pointer.
+    const grid = root.current!;
+    const bounds = grid.getBoundingClientRect();
+    const box = drag.boxes[drag.from];
+    grid.style.setProperty("--fk-origin", `${box.top - bounds.top}px auto auto ${box.left - bounds.left}px`);
+  }, [drag]);
   useEffect(() => {
     if (!drag) return;
     const node = root.current!;
@@ -39,6 +47,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
     window.addEventListener("scroll", cancel, true);
     return () => {
       node.style.removeProperty("--fk-offset");
+      node.style.removeProperty("--fk-origin");
       window.removeEventListener("blur", cancel);
       window.removeEventListener("keydown", key);
       window.removeEventListener("resize", cancel);
@@ -55,7 +64,8 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
     if (from !== to && to >= 0 && to < items.length) onChange(moveItem(items, from, to));
   }
   return <div ref={root} className="fk-dashboard" role="list">
-    {drag && <div aria-hidden className="fk-widget-slot" data-wide={items[drag.from].wide}
+    {drag && <motion.div aria-hidden className="fk-widget-slot" data-wide={items[drag.from].wide}
+      layout={!reduced} transition={transition}
       style={{ order: drag.to, minHeight: drag.boxes[drag.from].height }} />}
     {items.map((item, i) => {
       const moving = drag?.from === i;
@@ -68,8 +78,8 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
       return <motion.div key={item.id} className="fk-widget" role="listitem"
         data-wide={item.wide} data-moving={moving} layout={moving || reduced ? false : "position"}
         transition={transition} style={moving && box ? {
-          position: "absolute", zIndex: 2, width: box.width,
-          left: box.left - drag.bounds.left, top: box.top - drag.bounds.top,
+          position: "absolute", zIndex: 2, width: box.width, height: box.height,
+          gridColumn: "auto", inset: "var(--fk-origin)",
         } : { order }}>
         <div className="fk-widget-title">
           {editing ? <>

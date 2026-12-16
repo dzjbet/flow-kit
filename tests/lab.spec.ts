@@ -65,9 +65,13 @@ test("dialog returns focus to trigger after Escape and backdrop", async ({ page 
   const trigger = page.getByRole("button", { name: "详情" });
   const dialog = page.getByRole("dialog", { name: "曲目信息" });
   for (const escape of [true, false]) {
+    await page.getByRole("button", { name: escape ? "居中淡入" : "来源展开" }).click();
     await trigger.click();
     await expect(dialog).toBeVisible();
-    if (!escape) {
+    if (escape) {
+      await expect(dialog.locator(".fk-dialog")).toHaveCSS("clip-path", "none");
+    } else {
+      await page.setViewportSize({ width: 390, height: 800 });
       await expect(dialog.locator(".fk-shade")).toHaveCSS("opacity", "0.4");
       await expect(dialog.locator(".fk-dialog")).toHaveCSS("clip-path", /inset\(0%.*22px/);
     }
@@ -144,7 +148,7 @@ test("sheet stretches past the top and a held return does not toggle it", async 
 
 test("slider snaps pointer but allows single keyboard steps", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "滑块" }).click();
+  await page.getByRole("button", { name: "滑块", exact: true }).click();
   const slider = page.getByRole("slider", { name: "耳机音量" });
   const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + box.width * .65, box.y + 20);
@@ -432,7 +436,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
   await page.goto("/");
   const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
   const seen = new Set<string>();
-  for (const [channel, count] of [["基础组件", 19], ["交互实验室", 6], ["组合案例", 3]] as const) {
+  for (const [channel, count] of [["基础组件", 24], ["交互实验室", 6], ["组合案例", 3]] as const) {
     await page.getByRole("button", { name: channel }).click();
     await expect(catalog).toHaveCount(count);
     for (let i = 0; i < count; i++) {
@@ -453,7 +457,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
       }
     }
   }
-  expect(seen.size).toBe(34);
+  expect(seen.size).toBe(39);
 });
 
 test("small screens and both themes", async ({ page }, info) => {

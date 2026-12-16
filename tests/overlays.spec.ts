@@ -40,6 +40,42 @@ test("tooltip is described before hover, follows focus and escapes a clipping pa
   await expect(tip).toHaveText("关闭云端同步");
 });
 
+test("compact notifications expose older actions only while browsing", async ({ page }) => {
+  await page.goto("/#toast");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("自动收拢").click();
+  await button("收藏").click();
+  await button("模拟切歌").click();
+  const toggle = page.locator(".fk-toast-toggle");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(button("撤销")).toHaveCount(0);
+  await page.locator(".fk-toasts").hover();
+  await expect(button("撤销")).toBeVisible();
+  await button("撤销").focus();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  await expect(button("撤销")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.press("Enter");
+  await button("撤销").focus();
+  await toggle.focus();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.press("Enter");
+  await button("撤销").press("Enter");
+  await expect(button("收藏")).toBeEnabled();
+  await expect(page.locator(".fk-toast")).toHaveCount(2);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await button("平铺").click();
+  await expect(toggle).toHaveCount(0);
+  await expect(page.locator(".fk-toast[inert]")).toHaveCount(0);
+  await button("收藏").click();
+  await button("清空").click();
+  await expect(page.locator(".fk-toast")).toHaveCount(0);
+  await expect(button("已收藏")).toBeDisabled();
+});
+
 test("notification focus pauses expiration; undo and timeout have different effects", async ({ page }) => {
   await page.goto("/#toast");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

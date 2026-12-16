@@ -19,6 +19,25 @@ test("dashboard drag, cancel and explicit persistence", async ({ page }) => {
   await expect(first).toHaveAttribute("data-wide", "true");
 });
 
+test("wide dashboard tile follows the grip across rows and Escape restores the draft", async ({ page }) => {
+  await page.goto("/#dashboard");
+  await page.getByRole("button", { name: "编辑布局" }).click();
+  const handle = page.getByRole("button", { name: "移动 播放" });
+  const target = page.getByRole("button", { name: "移动 时长" });
+  await handle.hover();
+  const start = (await handle.boundingBox())!;
+  const end = (await target.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(start.x + start.width / 2, end.y + start.height / 2, { steps: 6 });
+  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(end.y, 0);
+  await expect(page.locator(".fk-widget-slot")).toHaveAttribute("data-wide", "true");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator(".fk-widget-slot")).toHaveCount(0);
+  await expect.poll(async () => (await handle.boundingBox())!.y).toBeCloseTo(start.y, 0);
+  await expect(page.locator(".fk-widget").first()).toContainText("播放");
+});
+
 test("skeleton skips fast loads, interrupts on error and recovers", async ({ page }) => {
   await page.goto("/#skeleton");
   const shell = page.locator("[aria-busy]");

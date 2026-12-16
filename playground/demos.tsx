@@ -315,7 +315,7 @@ function QueueSheet({ enhanced }: { enhanced: boolean }) {
     </BottomSheet>;
 }
 
-function Notifications({ enhanced }: { enhanced: boolean }) {
+function Notifications({ variant }: { variant: number }) {
   const sequence = useRef(0);
   const [items, set] = useState<FlowToast[]>([{ id: "0", message: "正在播放 · Afterglow" }]);
   const [liked, like] = useState(false);
@@ -339,12 +339,16 @@ function Notifications({ enhanced }: { enhanced: boolean }) {
       <FlowButton size="small" variant="secondary" onClick={favorite} disabled={liked}>
         {liked ? "已收藏" : "收藏"}
       </FlowButton>
+      <FlowButton size="small" variant="secondary" onClick={() => set([])} disabled={!items.length}>
+        清空
+      </FlowButton>
     </div>
-    <ToastStack depth={enhanced} items={items} onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
+    <ToastStack compact={variant === 1} depth={variant === 2} items={items}
+      onDismiss={(id) => set(old => old.filter(t => t.id !== id))} />
   </div>;
 }
 
-function AlbumDialog() {
+function AlbumDialog({ enhanced }: { enhanced: boolean }) {
   const [open, set] = useState(false);
   const [title, save] = useState("Blue Hour");
   const [draft, edit] = useState(title);
@@ -358,7 +362,7 @@ function AlbumDialog() {
   return <div className="demo-card album-demo">
     <div className="cover art-1"><i /><b /></div>
     <div className="track"><strong>{title}</strong><small>Theo Vale</small></div>
-    <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}
+    <FlowDialog label="曲目信息" trigger="详情" fromTrigger={enhanced} open={open} onChange={set}
       dismissible={!dirty} footer={<>
         <FlowButton size="small" variant="secondary" onClick={() => dirty ? ask(true) : close()}>取消</FlowButton>
         <FlowButton size="small" disabled={!dirty || !draft.trim()}
@@ -428,7 +432,7 @@ export const demos = [
     icon: ArrowDownUp,
     example: Playlist,
     compare: ["经典", "磁吸"],
-    detail: "从左右两端抓起同一首歌，感受重心变化。展开长列表，停在边缘自动滚动。",
+    detail: "快拖后松手，比较磁吸落位与慢拖的差别。回弹中可重新抓取，长列表停在边缘自动滚动。",
     hint: "整行可拖 · 触屏长按或直接拖手柄 · 聚焦手柄按 ↑ ↓ 排序",
     code: (enhanced: boolean) => `const [items, set] = useState(["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"]);
   return <SortableList${enhanced ? " magnetic" : ""} visibleRows={4} items={items} itemKey={s => s} label={s => s}
@@ -525,7 +529,7 @@ export const demos = [
   {
     id: "sheet", name: "底部抽屉", api: "BottomSheet", icon: PanelBottom, example: QueueSheet,
     compare: ["标准", "景深联动"],
-    detail: "慢慢拉起把手，观察唱片后退和抽屉圆角变化。触屏全展开后，从列表顶部下拉可回到半屏。",
+    detail: "拖动把手观察唱片和圆角联动。触屏全展开后，从列表顶部下拉，靠近半屏时阻力逐渐增大。",
     hint: "拖动或按 ↑ ↓ 换档 · 锁定后仍可滚动 · 点完成退出",
     code: (enhanced: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
   return <BottomSheet${enhanced ? " depth" : ""} label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
@@ -534,23 +538,24 @@ export const demos = [
   },
   {
     id: "toast", name: "消息通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
-    compare: ["平铺", "层叠景深"],
-    detail: "连续切歌两次，观察旧通知稍稍后退。横拖中间一条，松开或划走，看其余通知补位。",
+    compare: ["平铺", "自动收拢", "层叠景深"],
+    detail: "连续切歌两次。自动收拢时，悬停、聚焦或点展开查看全部通知；横划一条，观察其余通知补位。",
     hint: "收藏后悬停暂停倒计时 · 撤销或横滑关闭 · 最多保留三条",
-    code: (enhanced: boolean) => `const [items, set] = useState([
+    code: (_enhanced: boolean, _: IndicatorStyle, variant: number) => `const [items, set] = useState([
     { id: "1", message: "正在播放 · Afterglow" },
     { id: "2", message: "正在播放 · Blue Hour" },
     { id: "3", message: "正在播放 · Soft Focus", duration: 4500 },
   ]);
-  return <ToastStack${enhanced ? " depth" : ""} items={items}
+  return <ToastStack${variant === 1 ? " compact" : variant === 2 ? " depth" : ""} items={items}
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },
   {
     id: "dialog", name: "弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
-    detail: "从按钮展开曲目信息。修改名称后保留草稿，取消时再确认。",
+    compare: ["居中淡入", "来源展开"],
+    detail: "对比居中淡入与从按钮展开。调整窗口大小后关闭，观察弹窗回到按钮的位置。",
     hint: "详情 → 修改名称 → 取消 → Esc 退回编辑 · 保存仅在示例内生效",
-    code: `const [open, set] = useState(false);
-  return <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}
+    code: (enhanced: boolean) => `const [open, set] = useState(false);
+  return <FlowDialog${enhanced ? "" : " fromTrigger={false}"} label="曲目信息" trigger="详情" open={open} onChange={set}
     footer={<button type="button" onClick={() => set(false)}>完成</button>}>
     Blue Hour · Theo Vale
   </FlowDialog>;`,

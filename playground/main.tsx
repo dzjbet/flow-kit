@@ -35,6 +35,7 @@ import { demos as original } from "./demos";
 import { common } from "./common";
 import { advanced } from "./advanced";
 import { feedback } from "./feedback";
+import { workspace } from "./workspace";
 import { physics } from "./physics";
 import { data } from "./data";
 import { Appearance } from "./appearance";
@@ -43,7 +44,7 @@ import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
 import "./style.css";
 
-const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback];
+const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace];
 function entry(id: string, alternate?: string, primary = "基础") {
   const modes = (alternate ? [id, alternate] : [id]).map(key => {
     const demo = demos.find(d => d.id === key);
@@ -57,13 +58,13 @@ const channels = [
   { name: "基础组件", home: "sort", groups: [
     { title: "基础控件", items: [
       entry("press"), entry("input", "search"), entry("switch"), entry("nav", "tabs", "纵向导航"),
-      entry("select", "multi", "单选"), entry("slider"), entry("wheel"),
+      entry("select", "multi", "单选"), entry("number"), entry("slider"), entry("range"), entry("wheel"),
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("skeleton")] },
     { title: "布局与交互", items: [
-      entry("expand", "card", "嵌套展开"), entry("split"), entry("sort", "tree", "列表排序"), entry("actions"),
+      entry("expand", "card", "嵌套展开"), entry("split"), entry("workspace"), entry("sort", "tree", "列表排序"), entry("actions"),
     ] },
-    { title: "浮层与反馈", items: [entry("dialog", "sheet", "居中弹窗"), entry("toast"), entry("tooltip"), entry("context")] },
+    { title: "浮层与反馈", items: [entry("dialog", "sheet", "居中弹窗"), entry("toast"), entry("tooltip"), entry("context"), entry("popover"), entry("command")] },
   ] },
   { name: "交互实验室", home: "dock", groups: [
     { title: "创意交互", items: [entry("dock"), entry("island"), entry("gallery"), entry("panel")] },
