@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Palette as Paint } from "lucide-react";
-import { palettes, type FlowTheme, type Palette } from "../packages";
+import { palettes, type FlowTheme, type Palette, type ThemeEffect } from "../packages";
 
-export function Appearance({ theme, change }: {
+export function Appearance({ theme, change, effect, setEffect }: {
   theme: FlowTheme;
-  change: (theme: FlowTheme) => void;
+  change: (theme: FlowTheme, event?: React.MouseEvent) => void;
+  effect: ThemeEffect;
+  setEffect: (effect: ThemeEffect) => void;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -29,7 +31,7 @@ export function Appearance({ theme, change }: {
         {(Object.keys(palettes) as Palette[]).map(key => {
           const [name, light, night] = palettes[key];
           return <button key={key} aria-pressed={theme.palette === key && !theme.accent}
-            onClick={() => change({ palette: key, dark: key === "oled" || theme.dark })}>
+            onClick={e => change({ palette: key, dark: key === "oled" || theme.dark }, e)}>
             <i style={{ background: theme.dark || key === "oled" ? night : light }} />{name}
           </button>;
         })}
@@ -38,7 +40,14 @@ export function Appearance({ theme, change }: {
         <input type="color" value={theme.accent ?? current[theme.dark ? 2 : 1]}
           onChange={e => change({ ...theme, accent: e.target.value })} />
       </label>
-      <button className="copy" onClick={() => change({ palette: "aurora", dark: false })}>恢复默认外观</button>
+      <strong>换肤动效</strong>
+      <div className="presets">
+        {(["reveal", "fade", "instant"] as const).map((mode, i) =>
+          <button key={mode} aria-pressed={effect === mode} onClick={() => setEffect(mode)}>
+            {["圆形扩散", "柔和渐变", "即时"][i]}
+          </button>)}
+      </div>
+      <button className="copy" onClick={e => change({ palette: "aurora", dark: false }, e)}>恢复默认外观</button>
     </section>}
   </div>;
 }

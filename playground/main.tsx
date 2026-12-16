@@ -24,6 +24,7 @@ import {
   defaults,
   useReducedMotion,
   palettes, themeStyle, type FlowTheme,
+  changeTheme, type ThemeEffect,
   type FlowConfig,
 } from "../packages";
 import { demos as original } from "./demos";
@@ -51,10 +52,10 @@ const controls = [
 ] as const;
 const modes = ["A", "B", "C"] as const;
 const key = "flowkit.studio.v1";
-function initial(): { config: FlowConfig; theme: FlowTheme } {
-  const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false } };
+function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect } {
+  const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const };
   try {
-    const { config, dark, palette, accent } = JSON.parse(localStorage.getItem(key) || "{}");
+    const { config, dark, palette, accent, effect } = JSON.parse(localStorage.getItem(key) || "{}");
     if (
       !config ||
       !controls.every(
@@ -64,7 +65,7 @@ function initial(): { config: FlowConfig; theme: FlowTheme } {
     )
       return fallback;
     const { stiffness, damping, mass } = config as FlowConfig;
-    return { config: { stiffness, damping, mass }, theme: {
+    return { config: { stiffness, damping, mass }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
       dark: dark === true,
       palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
       accent: typeof accent === "string" && /^#[\da-f]{6}$/i.test(accent) ? accent : undefined,
@@ -371,16 +372,20 @@ function Docs({ rules }: { rules: boolean }) {
 }
 
 function App() {
-  const [{ config, theme }, set] = useState(initial);
+  const [{ config, theme, effect }, set] = useState(initial);
   const { dark } = theme;
+  function paint(next: FlowTheme, event?: React.MouseEvent) {
+    const point = event?.detail ? { x: event.clientX, y: event.clientY } : undefined;
+    changeTheme(() => set(prev => ({ ...prev, theme: next })), event ? effect : "instant", point);
+  }
   const [tab, go] = useState(0);
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify({ config, ...theme }));
+      localStorage.setItem(key, JSON.stringify({ config, ...theme, effect }));
     } catch {
       /* session only */
     }
-  }, [config, theme]);
+  }, [config, theme, effect]);
   return (
     <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette}>
       <header className="top">
@@ -399,12 +404,13 @@ function App() {
             </button>
           ))}
         </nav>
-        <Appearance theme={theme} change={theme => set({ config, theme })} />
+        <Appearance theme={theme} change={paint} effect={effect}
+          setEffect={effect => set(prev => ({ ...prev, effect }))} />
         <button
           className="theme"
           aria-label={dark ? "切换浅色" : "切换深色"}
-          onClick={() => set({ config, theme: { ...theme, dark: !dark,
-            palette: theme.palette === "oled" && dark ? "mono" : theme.palette } })}
+          onClick={e => paint({ ...theme, dark: !dark,
+            palette: theme.palette === "oled" && dark ? "mono" : theme.palette }, e)}
         >
           {dark ? <Sun /> : <Moon />}
         </button>
@@ -421,7 +427,7 @@ function App() {
         <Laboratory
           config={config}
           theme={theme}
-          change={(config) => set({ config, theme })}
+          change={config => set(prev => ({ ...prev, config }))}
         />
       </div>
       {tab !== 0 && <Docs rules={tab === 2} />}

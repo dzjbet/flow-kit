@@ -27,6 +27,7 @@ export { SwipeActions } from "./actions.js";
 export { FlowPages } from "./pages.js";
 export * from "./motion.js";
 export * from "./theme.js";
+export { changeTheme, type ThemeEffect } from "./reveal.js";
 
 type ShiftProps = {
   x?: string;

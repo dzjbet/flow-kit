@@ -49,6 +49,8 @@ npm run dev
 实验室右上角调色盘提供八套主题和自定义强调色。复制示例时附带当前外观。
 宿主可在任意容器使用 `style={themeStyle({ palette: "ocean", dark: true, accent: "#42c8ff" })}`。
 `palettes`、`themeStyle` 从组件包导出；颜色只作用于容器后代，不写全局偏好。已有品牌可继续仅使用 CSS 变量。
+整页换肤时，在点击回调中调用 `changeTheme(() => setTheme(next), "reveal", { x: e.clientX, y: e.clientY })`。
+可选 `fade` 或 `instant`。连续切换以最后一次为准，减少动态或缺少视图过渡时直接应用。实时取色用即时模式。
 
 React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布到 npm。
 

@@ -1,4 +1,20 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
+html[data-fk-theme-effect]::view-transition-old(root),
+html[data-fk-theme-effect]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+html[data-fk-theme-effect]::view-transition { pointer-events: none }
+html[data-fk-theme-effect=reveal]::view-transition-new(root) {
+  animation: fk-wipe .42s cubic-bezier(.2,.75,.18,1) both;
+}
+html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-crossfade .22s ease-out both }
+@keyframes fk-wipe {
+  from { clip-path: circle(0 at var(--fk-origin)) }
+  to { clip-path: circle(var(--fk-wipe) at var(--fk-origin)) }
+}
+@keyframes fk-crossfade { from { opacity: 0 } to { opacity: 1 } }
 :where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts, .fk-select, .fk-field, .fk-table) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);

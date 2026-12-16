@@ -156,7 +156,8 @@ h1 code {
 .theme-menu label, .swatches button { display: flex; align-items: center; gap: 8px }
 .theme-menu label { justify-content: space-between; margin: 14px 0 }
 .theme-menu input { background: none; border: 0; cursor: pointer }
-.theme-menu .copy { width: 100% }
+.theme-menu .copy { width: 100%; margin-top: 14px }
+.theme-menu { max-height: calc(100dvh - 80px); overflow-y: auto }
 .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px }
 .swatches button { padding: 9px; border-radius: 10px; border: 1px solid var(--line) }
 .swatches i { width: 17px; height: 17px; border-radius: 50% }
