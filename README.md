@@ -41,9 +41,11 @@ npm run dev
 | 弹性开关、[按压按钮](http://127.0.0.1:4319/#press) | `FlowButton magnetic` 可选磁性表面，按住拖出取消，键盘仍可激活 |
 | [惯性滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 经典 / 动量，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
 | [磁吸滑块](http://127.0.0.1:4319/#slider) `FlowSlider` | 默认整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐步精调；可切换自由模式 |
-| 底部抽屉 `BottomSheet` | `snap` 为 0 关闭、1 半高、2 全高；拖动顶部短条或用键盘切换，Esc 关闭 |
-| 灵动通知 `ToastStack` | 宿主管理稳定 ID、消息列表和保留时间；横划或点击关闭触发 `onDismiss(id)` |
-| 空间弹窗 `FlowDialog` | 由 `open` 控制，`trigger` 为按钮内容；点击遮罩或按 Esc 关闭，焦点返回触发按钮 |
+| [底部抽屉](http://127.0.0.1:4319/#sheet) `BottomSheet` | 拖动或 ↑ ↓ 换档，锁定后仍能滚动队列，底部操作固定 |
+| [灵动通知](http://127.0.0.1:4319/#toast) `ToastStack` | 收藏后悬停暂停计时，试试撤销、横划、等待超时的区别 |
+| [空间弹窗](http://127.0.0.1:4319/#dialog) `FlowDialog` | 编辑名称、取消后选择继续编辑或放弃；Esc 先退出最上层确认 |
+| [气泡提示](http://127.0.0.1:4319/#tooltip) `FlowTooltip` | 鼠标悬停延迟出现，键盘聚焦立即显示，Esc 隐藏 |
+| [右键菜单](http://127.0.0.1:4319/#context) `FlowContextMenu` | 右键、轻点或 Shift+F10 打开，方向键跳过禁用项，Esc 返回 |
 | 流动下拉框 `FlowSelect` | 短字符串列表按索引选中，方向键预览，点击或 Enter 提交，Esc 或失焦取消 |
 
 [体验惯性滚轮](http://127.0.0.1:4319/#wheel)：刻度沿滚筒转远时缩小、倾斜和淡出；快拨后减速、重新按住刹停、慢拖就近吸附、越界时有阻力。开启减少动态效果后使用平面刻度，不追加惯性或越界位移。
@@ -72,7 +74,7 @@ React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.7.0.tgz
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.8.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
@@ -95,6 +97,15 @@ export function Quality() {
 ```
 
 组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+
+### 浮层与提示
+
+- `FlowDialog` 用 `open` 受控，可省略 `trigger` 由外部打开。`BottomSheet` 用 `snap`（0 关闭、1 半高、2 全高），`maxHeight` 默认 620px、上限为视口高度的 86%，`halfRatio` 默认 0.5，限制为 0.25–0.8，短屏为操作区保留空间。
+- 两者可传 `footer` 固定操作。`dismissible={false}` 屏蔽遮罩、Esc、内置关闭按钮及下甩关闭，此时宿主须提供可用的退出操作。关闭请求不是确认，草稿和保存结果由宿主管理。
+- `ToastStack` 接收 `FlowToast[]`，每条消息使用唯一稳定 ID。`tone` 支持 `info / success / error`；`duration` 以毫秒计，默认常驻，鼠标悬停、焦点在内或文档隐藏时暂停。超时、横划和关闭按钮只调用 `onDismiss(id)`；`action: { label, onClick }` 由宿主执行并决定是否移除消息。
+- `FlowTooltip` 接收 `text`、`delay`（默认 320ms）及 `placement`（`top` 或 `bottom`）。单个子元素需可聚焦并透传 `aria-describedby`。气泡只做辅助说明，不放交互操作。
+- `FlowContextMenu` 自带触发按钮，子内容不要嵌套按钮。`items` 每项有 `id`、`label`，可选 `icon`、`disabled`、`danger`；只有激活可用项才调用 `onSelect(id)`。危险操作仍由宿主确认。
+- 气泡和菜单使用浏览器 Popover 顶层并在视口边缘翻转或收窄。不支持该 API 时使用固定定位，受宿主裁剪和堆叠上下文限制。
 
 ### 表单接入
 

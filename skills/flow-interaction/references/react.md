@@ -25,6 +25,9 @@
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
 有刻度吸附，不用于需要精确输入的价格或金额。`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
+弹窗和抽屉用 `footer` 固定操作，禁用 `dismissible` 时必须提供明确退出路径。通知的 `duration`
+只触发移除请求，`action` 单独处理撤销。`FlowTooltip` 给可聚焦元素补充文本，关键操作不可仅靠悬停。
+`FlowContextMenu` 自带触发按钮，以稳定 ID 激活操作；预览、禁用项和关闭都不执行操作。
 
 `FlowInput` 原样回传字符串，保留中文输入法组合和光标位置，业务校验交给宿主。
 只有明确提交失败才递增 `rejection`。`FlowSelect` 可用 `floating`，键盘和悬停只预览候选项。
