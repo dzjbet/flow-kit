@@ -31,6 +31,27 @@ test("swipe exposes an action without executing it", async ({ page }) => {
   await expect(face).toBeFocused();
 });
 
+test("elastic actions resist overscroll and cancel without performing an action", async ({ page }) => {
+  await page.goto("/#actions");
+  const face = page.getByRole("group", { name: "Afterglow 操作" });
+  const box = (await face.boundingBox())!;
+  const offset = async () => (await face.boundingBox())!.x - box.x;
+  for (const mode of ["橡皮筋", "标准"]) {
+    await page.getByText(mode, { exact: true }).click();
+    await face.hover();
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 160, box.y + 36, { steps: 8 });
+    if (mode === "橡皮筋") {
+      await expect.poll(offset).toBeGreaterThan(100);
+      expect(await offset()).toBeLessThan(120);
+    } else await expect.poll(offset).toBeCloseTo(88, 0);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect.poll(offset).toBeCloseTo(0, 0);
+    await expect(page.getByText("未收藏 · 未入队")).toBeVisible();
+  }
+});
+
 test("split releases to center then collapses and reopens", async ({ page }) => {
   await page.goto("/#split");
   const bar = page.getByRole("separator");

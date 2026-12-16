@@ -1,19 +1,45 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { animate, motion, useMotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import { useFlow } from "./provider.js";
 
 type Action = { label: string; onClick: () => void };
 const width = 88;
+const extra = 32;
+
+function RevealButton({ action, direction, active, x, elastic, close }: {
+  action: Action;
+  direction: number;
+  active: boolean;
+  x: MotionValue<number>;
+  elastic: boolean;
+  close: () => void;
+}) {
+  // Slide the background in from the edge. The label stays centered in the exposed area.
+  const travel = useTransform(x, n => Math.max(0, Math.min(width + extra, direction * n)));
+  const slide = useTransform(travel, n => direction * (n - width - extra));
+  const center = useTransform(slide, n => -n / 2);
+  const scale = useTransform(travel, [0, width, width + extra], [.7, 1, 1.08]);
+  const opacity = useTransform(travel, [12, 64], [0, 1]);
+  return <motion.button type="button" inert={!active}
+    style={{ width: elastic ? width + extra : width, [direction === 1 ? "left" : "right"]: 0, x: elastic ? slide : 0 }}
+    onClick={() => { close(); action.onClick(); }}>
+    <motion.span style={{ display: "block", x: elastic ? center : 0, scale: elastic ? scale : 1, opacity: elastic ? opacity : 1 }}>
+      {action.label}
+    </motion.span>
+  </motion.button>;
+}
 
 /** Slide a non-interactive summary to expose an explicit action on either side. */
-export function SwipeActions({ label, children, left, right }: {
+export function SwipeActions({ label, children, left, right, elastic = false }: {
   label: string;
   children: ReactNode;
   left: Action;
   right: Action;
+  elastic?: boolean;
 }) {
   const { transition, reduced } = useFlow();
+  const stretch = elastic && !reduced;
   const [side, setSide] = useState(0);
   const x = useMotionValue(0);
   const face = useRef<HTMLDivElement>(null);
@@ -53,24 +79,27 @@ export function SwipeActions({ label, children, left, right }: {
       onPointerMove={e => {
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
-        x.set(Math.max(-width, Math.min(width, g.origin + e.clientX - g.start)));
+        const raw = g.origin + e.clientX - g.start;
+        const over = Math.abs(raw) - width;
+        if (over <= 0) x.set(raw);
+        else {
+          const resistance = stretch ? extra * over / (extra + over) : 0;
+          x.set(Math.sign(raw) * (width + resistance));
+        }
       }}
       onPointerUp={e => {
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
-        const end = x.get() + (reduced ? 0 : x.getVelocity() * .08);
+        const velocity = reduced ? 0 : x.getVelocity();
+        const projection = stretch ? Math.max(-width, Math.min(width, velocity * .1)) : velocity * .08;
+        const end = x.get() + projection;
         reveal(Math.abs(e.clientX - g.start) < 4 || Math.abs(end) < width / 2 ? 0 : Math.sign(end));
       }}
       onLostPointerCapture={e => { if (grab.current?.id === e.pointerId) reveal(side); }}>
       {children}
     </motion.div>
-    {[left, right].map((action, i) => <button key={i} type="button"
-      style={{ width, [i ? "right" : "left"]: 0 }}
-      inert={side !== (i ? -1 : 1)}
-      onClick={() => {
-        face.current?.focus();
-        reveal(0);
-        action.onClick();
-      }}>{action.label}</button>)}
+    {[left, right].map((action, i) => <RevealButton key={i} action={action} direction={i ? -1 : 1}
+      active={side === (i ? -1 : 1)} x={x} elastic={stretch}
+      close={() => { face.current?.focus(); reveal(0); }} />)}
   </div>;
 }

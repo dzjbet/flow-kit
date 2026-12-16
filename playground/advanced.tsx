@@ -16,11 +16,11 @@ function AlbumPages() {
   </div>;
 }
 
-function TrackActions() {
+function TrackActions({ enhanced }: { enhanced: boolean }) {
   const [liked, like] = useState(false);
   const [queued, queue] = useState(false);
   return <div className="disclosures">
-    <SwipeActions label="Afterglow 操作"
+    <SwipeActions elastic={enhanced} label="Afterglow 操作"
       left={{ label: liked ? "取消收藏" : "收藏", onClick: () => like(!liked) }}
       right={{ label: queued ? "移出队列" : "加入队列", onClick: () => queue(!queued) }}>
       <div className="playlist-heading">
@@ -116,13 +116,15 @@ export const advanced = [
   },
   {
     id: "actions", name: "滑动操作", api: "SwipeActions", icon: ArrowLeftRight, example: TrackActions,
-    detail: "左右滑动露出操作，点按按钮才改变收藏或队列状态。",
-    hint: "右滑收藏 · 左滑入队 · 键盘 ← → 展开，Tab 进入操作",
-    code: `const [liked, like] = useState(false);
-  return <SwipeActions label="Afterglow 操作"
-    left={{ label: "收藏", onClick: () => like(true) }}
-    right={{ label: "取消收藏", onClick: () => like(false) }}>
-    Afterglow {liked ? "♥" : "♡"}
+    compare: ["标准", "橡皮筋"],
+    detail: "慢拉到按钮完全露出，再往外拉一点感受阻力。试试短促快甩，回弹途中可以重新抓住。",
+    hint: "右滑收藏 · 左滑入队 · 点按才执行 · ← → 展开，Tab 进入操作",
+    code: (enhanced: boolean) => `const [liked, like] = useState(false);
+  const [queued, queue] = useState(false);
+  return <SwipeActions${enhanced ? " elastic" : ""} label="Afterglow 操作"
+    left={{ label: liked ? "取消收藏" : "收藏", onClick: () => like(!liked) }}
+    right={{ label: queued ? "移出队列" : "加入队列", onClick: () => queue(!queued) }}>
+    Afterglow · {liked ? "已收藏" : "未收藏"} · {queued ? "在队列中" : "未入队"}
   </SwipeActions>;`,
   },
   {
