@@ -25,12 +25,21 @@ import {
   useReducedMotion,
   type FlowConfig,
 } from "../packages";
-import { demos } from "./demos";
+import { demos as original } from "./demos";
+import { common } from "./common";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
 import "./style.css";
 
+const groups = [
+  { title: "输入与数据", items: common },
+  { title: "布局与导航", items: original.slice(0, 3) },
+  { title: "控件与反馈", items: original.slice(3, 6) },
+  { title: "手势与惯性", items: original.slice(6, 9) },
+  { title: "浮层与提示", items: original.slice(9) },
+];
+const demos = groups.flatMap(group => group.items);
 const controls = [
   ["stiffness", "刚度", 100, 800, 10],
   ["damping", "阻尼", 10, 70, 1],
@@ -223,14 +232,15 @@ export default function Demo() {
   return (
     <div className="workspace">
       <nav className="catalog" aria-label="组件">
-        {["布局与导航", "控件与反馈", "手势与惯性", "浮层与提示"].map((group, i) => (
-          <section key={group}>
-            <h3>{group}</h3>
-            {demos.slice(i * 3, i * 3 + 3).map((d) => (
+        {groups.map(({ title, items }) => (
+          <section key={title}>
+            <h3>{title}</h3>
+            {items.map((d) => (
               <button
                 key={d.id}
                 aria-pressed={d.id === id}
                 onClick={() => {
+                  history.replaceState(null, "", `#${d.id}`);
                   setId(d.id);
                   setCode(false);
                 }}

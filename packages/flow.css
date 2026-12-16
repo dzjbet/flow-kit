@@ -1,5 +1,5 @@
 /* Component styles are scoped. Override the four color variables on a parent. */
-:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts, .fk-select) {
+:where(.fk-selector, .fk-list, .fk-disclosure, .fk-button, .fk-switch, .fk-wheel, .fk-slider, .fk-modal, .fk-toasts, .fk-select, .fk-field) {
   --fk-color: var(--flow-accent, #6850ed);
   --fk-paper: var(--flow-surface, #fff);
   --fk-edge: var(--flow-border, #dedee9);
@@ -22,6 +22,62 @@
 .fk-button:focus-visible {
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
+}
+.fk-input {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: var(--fk-paper);
+  border: 1px solid var(--fk-edge);
+  border-radius: 13px;
+  transition: border-color .14s, box-shadow .14s;
+}
+.fk-input label {
+  position: absolute;
+  left: 14px;
+  font-size: 16px;
+  transform-origin: left;
+  pointer-events: none;
+  opacity: .7;
+}
+.fk-input input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 23px 14px 7px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: inherit;
+  caret-color: var(--fk-color);
+}
+.fk-input button {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  padding: 0;
+  background: var(--fk-soft);
+  color: inherit;
+  border: none;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+}
+.fk-input:focus-within {
+  border-color: var(--fk-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fk-color) 12%, transparent);
+}
+.fk-hint { margin: 6px 4px 0; font-size: 12px; opacity: .75 }
+.fk-hint:empty { display: none }
+.fk-field[data-invalid=true] { --fk-color: var(--flow-error, #d34255) }
+.fk-field[data-invalid=true] .fk-input { border-color: var(--fk-color) }
+.fk-input:focus-within label, .fk-field[data-invalid=true] .fk-hint {
+  opacity: 1;
+  color: var(--fk-color);
 }
 .fk-select > button, .fk-options [role=option] {
   display: flex;
@@ -484,6 +540,7 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
+  .fk-input,
   .fk-switch,
   .fk-item,
   .fk-disclosure > button > span:last-child {

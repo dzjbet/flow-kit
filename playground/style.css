@@ -197,6 +197,15 @@ h1 code {
   border-right: 1px solid var(--line);
   padding: 38px 16px;
 }
+@media (min-width: 1101px) {
+  .catalog {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: calc(100dvh - 72px);
+    overflow-y: auto;
+  }
+}
 .catalog section + section {
   margin-top: 32px;
 }
@@ -247,6 +256,7 @@ main {
   margin-bottom: 26px;
 }
 h1 {
+  flex-wrap: wrap;
   font-size: 28px;
   letter-spacing: -0.6px;
   gap: 14px;
@@ -325,6 +335,7 @@ h1 code {
   color: var(--accent);
 }
 .canvas {
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   display: grid;
   place-items: center;

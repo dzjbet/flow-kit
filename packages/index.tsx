@@ -17,6 +17,7 @@ export { FlowSlider } from "./slider.js";
 export { BottomSheet, FlowDialog } from "./overlays.js";
 export { ToastStack } from "./toast.js";
 export { FlowSelect } from "./select.js";
+export { FlowInput } from "./input.js";
 export * from "./motion.js";
 
 type ShiftProps = {
