@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 import { changeSubset, toggleChoice, type Choices } from "./filters.js";
 import { useFloating } from "./floating.js";
@@ -15,14 +15,43 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   const { reduced, transition } = useFlow("FlowMultiSelect");
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const activeRow = useRef<HTMLLabelElement>(null);
+  const first = useRef(true);
+  const highlight = useMotionValue(0);
+  const height = useMotionValue(0);
+  const drift = useMotionValue(0);
+  const y = useTransform(() => highlight.get() + drift.get());
   const term = query.trim().toLowerCase();
   const visible = options.filter(option => option.label.toLowerCase().includes(term));
+  const visibleKey = visible.map(option => option.id).join("\0");
   const enabled = visible.filter(item => !item.disabled).map(item => item.id);
   const selected = new Set(value);
   const all = enabled.length > 0 && enabled.every(id => selected.has(id));
   useLayoutEffect(() => {
     if (present) search.current?.focus({ preventScroll: true });
   }, [present]);
+  useLayoutEffect(() => {
+    const row = activeRow.current;
+    if (!row) {
+      if (reduced) height.jump(0);
+      else animate(height, 0, transition);
+      drift.jump(0);
+      first.current = true;
+      return;
+    }
+    const top = row.offsetTop;
+    const size = row.offsetHeight;
+    if (reduced || first.current) {
+      highlight.jump(top);
+      height.jump(size);
+      drift.jump(0);
+      first.current = false;
+    } else {
+      animate(highlight, top, transition);
+      animate(height, size, transition);
+    }
+  }, [active, visibleKey, reduced, transition, highlight, height, drift]);
   useEffect(() => {
     if (!present) return;
     const outside = (e: Event) => {
@@ -57,7 +86,7 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
       inputs[(index + (e.key === "ArrowDown" ? 1 : -1) + inputs.length) % inputs.length].focus();
     }}>
     <input ref={search} placeholder={`搜索${label}`} aria-label={`搜索${label}`} value={query}
-      onChange={e => setQuery(e.currentTarget.value)}
+      onChange={e => { setQuery(e.currentTarget.value); setActive(null); }}
       onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }} />
     <div className="fk-multi-tools">
       <small aria-live="polite">已选 {value.length} 项</small>
@@ -65,9 +94,20 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
         {all ? "取消全选匹配项" : "全选匹配项"}
       </button>
     </div>
-    <div className="fk-multi-list">
-      {visible.map(option => <label key={option.id}>
+    <div className="fk-multi-list" onPointerLeave={() => {
+      if (!reduced) animate(drift, 0, transition);
+    }}>
+      <motion.div className="fk-multi-highlight" aria-hidden initial={false} style={{ y, height }} />
+      {visible.map(option => <label key={option.id} ref={active === option.id ? activeRow : null}
+        onPointerMove={e => {
+          if (e.pointerType !== "mouse" || option.disabled) return;
+          setActive(option.id);
+          if (reduced) return;
+          const box = e.currentTarget.getBoundingClientRect();
+          drift.jump((e.clientY - box.top - box.height / 2) * .2);
+        }}>
         <input type="checkbox" disabled={option.disabled} checked={selected.has(option.id)}
+          onFocus={() => { setActive(option.id); drift.jump(0); }}
           onChange={() => onChange(toggleChoice(value, option.id))} />
         {option.label}
       </label>)}

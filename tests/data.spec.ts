@@ -1,4 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+async function fillsRow(highlight: Locator, row: Locator) {
+  const bar = await highlight.boundingBox();
+  const box = await row.boundingBox();
+  return !!bar && !!box && Math.abs(bar.x - box.x) < 1 && Math.abs(bar.width - box.width) < 1
+    && Math.abs(bar.height - box.height) < 1 && Math.abs(bar.y - box.y) < 1;
+}
 
 test("library combines filters and builds an independent playlist from hidden selections", async ({ page }) => {
   await page.goto("/#table");
@@ -65,6 +72,35 @@ test("multi-select batches visible choices without replacing hidden or disabled 
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveText(/Theo Vale/);
   await expect(trigger).not.toContainText("Mira");
+});
+
+test("multi-select highlight follows hover, focus and reduced motion", async ({ page }) => {
+  await page.goto("/#multi");
+  await page.locator(".fk-multi-trigger").click();
+  const list = page.locator(".fk-multi-list");
+  const highlight = page.locator(".fk-multi-highlight");
+  const labels = list.locator("label");
+  const theo = labels.filter({ hasText: "Theo Vale" });
+  const rowBox = (await theo.boundingBox())!;
+  await theo.hover({ position: { x: 40, y: 4 } });
+  await expect.poll(async () => (await highlight.boundingBox())!.y - (await theo.boundingBox())!.y).toBeLessThan(-1);
+  await theo.hover({ position: { x: 40, y: rowBox.height - 4 } });
+  await expect.poll(async () => (await highlight.boundingBox())!.y - (await theo.boundingBox())!.y).toBeGreaterThan(1);
+  await theo.hover();
+  await expect.poll(() => fillsRow(highlight, theo)).toBe(true);
+
+  const search = page.getByRole("textbox", { name: "搜索艺人" });
+  await search.focus();
+  await search.press("ArrowDown");
+  await expect(page.getByLabel("Mira Lane", { exact: true })).toBeFocused();
+  await expect.poll(() => fillsRow(highlight, labels.first())).toBe(true);
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(() => fillsRow(highlight, theo)).toBe(true);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const sol = labels.filter({ hasText: "Sol Atlas" });
+  await sol.hover();
+  await expect.poll(() => fillsRow(highlight, sol)).toBe(true);
 });
 
 test("filters combine without shifting other options and preserve disabled choices", async ({ page }) => {

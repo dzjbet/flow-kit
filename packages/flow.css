@@ -288,9 +288,16 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-multi-tools { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px }
 .fk-multi-tools button { border: 0; background: none; cursor: pointer; color: var(--flow-accent, #6850ed) }
-.fk-multi-list { max-height: 192px; overflow: auto; overscroll-behavior: contain }
-.fk-multi-list label { display: flex; gap: 9px; align-items: center; padding: 10px; border-radius: 9px; cursor: pointer }
-.fk-multi-list label:has(:checked), .fk-multi-list label:hover { background: var(--flow-soft, #f1efff) }
+.fk-multi-list { max-height: 192px; overflow: auto; overscroll-behavior: contain; position: relative }
+.fk-multi-highlight {
+  position: absolute; inset: 0 0 auto; border-radius: 9px;
+  background: var(--flow-soft, #f1efff); pointer-events: none;
+}
+.fk-multi-list label {
+  display: flex; gap: 9px; align-items: center; padding: 10px; border-radius: 9px;
+  cursor: pointer; position: relative; z-index: 1;
+}
+.fk-multi-list label:has(:checked) { background: var(--flow-soft, #f1efff) }
 .fk-multi-list input { width: 16px; height: 16px; margin: 0; accent-color: var(--flow-accent, #6850ed) }
 .fk-multi-list label:has(:disabled), .fk-multi-trigger:disabled, .fk-multi-tools button:disabled { opacity: .5; cursor: not-allowed }
 .fk-filters { display: flex; flex-wrap: wrap; gap: 7px }
