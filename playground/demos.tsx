@@ -376,11 +376,11 @@ function AlbumDialog() {
   </div>;
 }
 
-function OutputDevice({ enhanced }: { enhanced: boolean }) {
+function OutputDevice() {
   const [value, set] = useState(1);
   return <div className="demo-card" style={{ marginBottom: 140 }}>
     <h3>播放设备</h3>
-    <FlowSelect floating={enhanced ? "reveal" : true} label="播放设备" value={value} onChange={set}
+    <FlowSelect floating="reveal" label="播放设备" value={value} onChange={set}
       disabledIndices={[2]} items={["内置扬声器", "无线耳机", "AirPlay · 离线", "客厅音响", "书房音箱"]} />
   </div>;
 }
@@ -557,11 +557,10 @@ export const demos = [
   },
   {
     id: "select", name: "下拉选择", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
-    compare: ["浮层跟随", "贴边展开"],
     detail: "菜单从靠近输入框的一侧展开，选定后沿原路收拢。指针只移动高亮，勾选标记当前设备。",
     hint: "用 ↑ ↓ 跳过离线设备 · Enter 选中 · Esc 放弃选择",
-    code: (enhanced: boolean) => `const [value, set] = useState(1);
-  return <FlowSelect floating${enhanced ? '="reveal"' : ""} label="播放设备" disabledIndices={[2]}
+    code: `const [value, set] = useState(1);
+  return <FlowSelect floating="reveal" label="播放设备" disabledIndices={[2]}
     items={["内置扬声器", "无线耳机", "AirPlay · 离线", "客厅音响", "书房音箱"]}
     value={value} onChange={set} />;`,
   },

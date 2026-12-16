@@ -53,14 +53,14 @@ export function Library({ compact }: { compact: boolean }) {
   return <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)", alignContent: "start" }}>
     <FlowSearch label="搜索歌曲或艺人" value={text} onChange={type}
       onSearch={q => { search(q.trim().toLowerCase()); turn(1); }} />
-    <FlowMultiSelect label="艺人" options={artists} value={artist} onChange={next => { pick(next); turn(1); }} />
+    <FlowMultiSelect tags label="艺人" options={artists} value={artist} onChange={next => { pick(next); turn(1); }} />
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <FlowFilters label="曲库风格" options={genres} value={genre} onChange={next => { filter(next); turn(1); }} />
+      <FlowFilters ink label="曲库风格" options={genres} value={genre} onChange={next => { filter(next); turn(1); }} />
       <FlowButton variant="ghost" size="small" onClick={reset}>重置筛选</FlowButton>
     </div>
     <FlowTable label="播放记录" rowKey={row => row.id} columns={columns}
       rows={rows} compact={compact} pagination={{ page, pageSize: 4, onChange: turn }}
-      selection={{ ids, onChange: select, selectAll: true, label: row => `选择 ${row.title}` }}
+      selection={{ ids, onChange: select, selectAll: true, track: true, label: row => `选择 ${row.title}` }}
       empty="没有匹配的歌曲" />
     <div className="table-summary" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
       <small aria-live="polite">匹配 {rows.length} 首 · 跨页已选 {ids.length} 首</small>

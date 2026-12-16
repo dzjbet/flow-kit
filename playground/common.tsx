@@ -65,12 +65,11 @@ export const common = [
   },
   {
     id: "basic-table", name: "表格", api: "FlowTable", icon: Table2,
-    example: ({ enhanced }: { enhanced: boolean }) => <BasicTable track={enhanced} />,
-    compare: ["标准", "选中跟随"],
+    example: BasicTable,
     detail: "勾选 Tides，再按播放次数来回排序。注意左侧标记和选中行如何从其他行上方经过。",
     hint: "点击列标题切换升降序 · 表头复选框显示当前选择状态",
     component: tableSource.replace('"../packages"', '"@flow-kit/react"'),
-    code: (enhanced: boolean) => `return <BasicTable track={${enhanced}} />;`,
+    code: "return <BasicTable />;",
   },
   {
     id: "table", name: "曲库工作台", api: "Library", icon: Table2,

@@ -36,7 +36,7 @@ export function Preferences() {
   }}>
     <FlowInput label="方案名称" name="title" required clearable maxLength={18} showCount
       disabled={saving} value={draft.title} onChange={title => edit({ title })} />
-    <FlowSelect label="音质编码" floating name="quality" disabled={saving}
+    <FlowSelect label="音质编码" floating="reveal" name="quality" disabled={saving}
       items={["AAC · 标准", "FLAC · 无损", "WAV · 暂不可用"]} disabledIndices={[2]}
       value={draft.quality} formValue={qualityIds[draft.quality]} onChange={quality => edit({ quality })} />
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

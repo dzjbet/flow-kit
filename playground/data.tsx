@@ -2,11 +2,11 @@ import { useState } from "react";
 import { PanelsTopLeft, Search, SlidersHorizontal, ListChecks } from "lucide-react";
 import { FlowPagination, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
 
-function Artists({ enhanced }: { enhanced: boolean }) {
+function Artists() {
   const [ids, set] = useState(["mira"]);
   return <div className="demo-card">
     <h3>关注艺人</h3>
-    <FlowMultiSelect tags={enhanced} label="艺人" value={ids} onChange={set} options={[
+    <FlowMultiSelect tags label="艺人" value={ids} onChange={set} options={[
       { id: "mira", label: "Mira Lane" }, { id: "theo", label: "Theo Vale" },
       { id: "june", label: "June Park" }, { id: "sol", label: "Sol Atlas" },
       { id: "guest", label: "Guest · 暂不可选", disabled: true },
@@ -15,7 +15,7 @@ function Artists({ enhanced }: { enhanced: boolean }) {
   </div>;
 }
 
-function Filters({ enhanced }: { enhanced: boolean }) {
+function Filters() {
   const [ids, set] = useState<string[]>([]);
   const options = [
     { id: "ambient", label: "氛围", count: 14 }, { id: "pop", label: "流行", count: 25 },
@@ -24,7 +24,7 @@ function Filters({ enhanced }: { enhanced: boolean }) {
   const total = options.reduce((n, item) => n + (!ids.length || ids.includes(item.id) ? item.count : 0), 0);
   return <div className="demo-card">
     <h3>按风格筛选</h3>
-    <FlowFilters ink={enhanced} label="音乐风格" options={options} value={ids} onChange={set} />
+    <FlowFilters ink label="音乐风格" options={options} value={ids} onChange={set} />
     <p role="status" className="data-summary">匹配 {total} 首 · {ids.length ? `已选 ${ids.length} 种` : "全部风格"}</p>
     <button className="reset-filter" disabled={!ids.length} onClick={() => set([])}>清除筛选</button>
   </div>;
@@ -56,20 +56,18 @@ function Pages({ enhanced }: { enhanced: boolean }) {
 export const data = [
   {
     id: "multi", name: "搜索多选", api: "FlowMultiSelect", icon: ListChecks, example: Artists,
-    compare: ["文字摘要", "标签让位"],
     detail: "先选三位艺人，再取消第一位。标签自动补位，更多选择折成数量，输入框保持单行。",
     hint: "输入 Theo → 全选匹配项 · ↑ ↓ 移动 · 空格勾选 · Esc 收起",
-    code: (enhanced: boolean) => `const [ids, set] = useState<string[]>(["mira"]);
-  return <FlowMultiSelect${enhanced ? " tags" : ""} name="artist" label="艺人" value={ids} onChange={set}
+    code: `const [ids, set] = useState<string[]>(["mira"]);
+  return <FlowMultiSelect tags name="artist" label="艺人" value={ids} onChange={set}
     options={[{id:"mira", label:"Mira Lane"}, {id:"theo", label:"Theo Vale"}, {id:"june", label:"June Park"}]} />;`,
   },
   {
     id: "filters", name: "筛选器", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
-    compare: ["标准", "描边填色"],
     detail: "连续点选风格，看勾线和底色一起展开。按钮位置固定，匹配数量立即更新。",
     hint: "重复点按取消 · 空格切换 · 清除筛选恢复全部",
-    code: (enhanced: boolean) => `const [ids, set] = useState<string[]>([]);
-  return <FlowFilters${enhanced ? " ink" : ""} label="音乐风格" options={[
+    code: `const [ids, set] = useState<string[]>([]);
+  return <FlowFilters ink label="音乐风格" options={[
     { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
   ]} value={ids} onChange={set} />;`,
   },

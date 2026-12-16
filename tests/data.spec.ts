@@ -44,8 +44,7 @@ test("multi-select keeps the trigger stable while tags make room and overflow", 
   await expect(trigger).toContainText("+1");
   expect(await trigger.boundingBox()).toEqual(before);
   await page.keyboard.press("Escape");
-  await page.getByText("文字摘要", { exact: true }).click();
-  await expect(trigger).toContainText("Theo Vale、June Park、Sol Atlas");
+  await expect(trigger).toHaveAccessibleName("艺人 · Theo Vale、June Park、Sol Atlas");
 });
 
 test("multi-select batches visible choices without replacing hidden or disabled values", async ({ page }) => {
