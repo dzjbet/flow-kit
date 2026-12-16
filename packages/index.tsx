@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   type CSSProperties,
+  type ComponentPropsWithRef,
 } from "react";
 import { motion, useSpring } from "motion/react";
 import { moveItem } from "./motion.js";
@@ -193,18 +194,25 @@ export function FlowDisclosure({
 
 export function FlowButton({
   children,
-  onClick,
   disabled,
   magnetic = false,
-}: {
+  loading = false,
+  variant = "primary",
+  size = "regular",
+  className,
+  type = "button",
+  ...button
+}: Omit<ComponentPropsWithRef<"button">, "children"> & {
   children: ReactNode;
-  onClick: () => void;
-  disabled?: boolean;
   magnetic?: boolean;
+  loading?: boolean;
+  variant?: "primary" | "secondary" | "ghost" | "danger";
+  size?: "small" | "regular" | "large";
 }) {
   const [pressed, setPressed] = useState(false);
   const { reduced, transition } = useFlow("FlowButton");
-  const enabled = magnetic && !reduced && !disabled;
+  const blocked = disabled || loading;
+  const enabled = magnetic && !reduced && !blocked;
   const options = "mass" in transition ? transition : {};
   const x = useSpring(0, options);
   const y = useSpring(0, options);
@@ -215,40 +223,50 @@ export function FlowButton({
   }
   useEffect(() => {
     if (!enabled) { x.jump(0); y.jump(0); }
-  }, [enabled, x, y]);
+    if (blocked) setPressed(false);
+  }, [enabled, blocked, x, y]);
   return (
     <button
-      type="button"
-      className="fk-button"
-      disabled={disabled}
-      onClick={onClick}
+      {...button}
+      type={type}
+      className={className ? `fk-button ${className}` : "fk-button"}
+      data-variant={variant}
+      data-size={size}
+      aria-busy={loading || button["aria-busy"]}
+      disabled={blocked}
       onPointerMove={e => {
+        button.onPointerMove?.(e);
         if (!enabled || e.pointerType !== "mouse" || e.buttons) return;
         const box = e.currentTarget.getBoundingClientRect();
         x.set(6 * Math.tanh((e.clientX - box.left - box.width / 2) / 46));
         y.set(3 * Math.tanh((e.clientY - box.top - box.height / 2) / 16));
       }}
       onPointerDown={(e) => {
-        if (e.button === 0) setPressed(true);
+        button.onPointerDown?.(e);
+        if (!e.defaultPrevented && e.button === 0) setPressed(true);
       }}
-      onPointerUp={() => setPressed(false)}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
-      onBlur={reset}
+      onPointerUp={e => { setPressed(false); button.onPointerUp?.(e); }}
+      onPointerLeave={e => { reset(); button.onPointerLeave?.(e); }}
+      onPointerCancel={e => { reset(); button.onPointerCancel?.(e); }}
+      onBlur={e => { reset(); button.onBlur?.(e); }}
       onKeyDown={(e) => {
-        if (e.key === " " || e.key === "Enter") setPressed(true);
+        button.onKeyDown?.(e);
+        if (!e.defaultPrevented && (e.key === " " || e.key === "Enter")) setPressed(true);
       }}
-      onKeyUp={() => setPressed(false)}
+      onKeyUp={e => { setPressed(false); button.onKeyUp?.(e); }}
     >
       <motion.span
         className="fk-button-face"
         style={enabled ? { x, y, pointerEvents: "none" } : undefined}
         initial={false}
-        animate={{ scale: pressed && !disabled && !reduced ? 0.95 : 1 }}
+        animate={{ scale: pressed && !blocked && !reduced ? 0.95 : 1 }}
         transition={transition}
       >
         {children}
       </motion.span>
+      {loading && <motion.span aria-hidden className="fk-spinner"
+        animate={{ rotate: reduced ? 0 : 360 }}
+        transition={reduced ? { duration: 0 } : { duration: .8, repeat: Infinity, ease: "linear" }} />}
     </button>
   );
 }

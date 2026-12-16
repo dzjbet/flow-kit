@@ -206,6 +206,7 @@ function Switches() {
 }
 function Press({ enhanced }: { enhanced: boolean }) {
   const [added, set] = useState(false);
+  const [loading, busy] = useState(false);
   return (
     <div className="press-demo">
       <div className="cover art-2">
@@ -214,7 +215,7 @@ function Press({ enhanced }: { enhanced: boolean }) {
       </div>
       <strong>Soft Focus</strong>
       <small>June Park</small>
-      <FlowButton magnetic={enhanced} onClick={() => set(!added)}>
+      <FlowButton magnetic={enhanced} loading={loading} onClick={() => set(!added)}>
         {added ? (
           <>
             <Check size={18} />
@@ -226,6 +227,9 @@ function Press({ enhanced }: { enhanced: boolean }) {
             加入收藏
           </>
         )}
+      </FlowButton>
+      <FlowButton size="small" variant="secondary" onClick={() => busy(!loading)}>
+        {loading ? "结束等待" : "模拟等待"}
       </FlowButton>
     </div>
   );
@@ -412,9 +416,15 @@ export const demos = [
     detail: "鼠标在按钮内轻扫，表面靠近指针。按下时微微下沉，松开回弹。",
     hint: "沿按钮四角移动 · 按住拖出取消 · 也可以按空格",
     code: (enhanced: boolean) => `const [added, set] = useState(false);
-  return <FlowButton${enhanced ? " magnetic" : ""} onClick={() => set(!added)}>
-    {added ? "已收藏" : "加入收藏"}
-  </FlowButton>;`,
+  const [loading, busy] = useState(false);
+  return <>
+    <FlowButton${enhanced ? " magnetic" : ""} loading={loading} onClick={() => set(!added)}>
+      {added ? "已收藏" : "加入收藏"}
+    </FlowButton>
+    <FlowButton variant="secondary" size="small" onClick={() => busy(!loading)}>
+      {loading ? "结束等待" : "模拟等待"}
+    </FlowButton>
+  </>;`,
   },
   {
     id: "wheel", name: "惯性滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,

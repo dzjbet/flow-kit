@@ -644,6 +644,25 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   padding: 0 15px;
   min-height: 46px;
 }
+.fk-button { position: relative }
+.fk-button[data-size=small] .fk-button-face { padding: 8px 14px; font-size: .875em; border-radius: 9px }
+.fk-button[data-size=large] .fk-button-face { padding: 17px 34px; font-size: 1.0625em }
+.fk-button[data-variant=secondary] .fk-button-face,
+.fk-button[data-variant=ghost] .fk-button-face {
+  background: var(--fk-soft); color: var(--fk-color); box-shadow: none;
+}
+.fk-button[data-variant=ghost]:not(:hover) .fk-button-face { background: transparent }
+.fk-button[data-variant=danger] .fk-button-face {
+  background: var(--flow-danger, #bd2443); color: var(--flow-on-danger, white); box-shadow: none;
+}
+.fk-button:has(> .fk-spinner) .fk-button-face { color: transparent }
+.fk-button:has(> .fk-spinner) .fk-button-face > * { opacity: 0 }
+.fk-button[data-variant=primary] .fk-spinner { color: var(--flow-on-primary, white) }
+.fk-button[data-variant=danger] .fk-spinner { color: var(--flow-on-danger, white) }
+.fk-spinner {
+  position: absolute; inset: 0; margin: auto; width: 15px; height: 15px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+}
 .fk-button-face {
   display: flex;
   align-items: center;
