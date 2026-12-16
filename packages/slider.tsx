@@ -47,7 +47,8 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   const magnetic = tactile && snap && ticks.length > 0;
   const proximity = magnetic ? Math.max(0, 1 - Math.abs(distance) / (progressive ? 12 : 9)) : 0;
   // A small visual stretch while pinned. The rail and readout always use the host value.
-  const limit = progressive ? 3.5 : 2;
+  const entry = 2;
+  const limit = progressive ? 3.5 : entry;
   const tension = magnetic && value === tick ? Math.max(-limit, Math.min(limit, percent(pointer) - position)) : 0;
   const pull = progressive ? proximity ** 2 * 1.6 : proximity * .7;
   const anchor = position < 10 ? 10 + position * 4 : position > 90 ? 90 - (100 - position) * 4 : 50;
@@ -82,7 +83,7 @@ export function FlowSlider({ value, label, onChange, name, disabled,
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          cursor.jump(e.clientX);
+          if (progressive && !reduced) cursor.jump(e.clientX);
           setPointer(value);
         }}
         onPointerMove={e => {
@@ -98,8 +99,8 @@ export function FlowSlider({ value, label, onChange, name, disabled,
           if (dragging) setPointer(raw);
           const tick = nearest(raw);
           // Only a mark already accepted by the host can resist departure.
-          const radius = progressive && value === tick ? .035 : .02;
-          const next = dragging && snap && Math.abs(tick - raw) <= range * radius ? tick : raw;
+          const radius = value === tick ? limit : entry;
+          const next = dragging && snap && Math.abs(tick - raw) <= range * radius / 100 ? tick : raw;
           if (next !== value) onChange(next);
         }}
       />

@@ -14,7 +14,8 @@
 组件均由宿主管理最终业务状态。`FlowSelector` 接索引，`FlowSwitch`、`FlowDisclosure`
 接布尔值。`FlowButton` 默认普通按钮，提交时显式指定 `type="submit"`。先取表单数据再禁用，
 `loading` 仅用于等待反馈及禁用按钮；宿主负责请求去重、提示、重试与草稿重置。
-`FlowSwitch draggable` 松手才请求改值；未开启时不提交。`FlowSelect formValue` 可与展示文字分离。
+`FlowSwitch draggable` 松手才请求改值；`draggable="elastic"` 仅改变形变与底色反馈。未开启时不提交。
+`FlowSelect formValue` 可与展示文字分离。
 `SortableList` 只支持固定行距、同层、唯一稳定字符串 ID；鼠标拖整行，触屏长按或直接拖手柄，
 键盘聚焦手柄按 ↑ ↓。自定义交互区标记 `data-no-drag`。
 宿主自行校验、更新、持久化。不要把序号当 ID，不要给内容再套一层排序动画。
@@ -23,7 +24,8 @@
 `WheelPicker kinetic` 支持连续拨动，`onTick` 仅表示经过刻度，不作为值变更事件。
 
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
-有刻度吸附，不用于需要精确输入的价格或金额。`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），
+`snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
+`BottomSheet` 的 `snap` 为 0/1/2（关/半/全），
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
 弹窗和抽屉用 `footer` 固定操作，禁用 `dismissible` 时必须提供明确退出路径。通知的 `duration`
 只触发移除请求，`action` 单独处理撤销。`FlowTooltip` 给可聚焦元素补充文本，关键操作不可仅靠悬停。
@@ -41,7 +43,7 @@
 先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端分页单独接 `FlowPagination`，
 不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`
 使用稳定选项 ID；筛选不丢失不可见项。`SortableTree` 折叠仅改变可见行，移动要保留整个子树。
-`SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions` 滑开仅展示按钮。
+`SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions elastic` 提供越界阻力，滑开仅展示按钮。
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`
 使用非交互封面，分别用于就地展开和两视图切换；后者保持两页挂载，宿主负责暂停隐藏页的业务订阅。
 

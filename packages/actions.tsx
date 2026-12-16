@@ -80,11 +80,13 @@ export function SwipeActions({ label, children, left, right, elastic = false }: 
         const g = grab.current;
         if (g?.id !== e.pointerId) return;
         const raw = g.origin + e.clientX - g.start;
-        const over = Math.abs(raw) - width;
+        // Re-grabbing the return spring must not compress its current offset a second time.
+        const edge = stretch && raw * g.origin > 0 ? Math.max(width, Math.abs(g.origin)) : width;
+        const over = Math.abs(raw) - edge;
         if (over <= 0) x.set(raw);
         else {
-          const resistance = stretch ? extra * over / (extra + over) : 0;
-          x.set(Math.sign(raw) * (width + resistance));
+          const room = stretch ? Math.max(0, width + extra - edge) : 0;
+          x.set(Math.sign(raw) * (edge + room * over / (room + over)));
         }
       }}
       onPointerUp={e => {
