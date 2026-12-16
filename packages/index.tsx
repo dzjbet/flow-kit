@@ -20,6 +20,7 @@ export { FlowSelect } from "./select.js";
 export { FlowInput } from "./input.js";
 export { FlowTable, type FlowColumn } from "./table.js";
 export { FlowCard } from "./card.js";
+export { SortableTree, type TreeItem } from "./tree.js";
 export * from "./motion.js";
 
 type ShiftProps = {

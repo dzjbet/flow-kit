@@ -23,6 +23,27 @@
   outline: 2px solid var(--fk-color);
   outline-offset: 3px;
 }
+.fk-tree { position: relative; isolation: isolate }
+.fk-branch {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--flow-surface, white);
+}
+.fk-branch[data-target=true] { background: var(--flow-soft, #f1efff) }
+.fk-branch > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.fk-branch > span:first-of-type { color: var(--flow-accent, #6850ed) }
+.fk-branch button {
+  border: none; background: none; cursor: grab; color: inherit;
+  width: 36px; height: 42px; font-size: 18px; touch-action: none;
+}
+.fk-tree-line {
+  position: absolute; width: 100%; height: 3px; z-index: 1;
+  background: var(--flow-accent, #6850ed); border-radius: 4px;
+}
 .fk-card {
   background: var(--flow-surface, white);
   border: 1px solid var(--flow-border, #dedee9);
