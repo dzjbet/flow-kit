@@ -48,6 +48,12 @@ test("navigation follows rapid reversals and stays aligned across axes", async (
   }
   await page.reload();
   await expect(button("流体")).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/#tabs");
+  await button("无损").click();
+  await expect(page.locator(".quality")).toContainText("96 kHz");
+  await expect(page.locator(".demo-card .fk-selection")).toHaveCSS("border-radius", "999px");
+  await button("拉伸").click();
+  await expect(button("无损")).toHaveAttribute("aria-pressed", "true");
   for (const width of [1400, 375]) {
     await page.setViewportSize({ width, height: 780 });
     await page.goto(width === 1400 ? "/#wheel" : "/#sort");

@@ -156,13 +156,14 @@ function Disclosure() {
     </div>
   );
 }
-function Segments() {
+function Segments({ indicator }: { indicator: IndicatorStyle }) {
   const [value, set] = useState(1);
   return (
     <div className="demo-card">
       <h3>播放音质</h3>
       <FlowSelector
         label="播放音质"
+        indicator={indicator}
         value={value}
         onChange={set}
         items={["标准", "高清", "无损"]}
@@ -374,10 +375,10 @@ export const demos = [
     api: "FlowSelector",
     icon: PanelsTopLeft,
     example: Segments,
-    detail: "连续切换选项，文字先响应，滑块随后抵达。",
+    detail: "沿用目录的导航手感。选项立即生效，横向滑块在途中也能转向。",
     hint: "反复选择不同音质，对比运动轨迹",
-    code: `const [value, set] = useState(1);
-  return <FlowSelector label="音质" value={value} onChange={set}
+    code: (_: boolean, indicator: IndicatorStyle) => `const [value, set] = useState(1);
+  return <FlowSelector indicator="${indicator}" label="音质" value={value} onChange={set}
     items={["标准", "高清", "无损"]} />;`,
   },
   {

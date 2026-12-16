@@ -338,7 +338,7 @@ export default function Demo() {
             <code>{demo.api}</code>
           </h1>
           <p>{demo.detail}</p>
-          {id === "nav" && <FlowProvider config={config}>
+          {(id === "nav" || id === "tabs") && <FlowProvider config={config}>
             <FlowSelector label="导航手感" items={["丝滑", "拉伸", "流体"]} value={styles.indexOf(indicator)}
               onChange={i => {
                 selectIndicator(styles[i]);
