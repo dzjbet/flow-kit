@@ -1,5 +1,25 @@
 import { test, expect } from "@playwright/test";
 
+test("search holds composition, flushes Enter once and cancels stale text", async ({ page }) => {
+  await page.goto("/#search");
+  const field = page.getByRole("textbox");
+  const status = page.getByRole("status");
+  await field.dispatchEvent("compositionstart");
+  await field.fill("月");
+  await page.waitForTimeout(320);
+  await expect(status).toContainText("已查询 0 次");
+  await field.dispatchEvent("compositionend");
+  await expect(status).toContainText("已查询 1 次 · 1 条");
+  await field.fill("Blue");
+  await field.press("Enter");
+  await expect(status).toContainText("已查询 2 次");
+  await field.fill("nothing");
+  await field.press("Escape");
+  await page.waitForTimeout(320);
+  await expect(status).toContainText("已查询 3 次 · 3 条");
+  await expect(field).toHaveValue("");
+});
+
 test("select-all affects only this page, global sort returns to page one", async ({ page }) => {
   await page.goto("/#table");
   const all = page.getByRole("checkbox", { name: "全选本页" });
