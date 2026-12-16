@@ -492,6 +492,7 @@ h1 code {
   background: var(--tile); border-radius: 16px; font-size: 13px;
 }
 .icon-demo button[aria-pressed=true] { background: var(--soft); color: var(--accent) }
+.tree-demo .fk-tree { min-height: 300px }
 .split-demo { width: min(100%, 520px); font-size: 14px }
 .split-demo .fk-split { border: 1px solid var(--line) }
 .split-demo .fk-split > div:last-child { overflow: hidden }

@@ -39,7 +39,7 @@ npm run dev
 | [滑动操作](http://127.0.0.1:4319/#actions) `SwipeActions` | 为非交互摘要提供左右操作。`elastic` 开启渐进露出、越界阻力和快甩。横滑仅露出按钮，点击后才触发宿主回调，保留纵向滚动 |
 | [分栏](http://127.0.0.1:4319/#split) `SplitPane` | 扣除把手后按比例分配两栏，0 折叠，20–80 展开。拖动预览松手落点，靠近中线吸附，推至左侧折叠。Esc 取消，松手或键盘提交 |
 | [浮动面板](http://127.0.0.1:4319/#panel) `FloatingPanel` | 放在有高度的定位容器中。拖动标题左右停靠，Esc 还原，方向键调整 |
-| [嵌套拖拽](http://127.0.0.1:4319/#tree) `SortableTree` | 短树使用全局唯一 ID，`children: []` 表示空分组；拖至分组中央插入首项，上下边缘放在组前后。方向键排序或改变层级 |
+| [嵌套拖拽](http://127.0.0.1:4319/#tree) `SortableTree` | 短树使用全局唯一 ID，`children: []` 表示空分组；拖至分组中央插入首项，上下边缘放在组前后。`magnetic` 支持原行横拖改变一级、悬停折叠组 440ms 临时展开。方向键排序或改变层级 |
 | [卡片展开](http://127.0.0.1:4319/#card) `FlowCard` | 传入标题、非交互封面、详情和 `open`，点击封面请求展开或收起 |
 | [浮动输入框](http://127.0.0.1:4319/#input) `FlowInput` | 字符串原样交给宿主，支持原生输入属性、`clearable`、`hint` 和 `error`；清空后保持焦点 |
 | [表格](http://127.0.0.1:4319/#basic-table) `FlowTable` | 切换密度、按播放次数排序和勾选歌曲 |
@@ -118,7 +118,7 @@ export function Quality() {
 - `FlowFilters` 与 `FlowMultiSelect` 使用唯一稳定的 `FlowOption.id`，受控 `value` 是 ID 数组。宿主定义空选择和多条件的关系。多选弹层的全选只改动可见且可用的选项，传 `name` 后可用 `FormData.getAll(name)` 读取已选的可用项。
 - `FlowTable` 面向小型本地数据集。先由宿主过滤并重置页码，再由组件按 `column.compare` 对全部传入行排序，最后按 `pagination={{ page, pageSize, onChange }}` 切页；`cell` 仅格式化。排序后请求回到第一页。`compact` 缩小行距。`selection.selectAll` 启用三态本页全选，跳过 `selection.disabled(row)`，保留其他页和筛选外的 ID。删除数据时由宿主清理失效 ID。
 - 服务端分页请单独使用 `FlowPagination`，传 `total`、`page`、正整数 `pageSize` 和 `onChange`。总数变化只约束显示页码，组件不请求数据。不要对单页结果再做本地分页或把单页排序当作全局排序。
-- `SortableTree` 可传 `collapse={{ ids, onChange }}` 控制折叠分组。拖动以可见行定位，提交时移动完整子树，落入折叠组请求展开。曲库的「生成歌单」复制跨页选中的曲目，后续整理独立于表格，只在当前示例内有效。
+- `SortableTree` 可传 `collapse={{ ids, onChange }}` 控制折叠分组。拖动以可见行定位，提交时移动完整子树。预览展开仅在本轮拖动内生效；松手只请求展开目标所在路径，取消不改变宿主状态。曲库的「生成歌单」复制跨页选中的曲目，后续整理独立于表格，只在当前示例内有效。
 
 ### 浮层与提示
 

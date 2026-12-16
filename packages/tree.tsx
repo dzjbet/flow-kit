@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
 
@@ -20,21 +20,45 @@ function flatten(items: TreeItem[], collapsed: Set<string>) {
   return rows;
 }
 
-export function SortableTree({ items, onChange, collapse }: {
+export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   items: TreeItem[];
   onChange: (next: TreeItem[]) => void;
   collapse?: { ids: readonly string[]; onChange: (ids: string[]) => void };
+  magnetic?: boolean;
 }) {
   const { transition, reduced } = useFlow();
   const root = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapse?.ids), [collapse?.ids]);
-  const rows = useMemo(() => flatten(items, collapsed), [items, collapsed]);
+  const base = useMemo(() => flatten(items, collapsed), [items, collapsed]);
   const [drag, setDrag] = useState<{
-    pointer: number; source: number; start: number; offset: number; slot: number;
-    destination: Target | null; snapshot: Entry[]; end: number;
+    pointer: number; source: TreeItem; start: number; startX: number; offset: number; slot: number;
+    destination: Target | null; snapshot: Entry[]; opened: string[];
+    top: number; anchor: number; shift: number; lastX: number;
   } | null>(null);
   const [message, announce] = useState("");
-  const active = drag?.snapshot === rows ? drag : null;
+  const active = drag?.snapshot === base ? drag : null;
+  const opened = active?.opened;
+  const rows = useMemo(() => opened?.length
+    ? flatten(items, new Set([...collapsed].filter(id => !opened.includes(id)))) : base,
+    [items, collapsed, base, opened]);
+  const source = active ? rows.findIndex(row => row.item === active.source) : -1;
+  const end = active ? subtreeEnd(source) : -1;
+  const hover = active?.destination?.parent;
+  const peek = magnetic && active && Math.abs(active.offset) > 4 &&
+    hover?.children?.length && collapsed.has(hover.id) && !opened?.includes(hover.id)
+    ? hover.id : null;
+  useEffect(() => {
+    if (!peek) return;
+    const timer = setTimeout(() => setDrag(g => g?.destination?.parent?.id === peek
+      ? { ...g, opened: [...g.opened, peek] } : g), 440);
+    return () => clearTimeout(timer);
+  }, [peek]);
+  // New visible rows can shift both the source index and the container itself.
+  useLayoutEffect(() => {
+    if (!opened?.length) return;
+    const top = root.current!.getBoundingClientRect().top + source * pitch;
+    setDrag(g => g ? { ...g, shift: g.top - top } : null);
+  }, [opened, source]);
   useEffect(() => {
     setDrag(null);
     const cancel = () => setDrag(null);
@@ -47,7 +71,7 @@ export function SortableTree({ items, onChange, collapse }: {
       window.removeEventListener("blur", cancel);
       window.removeEventListener("resize", cancel);
     };
-  }, [rows]);
+  }, [base, magnetic]);
 
   function toggle(id: string) {
     if (!collapse) return;
@@ -71,21 +95,38 @@ export function SortableTree({ items, onChange, collapse }: {
       return next;
     }
     onChange(rebuild(items, null));
-    if (target.parent && collapsed.has(target.parent.id)) toggle(target.parent.id);
+    if (collapse && target.parent && (opened?.length || collapsed.has(target.parent.id))) {
+      const path = new Set<string>();
+      for (let node: TreeItem | null = target.parent; node; node = rows.find(r => r.item === node)?.parent ?? null)
+        path.add(node.id);
+      const next = collapse.ids.filter(id => !path.has(id));
+      if (next.length !== collapse.ids.length) collapse.onChange(next);
+    }
     announce(`${source.item.label} → ${target.parent?.label ?? "根目录"}，第 ${index + 1} 项`);
   }
 
   // A fixed hit grid stays still while other rows make room.
   function preview(x: number, y: number) {
     const box = root.current!.getBoundingClientRect();
-    const source = active!.source;
     const offset = y - active!.start;
+    const dx = x - active!.startX;
     const none = { destination: null, slot: -1, offset };
     if (x < box.left || x > box.right || y < box.top || y >= box.bottom) return none;
     const line = (y - box.top) / pitch;
     const at = Math.floor(line);
     const row = rows[at];
-    if (!row || (at >= source && at < active!.end)) return none;
+    if (!row) return none;
+    if (magnetic && at === source) {
+      const previous = (row.parent?.children ?? items)[row.index - 1];
+      if (dx >= 26 && previous?.children) {
+        return { offset, slot: source, destination: { parent: previous, index: previous.children.length } };
+      }
+      if (dx <= -24 && row.parent) {
+        const up = rows.findIndex(r => r.item === row.parent);
+        return { offset, slot: subtreeEnd(up), destination: { parent: rows[up].parent, index: rows[up].index + 1 } };
+      }
+    }
+    if (at >= source && at < end) return none;
     const part = line - at;
     if (row.item.children && part >= .22 && part <= .78)
       return { offset, slot: at + 1, destination: { parent: row.item, index: 0 } };
@@ -94,37 +135,56 @@ export function SortableTree({ items, onChange, collapse }: {
     return { offset, slot, destination: { parent: row.parent, index: row.index + Number(after) } };
   }
 
+  const destination = active?.destination;
+  const level = destination?.parent ? rows.find(r => r.item === destination.parent)!.depth + 1 : 0;
+  const tactile = magnetic && !reduced;
   return <div className="fk-tree" ref={root} role="list">
     <span role="status" className="fk-sr">{message}</span>
-    {active?.destination && <div className="fk-tree-line" style={{ top: active.slot * pitch }} />}
+    {active?.destination && <motion.div className="fk-tree-line" initial={false} transition={transition}
+      animate={{ left: magnetic ? level * 18 : 0, top: active.slot * pitch }} />}
     {rows.map((row, i) => {
       const { item, depth, parent, index } = row;
-      const held = active?.source === i;
-      const moving = active && i >= active.source && i < active.end;
+      const held = active && source === i;
+      const moving = active && i >= source && i < end;
+      const folded = collapsed.has(item.id) && !opened?.includes(item.id);
       const siblings = parent?.children ?? items;
-      const gap = active?.destination && !reduced ? (i < active.slot ? -4 : 4) : 0;
-      return <motion.div key={item.id} role="listitem" layout={reduced ? false : "position"}
-        className="fk-branch" data-target={active?.destination?.parent === item}
-        style={{ paddingLeft: depth * 18, height: pitch, zIndex: moving ? 2 : 0 }}
-        initial={false} animate={{ y: moving ? active.offset : gap, opacity: moving ? .78 : 1 }}
-        transition={moving ? { duration: 0 } : transition}>
+      const gap = active?.destination && !reduced ? (i < active.slot ? -1 : 1) *
+        (magnetic ? Math.max(0, 13 - 6 * Math.abs(i + .5 - active.slot)) : 4) : 0;
+      const lifted = moving && tactile;
+      return <motion.div key={item.id} role="listitem" layout={reduced || moving ? false : "position"}
+        className="fk-branch" data-target={destination?.parent === item} data-lifted={!!lifted}
+        style={{ paddingLeft: depth * 18, height: pitch, zIndex: moving ? 2 : 0,
+          originX: lifted ? active.anchor : .5, originY: lifted ? .5 + source - i : .5 }}
+        initial={false} animate={{
+          y: moving ? active.offset + active.shift : gap,
+          x: lifted && destination ? (level - rows[source].depth) * 18 : 0,
+          rotate: lifted ? (.5 - active.anchor) * 2.4 : 0,
+          scale: lifted ? 1.02 : 1, opacity: moving ? magnetic ? .92 : .78 : 1,
+        }}
+        transition={moving ? { ...transition, y: { duration: 0 } } : transition}>
         <button type="button" aria-label={`移动 ${item.label}`}
           onPointerDown={e => {
             if (!e.isPrimary || e.button !== 0 || active) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            setDrag({ pointer: e.pointerId, start: e.clientY, source: i, snapshot: rows, end: subtreeEnd(i),
-              offset: 0, slot: -1, destination: null });
+            const box = root.current!.getBoundingClientRect();
+            setDrag({ pointer: e.pointerId, start: e.clientY, startX: e.clientX, source: item, snapshot: base,
+              top: box.top + i * pitch, anchor: (e.clientX - box.left) / box.width, shift: 0, lastX: e.clientX,
+              offset: 0, slot: -1, destination: null, opened: [] });
           }}
           onPointerMove={e => {
             if (held && active.pointer === e.pointerId)
-              setDrag({ ...active, ...preview(e.clientX, e.clientY) });
+              setDrag({ ...active, ...preview(e.clientX, e.clientY), lastX: e.clientX });
           }}
           onPointerUp={e => {
             if (!held || active.pointer !== e.pointerId) return;
-            const { destination } = preview(e.clientX, e.clientY);
+            // Opening a group under a stationary pointer must not change the proposed drop.
+            const stationary = active.opened.length && active.lastX === e.clientX && active.offset === e.clientY - active.start;
+            const { destination } = stationary ? active : preview(e.clientX, e.clientY);
             setDrag(null);
-            if (destination && Math.abs(e.clientY - active.start) > 4) commit(row, destination);
+            if (destination && (Math.abs(e.clientY - active.start) > 4 ||
+              magnetic && Math.abs(e.clientX - active.startX) >= 24)) commit(row, destination);
           }}
+          onPointerCancel={e => { if (active?.pointer === e.pointerId) setDrag(null); }}
           onLostPointerCapture={e => { if (active?.pointer === e.pointerId) setDrag(null); }}
           onKeyDown={e => {
             if (active || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
@@ -140,14 +200,16 @@ export function SortableTree({ items, onChange, collapse }: {
             }
           }}>⠿</button>
         {collapse && item.children ? <button type="button" className="fk-branch-toggle"
-          disabled={!!active} aria-expanded={!collapsed.has(item.id)}
-          aria-label={`${collapsed.has(item.id) ? "展开" : "收起"} ${item.label}`}
+          disabled={!!active} aria-expanded={!folded}
+          aria-label={`${folded ? "展开" : "收起"} ${item.label}`}
           onClick={() => toggle(item.id)}>
           <motion.span aria-hidden initial={false} transition={transition}
-            animate={{ rotate: collapsed.has(item.id) ? -90 : 0 }}>▾</motion.span>
+            animate={{ rotate: folded ? -90 : 0 }}>▾</motion.span>
         </button> : <span aria-hidden>{item.children ? "▾" : "♪"}</span>}
         <span>{item.label}</span>
-        {collapse && item.children && <small aria-hidden>{item.children.length}</small>}
+        {held && magnetic && destination
+          ? <small className="fk-tree-drop" aria-hidden>→ {destination.parent?.label ?? "根目录"}</small>
+          : collapse && item.children && <small aria-hidden>{item.children.length}</small>}
       </motion.div>;
     })}
   </div>;

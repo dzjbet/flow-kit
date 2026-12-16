@@ -57,14 +57,14 @@ function MiniPlayer() {
   </div>;
 }
 
-function Playlists() {
+function Playlists({ enhanced }: { enhanced: boolean }) {
   const [collapsed, fold] = useState<string[]>([]);
   const [items, set] = useState<TreeItem[]>([
     { id: "a", label: "通勤", children: [{ id: "1", label: "Afterglow" }, { id: "2", label: "Blue Hour" }] },
     { id: "b", label: "夜晚", children: [{ id: "3", label: "Night Drive" }] },
     { id: "4", label: "Soft Focus" },
   ]);
-  return <div className="demo-card"><SortableTree items={items} onChange={set}
+  return <div className="demo-card tree-demo"><SortableTree magnetic={enhanced} items={items} onChange={set}
     collapse={{ ids: collapsed, onChange: fold }} /></div>;
 }
 
@@ -90,13 +90,15 @@ export const advanced = [
   },
   {
     id: "tree", name: "嵌套拖拽", api: "SortableTree", icon: ListTree, example: Playlists,
-    detail: "点箭头折叠歌单，抓住分组整组移动。拖到折叠组中央，松手后展开查看。",
-    hint: "拖手柄到分组中央移入 · ↑ ↓ 排序 · ← 移出 · → 移入上一组",
-    code: `const [items, set] = useState<import("@flow-kit/react").TreeItem[]>([
-    { id: "a", label: "通勤", children: [] }, { id: "b", label: "Afterglow" }
+    compare: ["标准", "磁吸层级"],
+    detail: "收起「通勤」，拖一首歌到组名上停留片刻。试试横向拖动「Soft Focus」改变层级。",
+    hint: "向右移入上组 · 向左移出 · 方向键调整 · Esc 取消并还原折叠状态",
+    code: (enhanced: boolean) => `const [items, set] = useState<import("@flow-kit/react").TreeItem[]>([
+    { id: "a", label: "通勤", children: [{ id: "1", label: "Afterglow" }] },
+    { id: "b", label: "Soft Focus" }
   ]);
   const [ids, fold] = useState<string[]>([]);
-  return <SortableTree items={items} onChange={set} collapse={{ ids, onChange: fold }} />;`,
+  return <SortableTree${enhanced ? " magnetic" : ""} items={items} onChange={set} collapse={{ ids, onChange: fold }} />;`,
   },
   {
     id: "panel", name: "磁吸浮动面板", api: "FloatingPanel", icon: Move, example: MiniPlayer,

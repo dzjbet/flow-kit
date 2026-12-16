@@ -92,6 +92,46 @@ test("floating panel docks and cancels to its last edge", async ({ page }) => {
   await expect.poll(async () => (await button.boundingBox())!.x).toBeCloseTo(dock.x, 0);
 });
 
+test("hover opens a temporary group, Escape restores it, and a drop can target a revealed child", async ({ page }) => {
+  await page.goto("/#tree");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("收起 通勤").click();
+  for (const cancel of [true, false]) {
+    await button("移动 Soft Focus").hover();
+    await page.mouse.down();
+    const group = (await button("移动 通勤").boundingBox())!;
+    await page.mouse.move(group.x + 18, group.y + 21, { steps: 8 });
+    await expect(button("移动 Blue Hour")).toBeVisible();
+    if (cancel) await page.keyboard.press("Escape");
+    else {
+      const child = (await button("移动 Blue Hour").boundingBox())!;
+      await page.mouse.move(child.x + 18, child.y + 10);
+    }
+    await page.mouse.up();
+    if (cancel) {
+      await expect(button("展开 通勤")).toBeVisible();
+      await expect(button("移动 Blue Hour")).toHaveCount(0);
+    }
+  }
+  await expect(page.locator(".fk-branch > span:last-of-type")).toHaveText(
+    ["通勤", "Afterglow", "Soft Focus", "Blue Hour", "夜晚", "Night Drive"]);
+});
+
+test("horizontal drag changes one tree level only after release", async ({ page }) => {
+  await page.goto("/#tree");
+  const grip = page.getByRole("button", { name: "移动 Soft Focus" });
+  const row = page.locator(".fk-branch").filter({ has: grip });
+  for (const direction of [1, -1]) {
+    await grip.hover();
+    const box = (await grip.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(box.x + 18 + direction * 30, box.y + 21, { steps: 5 });
+    await expect(row).toHaveCSS("padding-left", direction > 0 ? "0px" : "18px");
+    await page.mouse.up();
+    await expect(row).toHaveCSS("padding-left", direction > 0 ? "18px" : "0px");
+  }
+});
+
 test("tree blocks cycles, moves between groups and outdents", async ({ page }) => {
   await page.goto("/#tree");
   const grip = (name: string) => page.getByRole("button", { name: `移动 ${name}` });
