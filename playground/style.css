@@ -406,6 +406,7 @@ h1 code {
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+.fk-artwork .cover { width: 100% }
 .cover {
   width: 46px;
   aspect-ratio: 1;

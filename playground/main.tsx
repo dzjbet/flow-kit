@@ -27,6 +27,7 @@ import {
 } from "../packages";
 import { demos as original } from "./demos";
 import { common } from "./common";
+import { advanced } from "./advanced";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
@@ -34,6 +35,7 @@ import "./style.css";
 
 const groups = [
   { title: "输入与数据", items: common },
+  { title: "空间与手势", items: advanced },
   { title: "布局与导航", items: original.slice(0, 3) },
   { title: "控件与反馈", items: original.slice(3, 6) },
   { title: "手势与惯性", items: original.slice(6, 9) },

@@ -19,6 +19,7 @@ export { ToastStack } from "./toast.js";
 export { FlowSelect } from "./select.js";
 export { FlowInput } from "./input.js";
 export { FlowTable, type FlowColumn } from "./table.js";
+export { FlowCard } from "./card.js";
 export * from "./motion.js";
 
 type ShiftProps = {
