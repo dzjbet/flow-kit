@@ -278,10 +278,11 @@ function Laboratory({
   }, []);
   const demo = demos.find((d) => d.id === id)!;
   const Example = demo.example;
+  const composite = "component" in demo ? demo.component : undefined;
   const source = `"use client";
-import { useState } from "react";
-import { FlowProvider, themeStyle, ${demo.api} } from "@flow-kit/react";
+import { FlowProvider, themeStyle${composite ? "" : `, ${demo.api}`} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
+${composite ?? `import { useState } from "react";`}
 
 function Example() {
   ${typeof demo.code === "function" ? demo.code(enhanced, indicator) : demo.code}

@@ -1,5 +1,35 @@
 import { test, expect } from "@playwright/test";
 
+test("form captures accepted values, locks during save and retries the same draft", async ({ page }) => {
+  await page.goto("/#form");
+  const form = page.getByRole("form", { name: "播放方案" });
+  const title = form.getByRole("textbox");
+  const quality = form.getByRole("combobox");
+  const fade = form.getByRole("slider");
+  const toggle = form.getByRole("switch");
+  const submit = form.getByRole("button", { name: "保存方案" });
+  await title.fill("");
+  await submit.click();
+  await expect(title).toBeFocused();
+  await title.fill("通勤");
+  await quality.press("a");
+  await expect(quality).toHaveText("FLAC · 无损");
+  await quality.press("Enter");
+  await toggle.click();
+  await fade.press("ArrowRight");
+  await expect(fade).toHaveAttribute("aria-valuetext", "6 秒");
+  await form.getByRole("checkbox").check();
+  await submit.click();
+  for (const control of [title, quality, fade, toggle, submit]) await expect(control).toBeDisabled();
+  await expect(form.getByRole("status")).toContainText("保存失败");
+  await expect(title).toHaveValue("通勤");
+  await form.getByText("重试", { exact: true }).click();
+  await expect(form.getByRole("status")).toContainText("通勤 · aac · 6s · 单曲");
+  await form.getByText("重置方案").click();
+  await expect(toggle).toBeChecked();
+  await expect(title).toHaveValue("夜间收听");
+});
+
 test("free slider retains near-mark input and changing the mode never commits", async ({ page }) => {
   await page.goto("/#slider");
   await page.getByText("自由", { exact: true }).click();

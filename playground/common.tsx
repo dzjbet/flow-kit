@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { Table2, TextCursorInput } from "lucide-react";
+import { Table2, TextCursorInput, SlidersHorizontal } from "lucide-react";
+import { Preferences } from "./preferences";
+import preferencesSource from "./preferences.tsx?raw";
 import { FlowInput, FlowTable } from "../packages";
 
 function PlaylistName({ enhanced }: { enhanced: boolean }) {
@@ -55,6 +57,14 @@ function Library() {
 }
 
 export const common = [
+  {
+    id: "form", name: "组合表单", api: "Preferences", icon: SlidersHorizontal,
+    example: () => <div className="demo-card"><Preferences /></div>,
+    detail: "五个控件组成一份播放方案。提交时读取原生表单值，失败后保留草稿。",
+    hint: "勾选失败模拟 → 保存 → 重试 · 在下拉框输入 A 或 F 定位",
+    component: preferencesSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: "return <Preferences />;",
+  },
   {
     id: "input", name: "浮动输入框", api: "FlowInput", icon: TextCursorInput,
     example: PlaylistName, detail: "聚焦时标签上移，清空后保留输入焦点。",
