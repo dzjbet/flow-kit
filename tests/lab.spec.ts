@@ -4,6 +4,8 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await page.goto("/");
   await page.getByRole("button", { name: "流动下拉框" }).click();
   const select = page.getByRole("combobox");
+  const position = () => select.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+  const top = await position();
   await select.click();
   const speaker = page.getByRole("option", { name: "客厅音响" });
   const highlight = page.locator(".fk-options > .fk-selection");
@@ -12,6 +14,7 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await speaker.hover({ position: { x: 25, y: 35 } });
   await expect.poll(async () => (await highlight.boundingBox())!.y - (await speaker.boundingBox())!.y).toBeGreaterThan(1);
   await expect(select).toHaveText("无线耳机");
+  expect(await position()).toBeCloseTo(top, 0);
   await select.press("ArrowDown");
   await expect(page.getByRole("option", { selected: true })).toHaveText(/无线耳机/);
   await select.press("Escape");
@@ -22,6 +25,8 @@ test("select previews separately from the committed choice", async ({ page }) =>
   await expect(select).toHaveText("书房音箱");
   await select.click();
   await page.getByRole("option", { name: "客厅音响" }).click();
+  await expect(select).toHaveText("客厅音响");
+  await page.getByRole("button", { name: "原位展开" }).click();
   await expect(select).toHaveText("客厅音响");
 });
 

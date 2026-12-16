@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  FlowSelector,
   FlowSidebar, type SidebarMode,
   presets,
   defaults,
@@ -48,7 +49,7 @@ const groups = [
   { title: "手势与惯性", items: original.slice(6, 9) },
   { title: "浮层与提示", items: original.slice(9) },
 ];
-const demos = groups.flatMap(group => group.items);
+const demos = groups.flatMap<(typeof groups)[number]["items"][number]>(group => group.items);
 const controls = [
   ["stiffness", "刚度", 100, 800, 10],
   ["damping", "阻尼", 10, 70, 1],
@@ -237,6 +238,8 @@ function Laboratory({
   const [id, setId] = useState(() => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort");
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
+  const [variants, setVariants] = useState<Record<string, boolean>>({});
+  const enhanced = variants[id] ?? true;
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
   useEffect(() => {
     const query = matchMedia("(max-width: 1100px)");
@@ -252,7 +255,7 @@ import { FlowProvider, themeStyle, ${demo.api} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 
 function Example() {
-  ${demo.code}
+  ${typeof demo.code === "function" ? demo.code(enhanced) : demo.code}
 }
 
 export default function Demo() {
@@ -314,6 +317,10 @@ export default function Demo() {
             <code>{demo.api}</code>
           </h1>
           <p>{demo.detail}</p>
+          {"compare" in demo && demo.compare && <FlowProvider config={config}>
+            <FlowSelector label="交互对比" items={demo.compare} value={enhanced ? 1 : 0}
+              onChange={index => setVariants({ ...variants, [id]: index === 1 })} />
+          </FlowProvider>}
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
         <div className="bench">
@@ -342,7 +349,7 @@ export default function Demo() {
             </header>
             <div className="canvas" hidden={code}>
               <FlowProvider config={config}>
-                <Example key={id + version} />
+                <Example key={id + version} enhanced={enhanced} />
               </FlowProvider>
             </div>
             {code ? (

@@ -279,11 +279,11 @@ function AlbumDialog() {
   </div>;
 }
 
-function OutputDevice() {
+function OutputDevice({ enhanced }: { enhanced: boolean }) {
   const [value, set] = useState(1);
-  return <div className="demo-card">
+  return <div className="demo-card" style={{ marginBottom: enhanced ? 140 : 0 }}>
     <h3>播放设备</h3>
-    <FlowSelect label="播放设备" value={value} onChange={set}
+    <FlowSelect floating={enhanced} label="播放设备" value={value} onChange={set}
       items={["内置扬声器", "无线耳机", "客厅音响", "书房音箱"]} />
   </div>;
 }
@@ -406,10 +406,11 @@ export const demos = [
   },
   {
     id: "select", name: "流动下拉框", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
-    detail: "在原位展开设备列表，滑动高亮跟随指针，勾选标记保留当前设备。",
+    detail: "试试原位展开与浮层菜单。鼠标滑过时高亮跟随，勾选只标记已选设备。",
     hint: "用 ↑ ↓ 浏览，Enter 选中，Esc 放弃选择",
-    code: `const [value, set] = useState(1);
-  return <FlowSelect label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响"]}
+    compare: ["原位展开", "浮层跟随"],
+    code: (enhanced: boolean) => `const [value, set] = useState(1);
+  return <FlowSelect${enhanced ? " floating" : ""} label="播放设备" items={["内置扬声器", "无线耳机", "客厅音响", "书房音箱"]}
     value={value} onChange={set} />;`,
   },
 ];

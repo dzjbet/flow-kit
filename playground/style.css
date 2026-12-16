@@ -266,6 +266,8 @@ main {
 .heading {
   margin-bottom: 26px;
 }
+.heading .fk-selector { margin-top: 12px; max-width: 240px; font-size: 13px; background: var(--paper); border-radius: 10px }
+.heading .fk-selector button { min-height: 34px }
 h1 {
   flex-wrap: wrap;
   font-size: 28px;
