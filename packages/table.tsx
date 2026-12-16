@@ -25,6 +25,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     ids: readonly string[];
     label: (row: T) => string;
     selectAll?: boolean;
+    track?: boolean;
     disabled?: (row: T) => boolean;
     onChange: (ids: string[]) => void;
   };
@@ -41,8 +42,12 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
   const selected = new Set(selection?.ids);
   const eligible = selection?.selectAll ? visible.filter(row => !selection.disabled?.(row)).map(rowKey) : [];
   const count = eligible.filter(id => selected.has(id)).length;
+  const track = selection?.track;
+  const lead = track && "stiffness" in transition
+    ? { ...transition, stiffness: transition.stiffness * 1.35, damping: transition.damping * 1.16 }
+    : transition;
   return <>
-  <div className="fk-table" data-compact={compact} data-selectable={!!selection}>
+  <div className="fk-table" data-compact={compact} data-selectable={!!selection} data-track={track}>
     <table aria-label={label}>
       <thead><tr>
         {selection && <th scope="col" aria-label="选择">
@@ -75,8 +80,10 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
           const id = rowKey(row);
           const checked = selected.has(id);
           return <motion.tr key={id} layout={reduced ? false : "position"}
-            transition={transition} data-selected={checked}>
+            transition={checked ? lead : transition} data-selected={checked}>
             {selection && <td>
+              {track && <motion.i className="fk-row-mark" aria-hidden initial={false}
+                animate={{ scaleY: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={lead} />}
               <input type="checkbox" aria-label={selection.label(row)} checked={checked} disabled={selection.disabled?.(row)}
                 onChange={() => selection.onChange(checked
                   ? selection.ids.filter(key => key !== id) : [...selection.ids, id])} />

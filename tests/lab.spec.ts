@@ -389,6 +389,12 @@ test("basic table keeps the selected song when sorting without loading the libra
   await page.getByLabel("Tides").check();
   await page.getByRole("button", { name: /播放次数/ }).click();
   await expect(page.locator("tbody tr").first()).toContainText("Tides");
+  await page.getByText("舒展", { exact: true }).click();
+  await page.getByText("标准", { exact: true }).click();
+  await expect(page.getByText("舒展", { exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByText("选中跟随", { exact: true }).click();
+  await page.getByRole("button", { name: /播放次数/ }).click();
+  await expect(page.locator("tbody tr").last()).toContainText("Tides");
   await expect(page.getByLabel("Tides")).toBeChecked();
   await expect(page.getByRole("button", { name: "生成歌单" })).toHaveCount(0);
 });

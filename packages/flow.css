@@ -348,6 +348,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-table [data-number=true] { text-align: right; font-variant-numeric: tabular-nums }
 .fk-table tbody tr:hover { background: color-mix(in srgb, var(--fk-soft) 55%, transparent) }
 .fk-table tbody tr[data-selected=true] { background: var(--fk-soft) }
+.fk-table[data-track=true] tbody tr[data-selected=true] { position: relative; z-index: 2 }
+.fk-row-mark {
+  position: absolute; inset: 15% auto 15% 0; width: 3px;
+  background: var(--fk-color); border-radius: 0 3px 3px 0; pointer-events: none;
+}
 .fk-input {
   display: flex;
   align-items: center;
