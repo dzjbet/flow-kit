@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-for (const engine of ["原生 CSS", "Motion"]) {
-  test(`${engine} drag preview, escape and keyboard`, async ({ page }) => {
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`${reducedMotion} drag preview, escape and keyboard`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
     await page.goto("/");
-    await page.getByRole("button", { name: engine, exact: true }).click();
     const grip = page.getByRole("button", { name: "移动 Afterglow" });
     const order = page.locator(".track strong");
     for (const cancel of [true, false]) {
@@ -47,7 +47,8 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await button("空间展开").click();
   await button("无损音质").click();
   await expect(button("离线收听")).toHaveAttribute("aria-expanded", "false");
-  await button("原生 CSS").click();
+  await button("恢复默认参数").click();
+  await expect(page.getByLabel("刚度")).toHaveValue("390");
   await expect(button("无损音质")).toHaveAttribute("aria-expanded", "true");
   await button("分段选择").click();
   await button("无损").click();

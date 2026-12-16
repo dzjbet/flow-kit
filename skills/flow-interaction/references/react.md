@@ -5,7 +5,7 @@
 在应用入口引入 `@flow-kit/react/style.css`。使用 `FlowProvider` 注入 `config`；
 通过 `--flow-accent`、`--flow-soft`、`--flow-surface` 和 `--flow-border` 覆盖颜色。
 
-使用 `presets.B` 和 `engine: "motion"` 起步。对照时只改变 `engine` 为 `"css"`。
+使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。
 
 组件均由宿主管理最终业务状态。`FlowSelector` 接索引，`FlowSwitch`、`FlowDisclosure`

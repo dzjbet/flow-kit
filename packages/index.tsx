@@ -12,7 +12,7 @@ import {
   type CSSProperties,
 } from "react";
 import { motion } from "motion/react";
-import { cssTiming, defaults, moveItem, type FlowConfig } from "./motion.js";
+import { moveItem, type FlowConfig } from "./motion.js";
 export * from "./motion.js";
 
 const preference =
@@ -52,14 +52,11 @@ function useFlow() {
       "Place FlowKit components inside <FlowProvider config={defaults}>.",
     );
   const { config, reduced } = context;
-  const { engine, ...spring } = config;
   return {
-    native: engine === "css",
     reduced,
-    timing: cssTiming(config).timing,
     transition: reduced
       ? { duration: 0 }
-      : { type: "spring" as const, ...spring },
+      : { type: "spring" as const, ...config },
   };
 }
 
@@ -84,22 +81,8 @@ function Shift({
   style,
   inline,
 }: ShiftProps) {
-  const { native, reduced, timing, transition } = useFlow();
-  const Element = inline ? "span" : "div";
+  const { transition } = useFlow();
   const Animated = inline ? motion.span : motion.div;
-  if (native)
-    return (
-      <Element
-        className={className}
-        style={{
-          ...style,
-          transform: `translate(${x},${typeof y === "number" ? `${y}px` : y}) scale(${scale})`,
-          transition: direct || reduced ? "none" : `transform ${timing}`,
-        }}
-      >
-        {children}
-      </Element>
-    );
   return (
     <Animated
       className={className}
@@ -187,8 +170,7 @@ export function FlowDisclosure({
   onChange: (open: boolean) => void;
 }) {
   const id = useId();
-  const { native, reduced, timing, transition } = useFlow();
-  const content = <div className="fk-content">{children}</div>;
+  const { transition } = useFlow();
   return (
     <section className="fk-disclosure">
       <button
@@ -200,28 +182,17 @@ export function FlowDisclosure({
         {title}
         <span aria-hidden="true" />
       </button>
-      <div id={id} inert={!open} aria-hidden={!open}>
-        {native ? (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateRows: open ? "1fr" : "0fr",
-              transition: reduced ? "none" : `grid-template-rows ${timing}`,
-            }}
-          >
-            {content}
-          </div>
-        ) : (
-          <motion.div
-            initial={false}
-            animate={{ height: open ? "auto" : 0 }}
-            transition={transition}
-            style={{ overflow: "hidden" }}
-          >
-            {content}
-          </motion.div>
-        )}
-      </div>
+      <motion.div
+        id={id}
+        inert={!open}
+        aria-hidden={!open}
+        initial={false}
+        animate={{ height: open ? "auto" : 0 }}
+        transition={transition}
+        style={{ overflow: "hidden" }}
+      >
+        <div className="fk-content">{children}</div>
+      </motion.div>
     </section>
   );
 }
@@ -294,11 +265,11 @@ export function SortableList<T>({
 }) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [message, setMessage] = useState("");
-  const { reduced, native } = useFlow();
+  const { reduced } = useFlow();
   const list = useRef<HTMLDivElement>(null);
   const help = useId();
   const keys = JSON.stringify(items.map(itemKey));
-  useEffect(() => setDrag(null), [keys, pitch, native]);
+  useEffect(() => setDrag(null), [keys, pitch]);
   useEffect(() => {
     if (!drag) return;
     const cancel = () => setDrag(null);

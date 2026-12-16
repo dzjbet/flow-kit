@@ -94,9 +94,7 @@ svg {
 .top nav,
 .top a,
 .catalog button,
-.heading,
 h1,
-.engine,
 .stage header,
 .stage header button,
 .stage footer,
@@ -246,9 +244,6 @@ main {
   min-width: 0;
 }
 .heading {
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
   margin-bottom: 26px;
 }
 h1 {
@@ -265,25 +260,6 @@ h1 code {
 .docs p {
   color: var(--muted);
   margin-top: 7px;
-}
-.engine {
-  padding: 4px;
-  gap: 3px;
-  background: color-mix(in srgb, var(--line) 70%, var(--bg));
-  border-radius: 11px;
-  font-size: 13px;
-  font-weight: 550;
-}
-.engine button {
-  border-radius: 8px;
-  min-width: 86px;
-  padding: 7px 12px;
-  color: var(--muted);
-}
-.engine button[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--paper);
-  box-shadow: 0 1px 4px #17133b16;
 }
 .bench {
   display: grid;
@@ -835,7 +811,6 @@ pre {
     padding: 16px 14px;
   }
   .heading {
-    gap: 14px;
     margin-bottom: 15px;
   }
   .heading h1 {
@@ -843,12 +818,6 @@ pre {
   }
   .heading p {
     font-size: 13px;
-  }
-  .engine {
-    width: 100%;
-  }
-  .engine button {
-    flex: 1;
   }
   .stage header {
     height: 50px;

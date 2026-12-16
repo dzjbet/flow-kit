@@ -2,7 +2,7 @@
 
 [English](README.en.md) · 交互动效实验室、React 组件和可独立使用的 OpenCode Skill。
 
-在同一组控件上切换 CSS 和 Motion，保留当前选项与排序。先试 A 克制、B 丝滑、C 弹性，再调刚度、阻尼和质量。点「代码」复制带当前参数的最小可运行示例，点「复制配置」只取 JSON。
+体验 Motion 物理弹簧：先试 A 克制、B 丝滑（默认）、C 弹性，再调刚度、阻尼和质量。点「代码」复制带当前参数的最小可运行示例，点「复制配置」只取 JSON。
 
 ## 跑起来
 
@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-打开 http://127.0.0.1:4319/ 。主题、引擎和物理参数保存在当前浏览器。示例数据只用于本次体验；切换组件或点击「重置」还原示例，右侧复位按钮仅重置手感。
+打开 http://127.0.0.1:4319/ 。主题和物理参数保存在当前浏览器。示例数据只用于本次体验；切换组件或点击「重置」还原示例，右侧复位按钮仅重置手感。
 
 | 试什么 | 怎么看手感 |
 | --- | --- |
@@ -24,7 +24,7 @@ npm run dev
 | 空间展开 | 连续切换两个问题，观察相邻区域让位 |
 | 弹性开关、按压按钮 | 在松手前移开指针，再用键盘切换 |
 
-Motion 使用物理弹簧，CSS 用固定时长与三次贝塞尔曲线近似。图表显示从静止出发的前 800ms 理论响应，并非设备帧率或手势速度实测。引擎切换针对预览控件，实验室导航本身使用 Motion。系统减少动态效果优先。
+图表显示从静止出发的前 800ms 理论响应，并非设备帧率或手势速度实测。系统减少动态效果优先。
 
 ## 在其他 React 项目里使用
 
@@ -49,7 +49,7 @@ import "@flow-kit/react/style.css";
 export function Quality() {
   const [value, setValue] = useState(1);
   return (
-    <FlowProvider config={{ engine: "motion", ...presets.B }}>
+    <FlowProvider config={presets.B}>
       <FlowSelector label="音质" items={["标准", "高清", "无损"]}
         value={value} onChange={setValue} />
     </FlowProvider>

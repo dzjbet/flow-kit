@@ -22,7 +22,6 @@ import {
   FlowProvider,
   presets,
   defaults,
-  cssTiming,
   useReducedMotion,
   type FlowConfig,
 } from "../packages";
@@ -44,14 +43,15 @@ function initial() {
   try {
     const { config, dark } = JSON.parse(localStorage.getItem(key) || "{}");
     if (
-      !["css", "motion"].includes(config?.engine) ||
+      !config ||
       !controls.every(
         ([k, , min, max]) =>
           Number.isFinite(config[k]) && config[k] >= min && config[k] <= max,
       )
     )
       return fallback;
-    return { config: config as FlowConfig, dark: dark === true };
+    const { stiffness, damping, mass } = config as FlowConfig;
+    return { config: { stiffness, damping, mass }, dark: dark === true };
   } catch {
     return fallback;
   }
@@ -82,29 +82,16 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 function Curve({ config }: { config: FlowConfig }) {
-  const { engine, ...physics } = config;
-  const generator = spring({ ...physics, keyframes: [0, 1] });
-  const { duration, curve } = cssTiming(config);
-  const bezier = (t: number, a: number, b: number) =>
-    3 * t * (1 - t) ** 2 * a + 3 * t * t * (1 - t) * b + t ** 3;
-  const points = Array.from({ length: 161 }, (_, i) => {
-    const t = i / 160;
-    if (engine === "css")
-      return [
-        duration * bezier(t, curve[0], curve[2]),
-        bezier(t, curve[1], curve[3]),
-      ];
-    return [t * 800, generator.next(t * 800).value];
-  });
-  if (engine === "css") points.push([800, 1]);
-  const d = points
-    .map(([ms, v], i) => `${i ? "L" : "M"}${ms * 0.35} ${86 - v * 48}`)
-    .join(" ");
+  const generator = spring({ ...config, keyframes: [0, 1] });
+  const d = Array.from({ length: 161 }, (_, i) => {
+    const ms = i * 5;
+    return `${i ? "L" : "M"}${ms * 0.35} ${86 - generator.next(ms).value * 48}`;
+  }).join(" ");
   return (
     <div className="curve">
       <div>
         <Waves />
-        响应曲线<small>{engine === "css" ? "Bézier" : "Spring"}</small>
+        响应曲线<small>Spring</small>
       </div>
       <svg
         viewBox="0 0 280 96"
@@ -158,7 +145,7 @@ function Tuner({
         <button
           title="恢复默认参数"
           aria-label="恢复默认参数"
-          onClick={() => change({ ...defaults, engine: config.engine })}
+          onClick={() => change(defaults)}
         >
           <RotateCcw />
         </button>
@@ -170,7 +157,7 @@ function Tuner({
             <button
               key={m}
               aria-pressed={m === active}
-              onClick={() => change({ ...presets[m], engine: config.engine })}
+              onClick={() => change(presets[m])}
             >
               <b>{m}</b>
               {["克制", "丝滑", "弹性"][i]}
@@ -267,24 +254,11 @@ export default function Demo() {
       </nav>
       <main>
         <div className="heading">
-          <div>
-            <h1>
-              {demo.name}
-              <code>{demo.api}</code>
-            </h1>
-            <p>{demo.detail}</p>
-          </div>
-          <div className="engine" role="group" aria-label="动画引擎">
-            {(["css", "motion"] as const).map((engine) => (
-              <button
-                key={engine}
-                aria-pressed={engine === config.engine}
-                onClick={() => change({ ...config, engine })}
-              >
-                {engine === "css" ? "原生 CSS" : "Motion"}
-              </button>
-            ))}
-          </div>
+          <h1>
+            {demo.name}
+            <code>{demo.api}</code>
+          </h1>
+          <p>{demo.detail}</p>
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
         <div className="bench">
@@ -331,10 +305,7 @@ export default function Demo() {
         </div>
         <p className="explain">
           <Info />
-          {config.engine === "motion"
-            ? "Motion 使用物理弹簧。快速反向操作，感受速度如何衔接。"
-            : "原生 CSS 使用固定时长与贝塞尔曲线近似同一组参数。"}{" "}
-          切换引擎会保留示例状态。
+          试试在动画结束前反向操作，感受 Motion 弹簧如何衔接速度。
         </p>
       </main>
     </div>
