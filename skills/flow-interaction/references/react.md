@@ -7,6 +7,9 @@
 
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。
+组件默认按用途调校基础参数，`adaptive: false` 可统一；不要将 `componentPhysics` 的输出再次传入基础配置。
+使用宿主品牌或局部 `themeStyle`，强调色与错误、成功等状态颜色分开。仅主动切换整页外观时使用
+`changeTheme`。数据密集界面优先 `FlowSidebar` 的 `overlay` 模式，避免临时预览推动表格。
 
 组件均由宿主管理最终业务状态。`FlowSelector` 接索引，`FlowSwitch`、`FlowDisclosure`
 接布尔值，`FlowButton` 接点击处理函数。异步请求的禁用、提示和重试策略由宿主提供。
@@ -19,6 +22,9 @@
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
 
 `FlowInput` 原样回传字符串，保留中文输入法组合和光标位置，业务校验交给宿主。
+只有明确提交失败才递增 `rejection`。`FlowSelect` 可用 `floating`，键盘和悬停只预览候选项。
+`FlowSkeleton` 用于初次加载，实时行情不等占位结束；`FlowIconMorph` 跟随真实状态。
+`FlowDashboard` 按稳定 ID 管理短网格草稿；松手只修改草稿，由宿主保存或取消。
 `FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；适合短表，悬停不移动行。
 `SortableTree` 仅用于全局唯一 ID 的短树，宿主仍需验证分组规则。`SwipeActions` 滑开仅展示按钮。
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`

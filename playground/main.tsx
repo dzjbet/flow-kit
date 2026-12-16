@@ -399,7 +399,7 @@ export default function Demo() {
 }
 
 const install = `npm install motion
-npm install /path/to/flow-kit/flow-kit-react-0.3.0.tgz`;
+npm install /path/to/flow-kit/flow-kit-react-0.4.0.tgz`;
 function Docs({ rules }: { rules: boolean }) {
   return (
     <article className="docs">
@@ -427,8 +427,9 @@ function Docs({ rules }: { rules: boolean }) {
             在组件实验室调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
           </p>
           <p>
-            通过 --flow-accent、--flow-surface、--flow-border、--flow-soft
-            适配项目配色。排序列表按等高行设计，由调用方保存最终顺序。
+            右上角调色盘可切换主题、强调色和侧栏模式。复制示例会带上当前主题和物理参数。
+            已有品牌色的项目可以去掉 themeStyle 外层，使用 --flow-accent、--flow-surface、
+            --flow-border、--flow-soft 适配。排序列表按等高行设计，由调用方保存最终顺序。
           </p>
         </>
       )}
@@ -466,7 +467,7 @@ function App() {
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
-          FlowKit<small>v0.3</small>
+          FlowKit<small>v0.4</small>
         </div>
         <nav>
           {["组件实验室", "接入指南", "交互规范"].map((name, i) => (

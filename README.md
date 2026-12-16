@@ -67,7 +67,7 @@ React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.3.0.tgz
+npm install motion@12 /path/to/flow-kit/flow-kit-react-0.4.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
