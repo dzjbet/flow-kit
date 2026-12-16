@@ -100,7 +100,7 @@ export const feedback = [
   </button>;`,
   },
   {
-    id: "skeleton", name: "智能骨架屏", api: "FlowSkeleton", icon: Loader, example: Loading,
+    id: "skeleton", name: "骨架屏", api: "FlowSkeleton", icon: Loader, example: Loading,
     detail: "超过 120ms 才显示占位，出现后至少保留 380ms，失败立即提示。",
     hint: "分别模拟快、慢和失败响应 · 可以中途重试",
     code: `const [loading, set] = useState(false);

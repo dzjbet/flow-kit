@@ -63,7 +63,7 @@ export const data = [
     options={[{id:"mira", label:"Mira Lane"}, {id:"theo", label:"Theo Vale"}]} />;`,
   },
   {
-    id: "filters", name: "组合筛选", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
+    id: "filters", name: "筛选器", api: "FlowFilters", icon: SlidersHorizontal, example: Filters,
     detail: "点选多个风格，计数立即更新。勾选位置提前保留，连续操作时按钮不跳动。",
     hint: "重复点按取消 · 空格切换 · 清除筛选恢复全部",
     code: `const [ids, set] = useState<string[]>([]);
@@ -83,7 +83,7 @@ export const data = [
   </>;`,
   },
   {
-    id: "pagination", name: "弹性分页", api: "FlowPagination", icon: PanelsTopLeft, example: Pages,
+    id: "pagination", name: "分页", api: "FlowPagination", icon: PanelsTopLeft, example: Pages,
     detail: "始终只显示最多五个连续页码，选中块跟随当前页拉伸。",
     hint: "连续翻页 · ← → 切换 · Home / End 直达首尾",
     code: `const [page, set] = useState(1);

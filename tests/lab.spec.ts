@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("select previews separately from the committed choice", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "流动下拉框" }).click();
+  await page.getByRole("button", { name: "下拉选择" }).click();
   const select = page.getByRole("combobox");
   const position = () => select.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
   const top = await position();
@@ -32,7 +32,7 @@ test("select previews separately from the committed choice", async ({ page }) =>
 
 test("dialog returns focus to trigger after Escape and backdrop", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "空间弹窗" }).click();
+  await page.getByRole("button", { name: "弹窗" }).click();
   const trigger = page.getByRole("button", { name: "详情" });
   const dialog = page.getByRole("dialog", { name: "曲目信息" });
   for (const escape of [true, false]) {
@@ -51,7 +51,7 @@ test("dialog returns focus to trigger after Escape and backdrop", async ({ page 
 
 test("toast swipes out only the targeted message", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "灵动通知" }).click();
+  await page.getByRole("button", { name: "消息通知" }).click();
   const add = page.getByRole("button", { name: "模拟切歌" });
   await add.click();
   await add.click();
@@ -75,6 +75,7 @@ test("toast swipes out only the targeted message", async ({ page }) => {
 
 test("sheet expands, drags down and dismisses", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "弹窗" }).click();
   await page.getByRole("button", { name: "底部抽屉" }).click();
   await page.getByRole("button", { name: "查看队列" }).click();
   const modal = page.getByRole("dialog");
@@ -112,7 +113,7 @@ test("sheet stretches past the top and a held return does not toggle it", async 
 
 test("slider snaps pointer but allows single keyboard steps", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "磁吸滑块" }).click();
+  await page.getByRole("button", { name: "滑块" }).click();
   const slider = page.getByRole("slider", { name: "耳机音量" });
   const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + box.width * .65, box.y + 20);
@@ -132,7 +133,7 @@ test("slider snaps pointer but allows single keyboard steps", async ({ page }) =
 
 test("wheel snaps, cancels and respects bounds", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "惯性滚轮" }).click();
+  await page.getByRole("button", { name: "滚轮" }).click();
   const wheel = page.getByRole("spinbutton");
   const box = (await wheel.boundingBox())!;
   await page.mouse.move(box.x + 60, box.y + 105);
@@ -344,43 +345,80 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await expect(page.getByLabel("刚度")).toHaveValue("310");
   await button("代码").click();
   await expect(page.locator("pre")).toContainText("310");
-  await button("流动导航").click();
+  await button("选择器").click();
   for (const item of ["电台", "专辑", "我的收藏"]) await button(item).click();
   await expect(button("我的收藏")).toHaveAttribute("aria-pressed", "true");
-  await button("空间展开").click();
+  await button("折叠面板").click();
   await button("无损音质").click();
   await expect(button("离线收听")).toHaveAttribute("aria-expanded", "false");
   await button("恢复默认参数").click();
   await expect(page.getByLabel("刚度")).toHaveValue("390");
   await expect(button("无损音质")).toHaveAttribute("aria-expanded", "true");
+  await button("选择器").click();
   await button("分段选择").click();
   await button("无损").click();
   await expect(page.locator(".quality")).toContainText("96 kHz");
-  await button("弹性开关").click();
+  await button("开关").click();
   const toggle = page.getByRole("switch", { name: "自动播放" });
   await toggle.click();
   await expect(toggle).not.toBeChecked();
-  await button("按压按钮").click();
+  await button("按钮").click();
   await button("加入收藏").click();
   await expect(button("已收藏")).toBeVisible();
+  await button("设计规范").click();
   await button("交互规范").click();
   await expect(page.locator("article")).toContainText("flow-interaction");
+});
+
+test("deep links select the parent entry and switching usage updates the open code view", async ({ page }) => {
+  await page.goto("/#tree");
+  const parent = page.getByRole("button", { name: "拖拽排序", exact: true });
+  await expect(parent).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "代码", exact: true }).click();
+  await expect(page.locator("pre")).toContainText("<SortableTree");
+  await page.getByRole("button", { name: "列表排序" }).press("Enter");
+  await expect(page.locator("pre")).toContainText("<SortableList");
+  await page.goBack();
+  await expect(page.locator("pre")).toContainText("<SortableTree");
+  await expect(parent).toHaveAttribute("aria-pressed", "true");
+});
+
+test("basic table keeps the selected song when sorting without loading the library", async ({ page }) => {
+  await page.goto("/#basic-table");
+  await page.getByLabel("Tides").check();
+  await page.getByRole("button", { name: /播放次数/ }).click();
+  await expect(page.locator("tbody tr").first()).toContainText("Tides");
+  await expect(page.getByLabel("Tides")).toBeChecked();
+  await expect(page.getByRole("button", { name: "生成歌单" })).toHaveCount(0);
 });
 
 test("new demos fit a narrow screen and expose matching code", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto("/");
   const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
-  await expect(catalog.first()).toBeVisible();
-  const count = await catalog.count();
-  expect(count).toBe(33);
-  for (let i = 0; i < count; i++) {
-    await catalog.nth(i).click();
-    const api = await page.locator("h1 code").innerText();
-    expect(await page.locator(".canvas").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.getByRole("button", { name: "代码", exact: true }).click();
-    await expect(page.locator("pre")).toContainText(`<${api}`);
+  const seen = new Set<string>();
+  for (const [channel, count] of [["基础组件", 19], ["交互实验室", 6], ["组合案例", 3]] as const) {
+    await page.getByRole("button", { name: channel }).click();
+    await expect(catalog).toHaveCount(count);
+    for (let i = 0; i < count; i++) {
+      await catalog.nth(i).click();
+      await expect(catalog.nth(i)).toHaveAttribute("aria-pressed", "true");
+      const modes = page.getByRole("group", { name: "组件用法" }).getByRole("button");
+      for (let j = 0; j < Math.max(1, await modes.count()); j++) {
+        if (j) {
+          await page.getByRole("button", { name: "预览", exact: true }).click();
+          await modes.nth(j).click();
+          await expect(modes.nth(j)).toHaveAttribute("aria-pressed", "true");
+        }
+        seen.add(page.url());
+        const api = await page.locator("h1 code").innerText();
+        expect(await page.locator(".canvas").evaluate(el => el.scrollWidth <= el.clientWidth), api).toBe(true);
+        await page.getByRole("button", { name: "代码", exact: true }).click();
+        await expect(page.locator("pre")).toContainText(`<${api}`);
+      }
+    }
   }
+  expect(seen.size).toBe(34);
 });
 
 test("small screens and both themes", async ({ page }, info) => {

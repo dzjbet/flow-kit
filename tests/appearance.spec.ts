@@ -3,12 +3,12 @@ import { test, expect } from "@playwright/test";
 test("compact deep links expose the current tab and keep the popover in its panel", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/#select");
-  const tab = page.getByRole("button", { name: "流动下拉框" });
+  const tab = page.getByRole("button", { name: "下拉选择" });
   await expect(tab).toBeInViewport({ ratio: .95 });
   await page.getByRole("combobox").click();
   await expect(page.getByRole("listbox")).toBeInViewport({ ratio: .98 });
   await page.goto("/#input");
-  await expect(page.getByRole("button", { name: "浮动输入框" })).toBeInViewport({ ratio: .95 });
+  await expect(page.getByRole("button", { name: "输入框" })).toBeInViewport({ ratio: .95 });
   await expect(page.getByRole("textbox")).toBeVisible();
 });
 
@@ -39,6 +39,7 @@ test("component tuning adapts actual response but keeps base physics", async ({ 
   await page.reload();
   await expect(curve).toHaveText("390 / 30 / 1");
   await page.getByRole("button", { name: "组件专属" }).click();
+  await page.getByRole("button", { name: "弹窗", exact: true }).click();
   await page.getByRole("button", { name: "底部抽屉" }).click();
   await expect(curve).toHaveText("351 / 34 / 1.26");
   await expect(page.getByLabel("刚度")).toHaveValue("390");

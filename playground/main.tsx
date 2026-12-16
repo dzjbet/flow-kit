@@ -43,18 +43,47 @@ import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
 import "./style.css";
 
-const groups = [
-  { title: "Flow Physics", items: physics },
-  { title: "动态反馈", items: feedback },
-  { title: "输入与数据", items: [...common, ...data] },
-  { title: "空间与手势", items: advanced },
-  { title: "布局与导航", items: original.slice(0, 3) },
-  { title: "控件与反馈", items: original.slice(3, 6) },
-  { title: "手势与惯性", items: original.slice(6, 9) },
-  { title: "浮层与提示", items: original.slice(9) },
+const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback];
+function entry(id: string, alternate?: string, primary = "基础") {
+  const modes = (alternate ? [id, alternate] : [id]).map(key => {
+    const demo = demos.find(d => d.id === key);
+    if (!demo) throw new Error(`缺少示例：${key}`);
+    return demo;
+  });
+  const { name, icon } = modes[0];
+  return { id, name, icon, modes, primary };
+}
+const channels = [
+  { name: "基础组件", home: "sort", groups: [
+    { title: "基础控件", items: [
+      entry("press"), entry("input", "search"), entry("switch"), entry("nav", "tabs", "纵向导航"),
+      entry("select", "multi", "单选"), entry("slider"), entry("wheel"),
+    ] },
+    { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("skeleton")] },
+    { title: "布局与交互", items: [
+      entry("expand", "card", "嵌套展开"), entry("split"), entry("sort", "tree", "列表排序"), entry("actions"),
+    ] },
+    { title: "浮层与反馈", items: [entry("dialog", "sheet", "居中弹窗"), entry("toast"), entry("tooltip"), entry("context")] },
+  ] },
+  { name: "交互实验室", home: "dock", groups: [
+    { title: "创意交互", items: [entry("dock"), entry("island"), entry("gallery"), entry("panel")] },
+    { title: "动效能力", items: [entry("pages"), entry("icon")] },
+  ] },
+  { name: "组合案例", home: "form", groups: [
+    { title: "组合案例", items: [entry("form"), entry("table"), entry("dashboard")] },
+  ] },
 ];
-const demos = groups.flatMap<(typeof groups)[number]["items"][number]>(group => group.items);
-const currentDemo = () => demos.find(d => d.id === location.hash.slice(1))?.id ?? "sort";
+const routes = channels.flatMap(channel => channel.groups.flatMap(group =>
+  group.items.flatMap(item => item.modes.map(demo => ({ channel, item, demo })))));
+const docs = [
+  { id: "design", name: "设计基础" },
+  { id: "rules", name: "交互规范" },
+  { id: "install", name: "接入指南" },
+];
+const currentPage = () => location.hash.slice(1);
+function navigate(id: string) {
+  location.hash = id;
+}
 const controls = [
   ["stiffness", "刚度", 100, 800, 10],
   ["damping", "阻尼", 10, 70, 1],
@@ -228,11 +257,13 @@ function Tuner({
 }
 
 function Laboratory({
+  route,
   config,
   theme,
   mode, setMode,
   change,
 }: {
+  route: typeof routes[number];
   mode: SidebarMode;
   setMode: (mode: SidebarMode) => void;
   config: FlowConfig;
@@ -244,21 +275,15 @@ function Laboratory({
     try { return styles.find(s => s === localStorage.getItem("flowkit.indicator")) ?? "stretch"; }
     catch { return "stretch"; }
   });
-  const [id, setId] = useState(currentDemo);
+  const { channel, item, demo } = route;
+  const { id } = demo;
   const catalog = useRef<HTMLElement>(null);
   const [code, setCode] = useState(false);
   const [version, reset] = useState(0);
   const [variants, setVariants] = useState<Record<string, boolean>>({});
   const enhanced = variants[id] ?? true;
   const [compact, setCompact] = useState(() => matchMedia("(max-width: 1100px)").matches);
-  useEffect(() => {
-    const navigate = () => {
-      setId(currentDemo());
-      setCode(false);
-    };
-    window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
-  }, []);
+  useEffect(() => setCode(false), [item]);
   useEffect(() => {
     // Scroll only the navigation, not the surrounding document.
     const nav = catalog.current!;
@@ -277,7 +302,6 @@ function Laboratory({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
-  const demo = demos.find((d) => d.id === id)!;
   const Example = demo.example;
   const composite = "component" in demo ? demo.component : undefined;
   const source = `"use client";
@@ -307,8 +331,8 @@ export default function Demo() {
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
       </button>
       <nav className="catalog" ref={catalog} aria-label="组件">
-        <FlowIndicator key={String(compact)} className="nav-light" value={id} vertical={!compact} variant={indicator} />
-        {groups.map(({ title, items }) => (
+        <FlowIndicator key={String(compact)} className="nav-light" value={item.id} vertical={!compact} variant={indicator} />
+        {channel.groups.map(({ title, items }) => (
           <section key={title}>
             <h3 data-rail-label>{title}</h3>
             {items.map((d) => (
@@ -316,16 +340,12 @@ export default function Demo() {
                 key={d.id}
                 aria-label={d.name}
                 title={d.name}
-                aria-pressed={d.id === id}
-                onClick={() => {
-                  history.replaceState(null, "", `#${d.id}`);
-                  setId(d.id);
-                  setCode(false);
-                }}
+                aria-pressed={d === item}
+                onClick={() => navigate(d.id)}
               >
                 <d.icon />
                 <span data-rail-label>{d.name}</span>
-                {d.id === id && <ChevronRight data-rail-label className="arrow" />}
+                {d === item && <ChevronRight data-rail-label className="arrow" />}
               </button>
             ))}
           </section>
@@ -336,21 +356,28 @@ export default function Demo() {
       <main>
         <div className="heading">
           <h1>
-            {demo.name}
+            {item.name}
             <code>{demo.api}</code>
           </h1>
           <p>{demo.detail}</p>
-          {(id === "nav" || id === "tabs") && <FlowProvider config={config}>
+          <FlowProvider config={config}>
+          <div className="demo-controls">
+          {item.modes.length > 1 && <FlowSelector label="组件用法"
+            items={[item.primary, item.modes[1].name]} value={item.modes.indexOf(demo)}
+            onChange={index => navigate(item.modes[index].id)} />}
+          {item.id === "nav" &&
             <FlowSelector label="导航手感" items={["丝滑", "拉伸", "流体"]} value={styles.indexOf(indicator)}
               onChange={i => {
                 selectIndicator(styles[i]);
                 try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
               }} />
-          </FlowProvider>}
-          {"compare" in demo && demo.compare && <FlowProvider config={config}>
+          }
+          {"compare" in demo && demo.compare &&
             <FlowSelector label="交互对比" items={demo.compare} value={enhanced ? 1 : 0}
               onChange={index => setVariants({ ...variants, [id]: index === 1 })} />
-          </FlowProvider>}
+          }
+          </div>
+          </FlowProvider>
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
         <div className="bench">
@@ -405,12 +432,32 @@ export default function Demo() {
 }
 
 const install = `npm install motion
-npm install /path/to/flow-kit/flow-kit-react-0.9.0.tgz`;
-function Docs({ rules }: { rules: boolean }) {
+npm install /path/to/flow-kit/flow-kit-react-0.10.0.tgz`;
+function Docs({ page, config }: { page: number; config: FlowConfig }) {
   return (
     <article className="docs">
-      <h1>{rules ? "交互规范" : "接入指南"}</h1>
-      {rules ? (
+      <FlowProvider config={config}>
+        <FlowSelector label="设计规范目录" items={docs.map(d => d.name)} value={page} onChange={i => navigate(docs[i].id)} />
+      </FlowProvider>
+      <h1>{docs[page].name}</h1>
+      {page === 0 ? <>
+        <h2>01　色彩与明暗</h2>
+        <p>切换右上角的主题或明暗模式，观察同一组语义色。强调色标记当前选择，正文和边界保持可辨识。</p>
+        <div className="swatches">
+          {Object.entries({ accent: "强调", surface: "表面", text: "正文", border: "边界", soft: "浅底" }).map(([token, label]) =>
+            <div key={token}><div style={{ background: `var(--flow-${token})` }} />{label}<code>--flow-{token}</code></div>)}
+        </div>
+        <h2>02　字号、间距与层级</h2>
+        <div className="panel specimen">
+          <strong>分组标题 · 18 px</strong>
+          <span>正文 · 14 px，相关内容间隔 8 px</span>
+          <small>辅助文字 · 12 px，面板内边距 20 px</small>
+        </div>
+        <p>圆角界定内容边界，轻阴影区分面板与背景。浮层使用更深的阴影，不依靠移动正文来强调层级。</p>
+        <h2>03　动效物理参数</h2>
+        <p>当前基础参数：刚度 {config.stiffness}、阻尼 {config.damping}、质量 {config.mass}。刚度影响回位速度，阻尼抑制振荡，质量影响惯性。组件页可对比 A 克制、B 丝滑和 C 弹性。</p>
+        <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
+      </> : page === 1 ? (
         <>
           <p>
             把 flow-interaction 目录复制到项目的 .opencode/skills
@@ -430,7 +477,7 @@ function Docs({ rules }: { rules: boolean }) {
           <CopyButton label="复制命令" text={install} />
           <h2>03　带走你喜欢的手感</h2>
           <p>
-            在组件实验室调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
+            在组件页调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
           </p>
           <p>
             右上角调色盘可切换主题、强调色和侧栏模式。复制示例会带上当前主题和物理参数。
@@ -460,7 +507,15 @@ function App() {
     const point = event?.detail ? { x: event.clientX, y: event.clientY } : undefined;
     changeTheme(() => set(prev => ({ ...prev, theme: next })), event ? effect : "instant", point);
   }
-  const [tab, go] = useState(0);
+  const [page, go] = useState(currentPage);
+  useEffect(() => {
+    const sync = () => go(currentPage());
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  const doc = docs.findIndex(d => d.id === page);
+  const route = routes.find(r => r.demo.id === page) ?? routes.find(r => r.demo.id === channels[0].home)!;
+  const active = doc >= 0 ? docs[0].id : route.channel.home;
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify({ config, ...theme, effect }));
@@ -473,14 +528,14 @@ function App() {
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
-          FlowKit<small>v0.9</small>
+          FlowKit<small>v0.10</small>
         </div>
-        <nav>
-          {["组件实验室", "接入指南", "交互规范"].map((name, i) => (
+        <nav aria-label="频道">
+          {[...channels, { name: "设计规范", home: docs[0].id }].map(({ name, home }) => (
             <button
-              key={i}
-              aria-current={tab === i ? "page" : undefined}
-              onClick={() => go(i)}
+              key={home}
+              aria-current={active === home ? "page" : undefined}
+              onClick={() => { if (active !== home) navigate(home); }}
             >
               {name}
             </button>
@@ -505,15 +560,14 @@ function App() {
           <ArrowUpRight />
         </a>
       </header>
-      <div hidden={tab !== 0}>
+      {doc >= 0 ? <Docs page={doc} config={config} /> :
         <Laboratory
+          route={route}
           mode={mode} setMode={setMode}
           config={config}
           theme={theme}
           change={config => set(prev => ({ ...prev, config }))}
-        />
-      </div>
-      {tab !== 0 && <Docs rules={tab === 2} />}
+        />}
     </div>
   );
 }

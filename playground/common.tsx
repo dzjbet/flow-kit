@@ -3,6 +3,8 @@ import { Table2, TextCursorInput, SlidersHorizontal } from "lucide-react";
 import { Preferences } from "./preferences";
 import preferencesSource from "./preferences.tsx?raw";
 import { FlowInput } from "../packages";
+import { BasicTable } from "./basic-table";
+import tableSource from "./basic-table.tsx?raw";
 import { Library } from "./library";
 import librarySource from "./library.tsx?raw";
 
@@ -41,7 +43,7 @@ export const common = [
     code: "return <Preferences />;",
   },
   {
-    id: "input", name: "浮动输入框", api: "FlowInput", icon: TextCursorInput,
+    id: "input", name: "输入框", api: "FlowInput", icon: TextCursorInput,
     example: PlaylistName, detail: "聚焦时标签上移，清空后保留输入焦点。",
     hint: "留空按 Enter 试试错误反馈 · 输入后再次检查",
     compare: ["文字提示", "轻抖反馈"],
@@ -63,7 +65,16 @@ export const common = [
   </form>;`,
   },
   {
-    id: "table", name: "数据表格", api: "FlowTable", icon: Table2,
+    id: "basic-table", name: "表格", api: "FlowTable", icon: Table2,
+    example: ({ enhanced }: { enhanced: boolean }) => <BasicTable compact={enhanced} />,
+    compare: ["舒展", "紧凑"],
+    detail: "勾选歌曲，再按播放次数排序。选择会跟随歌曲移动。",
+    hint: "点击列标题切换升降序 · 表头复选框显示当前选择状态",
+    component: tableSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: (enhanced: boolean) => `return <BasicTable compact={${enhanced}} />;`,
+  },
+  {
+    id: "table", name: "曲库工作台", api: "Library", icon: Table2,
     compare: ["舒展", "紧凑"],
     example: ({ enhanced }: { enhanced: boolean }) => <div className="library-demo"><Library compact={enhanced} /></div>,
     detail: "按艺人、风格和关键词筛选，跨页勾选歌曲，生成一份可以拖动整理的歌单。",

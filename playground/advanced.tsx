@@ -103,7 +103,7 @@ export const advanced = [
   </div>;`,
   },
   {
-    id: "split", name: "弹性分栏", api: "SplitPane", icon: Columns2, example: Studio,
+    id: "split", name: "分栏", api: "SplitPane", icon: Columns2, example: Studio,
     detail: "拖动分隔条改变宽度，靠近中线松手自动对齐，推至左侧折叠。",
     hint: "← → 微调 · Enter 折叠或展开 · Esc 放弃拖动",
     code: `const [value, set] = useState(42);

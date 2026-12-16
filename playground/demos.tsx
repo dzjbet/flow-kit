@@ -437,7 +437,7 @@ export const demos = [
   },
   {
     id: "nav",
-    name: "流动导航",
+    name: "选择器",
     api: "FlowSelector",
     icon: PanelLeft,
     example: Navigation,
@@ -449,7 +449,7 @@ export const demos = [
   },
   {
     id: "expand",
-    name: "空间展开",
+    name: "折叠面板",
     api: "FlowDisclosure",
     icon: GalleryVerticalEnd,
     example: Disclosure,
@@ -477,7 +477,7 @@ export const demos = [
   },
   {
     id: "switch",
-    name: "弹性开关",
+    name: "开关",
     api: "FlowSwitch",
     icon: ToggleRight,
     example: Switches,
@@ -489,7 +489,7 @@ export const demos = [
   },
   {
     id: "press",
-    name: "按压按钮",
+    name: "按钮",
     api: "FlowButton",
     icon: MousePointerClick,
     example: Press,
@@ -508,7 +508,7 @@ export const demos = [
   </>;`,
   },
   {
-    id: "wheel", name: "惯性滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
+    id: "wheel", name: "滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
     compare: ["经典", "动量"],
     detail: "慢拨感受刻度，快速连续拨动叠加动量，反向轻拨制动。",
     hint: "快拨后按住刹停 · 慢拖一格 · 拉过首尾再松手",
@@ -517,7 +517,7 @@ export const demos = [
   return <WheelPicker${enhanced ? " kinetic" : ""} items={times} label="定时关闭" value={value} onChange={set} />;`,
   },
   {
-    id: "slider", name: "磁吸滑块", api: "FlowSlider", icon: Volume2, example: Volume,
+    id: "slider", name: "滑块", api: "FlowSlider", icon: Volume2, example: Volume,
     compare: ["自由", "刻度磁吸"],
     detail: "拖动音量滑块，靠近四分之一刻度时自动吸附。",
     hint: "慢慢拉过 50%，感受吸附和脱离 · ← → 精调",
@@ -536,7 +536,7 @@ export const demos = [
   </>;`,
   },
   {
-    id: "toast", name: "灵动通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
+    id: "toast", name: "消息通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
     detail: "连续切歌，观察通知依次入场。划走其中一条，其余通知自动补位。",
     hint: "收藏后悬停暂停倒计时 · 撤销或横滑关闭 · 最多保留三条",
     code: `const [items, set] = useState([{ id: "1", message: "正在播放 · Afterglow", duration: 4500 }]);
@@ -544,7 +544,7 @@ export const demos = [
     onDismiss={id => set(old => old.filter(t => t.id !== id))} />;`,
   },
   {
-    id: "dialog", name: "空间弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
+    id: "dialog", name: "弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
     detail: "从按钮展开曲目信息。修改名称后保留草稿，取消时再确认。",
     hint: "详情 → 修改名称 → 取消 → Esc 退回编辑 · 保存仅在示例内生效",
     code: `const [open, set] = useState(false);
@@ -554,7 +554,7 @@ export const demos = [
   </FlowDialog>;`,
   },
   {
-    id: "select", name: "流动下拉框", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
+    id: "select", name: "下拉选择", api: "FlowSelect", icon: ChevronDown, example: OutputDevice,
     detail: "试试原位展开与浮层菜单。鼠标滑过时高亮跟随，勾选只标记已选设备。",
     hint: "用 ↑ ↓ 跳过离线设备 · Enter 选中 · Esc 放弃选择",
     compare: ["原位展开", "浮层跟随"],
