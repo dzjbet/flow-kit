@@ -1,5 +1,23 @@
 import { test, expect } from "@playwright/test";
 
+test("swipe exposes an action without executing it", async ({ page }) => {
+  await page.goto("/#actions");
+  const face = page.getByRole("group", { name: "Afterglow 操作" });
+  const box = (await face.boundingBox())!;
+  await face.hover();
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 96, box.y + 40, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByText("未收藏 · 未入队")).toBeVisible();
+  await page.getByRole("button", { name: "收藏", exact: true }).click();
+  await expect(page.getByText("已收藏 · 未入队")).toBeVisible();
+  await face.press("ArrowLeft");
+  await face.press("Tab");
+  await expect(page.getByRole("button", { name: "加入队列" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(face).toBeFocused();
+});
+
 test("split releases to center then collapses and reopens", async ({ page }) => {
   await page.goto("/#split");
   const bar = page.getByRole("separator");

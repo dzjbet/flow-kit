@@ -23,6 +23,7 @@ export { FlowCard } from "./card.js";
 export { SortableTree, type TreeItem } from "./tree.js";
 export { FloatingPanel } from "./panel.js";
 export { SplitPane } from "./split.js";
+export { SwipeActions } from "./actions.js";
 export * from "./motion.js";
 
 type ShiftProps = {

@@ -34,6 +34,17 @@
   content: ""; position: absolute; inset: calc(50% - 16px) 7px; border-radius: 6px;
   background: var(--flow-accent, #6850ed);
 }
+.fk-actions { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px }
+.fk-actions > button {
+  position: absolute; top: 0; bottom: 0; border: 0; cursor: pointer;
+  font: inherit; color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff);
+  outline-offset: -4px;
+}
+.fk-action-face {
+  position: relative; z-index: 1; background: var(--flow-surface, white);
+  touch-action: pan-y; padding: 18px; cursor: grab; user-select: none;
+  border: 1px solid var(--flow-border, #dedee9); border-radius: inherit; outline-offset: -4px;
+}
 .fk-floating {
   position: absolute;
   left: 0;

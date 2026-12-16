@@ -1,6 +1,22 @@
 import { useState } from "react";
-import { GalleryHorizontal, ListTree, Move, Columns2 } from "lucide-react";
-import { FlowCard, SortableTree, FloatingPanel, SplitPane, type TreeItem } from "../packages";
+import { GalleryHorizontal, ListTree, Move, Columns2, ArrowLeftRight } from "lucide-react";
+import { FlowCard, SortableTree, FloatingPanel, SplitPane, SwipeActions, type TreeItem } from "../packages";
+
+function TrackActions() {
+  const [liked, like] = useState(false);
+  const [queued, queue] = useState(false);
+  return <div className="disclosures">
+    <SwipeActions label="Afterglow 操作"
+      left={{ label: liked ? "取消收藏" : "收藏", onClick: () => like(!liked) }}
+      right={{ label: queued ? "移出队列" : "加入队列", onClick: () => queue(!queued) }}>
+      <div className="playlist-heading">
+        <div className="cover art-0"><i /><b /></div>
+        <div className="track"><strong>Afterglow</strong><small>Mira Lane</small></div>
+      </div>
+    </SwipeActions>
+    <p className="quality" role="status">{liked ? "已收藏" : "未收藏"} · {queued ? "在队列中" : "未入队"}</p>
+  </div>;
+}
 
 function Studio() {
   const [value, set] = useState(42);
@@ -76,5 +92,16 @@ export const advanced = [
     code: `const [value, set] = useState(42);
   return <SplitPane label="资料库宽度" value={value} onChange={set}
     first={<p>资料库</p>} second={<p>播放列表</p>} />;`,
+  },
+  {
+    id: "actions", name: "滑动操作", api: "SwipeActions", icon: ArrowLeftRight, example: TrackActions,
+    detail: "左右滑动露出操作，点按按钮才改变收藏或队列状态。",
+    hint: "右滑收藏 · 左滑入队 · 键盘 ← → 展开，Tab 进入操作",
+    code: `const [liked, like] = useState(false);
+  return <SwipeActions label="Afterglow 操作"
+    left={{ label: "收藏", onClick: () => like(true) }}
+    right={{ label: "取消收藏", onClick: () => like(false) }}>
+    Afterglow {liked ? "♥" : "♡"}
+  </SwipeActions>;`,
   },
 ];
