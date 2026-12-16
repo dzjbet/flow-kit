@@ -80,6 +80,8 @@ export function Quality() {
 
 [灵动通知](http://127.0.0.1:4319/#toast) 的 V2 横划时后续通知先向上靠拢，短拖松手复位，有效划动沿原方向退出。
 
+[空间弹窗](http://127.0.0.1:4319/#dialog) 的 V2 从触发按钮的实际尺寸展开，内容保持原尺寸，遮罩同步淡入淡出。
+
 ## 只复用 Skill
 
 不需要 Node.js。把 `skills/flow-interaction` **整个目录**复制到目标项目的 `.opencode/skills/` 下，保留 `references/`。也可以让多个项目共用同一份 clone：在 OpenCode 配置的 `skills` 数组中加入本仓库 `skills` 目录的绝对路径。例如：

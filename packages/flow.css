@@ -131,8 +131,8 @@
   overscroll-behavior: contain;
 }
 .fk-modal::backdrop { background: #11112966 }
-.fk-modal:has(.fk-sheet-shade)::backdrop { background: transparent }
-.fk-sheet-shade {
+.fk-modal:has(.fk-shade)::backdrop { background: transparent }
+.fk-shade {
   position: absolute;
   inset: 0;
   pointer-events: none;

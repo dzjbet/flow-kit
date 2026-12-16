@@ -26,6 +26,10 @@ test("dialog returns focus to trigger after Escape and backdrop", async ({ page 
   for (const escape of [true, false]) {
     await trigger.click();
     await expect(dialog).toBeVisible();
+    if (!escape) {
+      await expect(dialog.locator(".fk-shade")).toHaveCSS("opacity", "0.4");
+      await expect(dialog.locator(".fk-dialog")).toHaveCSS("clip-path", /inset\(0%.*22px/);
+    }
     if (escape) await page.keyboard.press("Escape");
     else await page.mouse.click(10, 10);
     await expect(dialog).toHaveCount(0);

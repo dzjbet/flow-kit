@@ -24,22 +24,30 @@ function ModalFrame({ label, dismiss, children }: {
   );
 }
 
-export function FlowDialog({ trigger, label, open, onChange, children }: {
+export function FlowDialog({ trigger, label, open, onChange, children, refined = false }: {
   trigger: ReactNode;
   label: string;
   open: boolean;
   onChange: (open: boolean) => void;
   children: ReactNode;
+  refined?: boolean;
 }) {
   const { transition, reduced } = useFlow();
-  const [origin, setOrigin] = useState({ x: 0, y: 0 });
-  const closed = reduced ? { opacity: 0 } : { ...origin, scale: .25, opacity: 0 };
+  const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const morph = refined && !reduced && origin.width > 0;
+  const closed = reduced ? { opacity: 0 } : {
+    x: origin.x, y: origin.y, opacity: 0, scale: morph ? 1 : .25,
+    ...(morph && {
+      clipPath: `inset(calc(50% - ${origin.height / 2}px) calc(50% - ${origin.width / 2}px) round 12px)`,
+    }),
+  };
   return <>
     <button type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
       aria-expanded={open}
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
         setOrigin({
+          width: box.width, height: box.height,
           x: box.left + box.width / 2 - window.innerWidth / 2,
           y: box.top + box.height / 2 - window.innerHeight / 2,
         });
@@ -50,8 +58,15 @@ export function FlowDialog({ trigger, label, open, onChange, children }: {
     <AnimatePresence>
       {open && (
         <ModalFrame key="dialog" label={label} dismiss={() => onChange(false)}>
+          {morph && (
+            <motion.div className="fk-shade" aria-hidden initial={{ opacity: 0 }}
+              animate={{ opacity: .4 }} exit={{ opacity: 0 }} transition={transition} />
+          )}
           <motion.section className="fk-dialog" initial={closed} exit={closed}
-            animate={{ x: 0, y: 0, scale: 1, opacity: 1 }} transition={transition}>
+            animate={{
+              x: 0, y: 0, scale: 1, opacity: 1,
+              ...(morph && { clipPath: "inset(calc(0% - 0px) calc(0% - 0px) round 22px)" }),
+            }} transition={transition}>
             <strong>{label}</strong>
             <button type="button" className="fk-close" aria-label="关闭"
               onClick={() => onChange(false)}>×</button>
@@ -103,7 +118,7 @@ function SheetPanel({ label, snap, onChange, children, refined }: SheetProps) {
   }, [snap, transition]);
   return (
     <ModalFrame label={label} dismiss={() => onChange(0)}>
-      {tactile && <motion.div className="fk-sheet-shade" aria-hidden
+      {tactile && <motion.div className="fk-shade" aria-hidden
         style={{ opacity: shade }} exit={{ opacity: 0 }} transition={transition} />}
       <motion.section className="fk-sheet" style={{ height }}
         exit={{ y: "100%" }} transition={transition}>
