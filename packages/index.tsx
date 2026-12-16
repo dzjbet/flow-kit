@@ -26,6 +26,7 @@ export { SplitPane } from "./split.js";
 export { SwipeActions } from "./actions.js";
 export { FlowPages } from "./pages.js";
 export * from "./motion.js";
+export * from "./theme.js";
 
 type ShiftProps = {
   x?: string;

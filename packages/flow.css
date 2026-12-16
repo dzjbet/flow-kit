@@ -506,8 +506,8 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: var(--fk-color);
-  color: white;
+  background: var(--flow-primary, var(--fk-color));
+  color: var(--flow-on-primary, white);
   border-radius: 11px;
   padding: 14px 28px;
   box-shadow: 0 5px 14px color-mix(in srgb, var(--fk-color) 22%, transparent);

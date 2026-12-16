@@ -58,36 +58,19 @@ svg {
   display: none !important;
 }
 .app {
-  --ink: #202131;
-  --muted: #696e80;
-  --dim: #797e90;
-  --line: #e6e7ef;
-  --bg: #f8f9fc;
-  --paper: #fff;
-  --accent: #674bea;
-  --soft: #efecff;
-  --tile: #f4f5f9;
-  --dot: #dcdee9;
-  --flow-surface: var(--paper);
-  --flow-accent: var(--accent);
-  --flow-soft: var(--soft);
-  --flow-border: var(--line);
+  --ink: var(--flow-text);
+  --muted: var(--flow-muted);
+  --dim: var(--flow-muted);
+  --line: var(--flow-border);
+  --bg: var(--flow-bg);
+  --paper: var(--flow-surface);
+  --accent: var(--flow-accent);
+  --soft: var(--flow-soft);
+  --tile: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --dot: color-mix(in srgb, var(--ink) 15%, var(--bg));
   min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
-}
-.app[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #eeeef9;
-  --muted: #b1b2c7;
-  --dim: #979bb3;
-  --line: #313346;
-  --bg: #12131d;
-  --paper: #1b1d2b;
-  --tile: #252739;
-  --soft: #332d55;
-  --accent: #b1a0ff;
-  --dot: #34364e;
 }
 .top,
 .brand,
@@ -164,8 +147,21 @@ h1 code {
   background: var(--accent);
   border-radius: 3px 3px 0 0;
 }
+.appearance { margin-left: auto; position: relative; color: var(--accent) }
+.theme-menu {
+  position: absolute; top: 44px; right: -86px; z-index: 10;
+  padding: 18px; width: min(310px, 92vw); color: var(--ink);
+}
+.theme-menu.panel { box-shadow: 0 12px 42px #12132f26 }
+.theme-menu label, .swatches button { display: flex; align-items: center; gap: 8px }
+.theme-menu label { justify-content: space-between; margin: 14px 0 }
+.theme-menu input { background: none; border: 0; cursor: pointer }
+.theme-menu .copy { width: 100% }
+.swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px }
+.swatches button { padding: 9px; border-radius: 10px; border: 1px solid var(--line) }
+.swatches i { width: 17px; height: 17px; border-radius: 50% }
+.swatches button[aria-pressed=true] { background: var(--soft); border-color: var(--accent) }
 .theme {
-  margin-left: auto;
   display: grid;
   place-items: center;
   width: 34px;
@@ -390,7 +386,7 @@ h1 code {
 .album-demo .fk-dialog-trigger { margin-left: auto; padding: 10px 14px }
 .album-demo .fk-dialog .cover { width: min(215px, 100%); margin: auto; border-radius: 16px }
 .toast-demo { width: min(100%, 350px); height: 306px; display: grid; gap: 28px; align-content: start }
-.toast-demo > button { justify-self: center; --flow-accent: #674bea }
+.toast-demo > button { justify-self: center }
 .queue { margin: 0; padding: 0; text-align: left }
 .queue li { display: flex; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) }
 .queue time { margin-left: auto; color: var(--muted) }
@@ -578,7 +574,6 @@ h1 code {
   justify-items: center;
   gap: 5px;
   width: min(262px, 100%);
-  --flow-accent: #674bea;
 }
 .press-demo .cover {
   width: 120px;
@@ -720,15 +715,15 @@ input::-moz-range-thumb {
 }
 .settings .copy {
   width: 100%;
-  background: #6548e9;
-  color: white;
+  background: var(--flow-primary);
+  color: var(--flow-on-primary);
   border: 0;
   font-weight: 550;
   height: 42px;
 }
 .settings .copy:hover {
-  background: #5338d1;
-  color: white;
+  filter: brightness(.92);
+  color: var(--flow-on-primary);
 }
 .explain {
   margin-top: 20px;
@@ -831,6 +826,9 @@ pre {
   }
 }
 @media (max-width: 640px) {
+  .theme-menu { position: fixed; top: 54px; right: 4vw }
+  .brand { margin-right: 0; gap: 6px }
+  .brand small { display: none }
   .top {
     flex-wrap: wrap;
     height: auto;

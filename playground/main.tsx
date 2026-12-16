@@ -23,11 +23,13 @@ import {
   presets,
   defaults,
   useReducedMotion,
+  palettes, themeStyle, type FlowTheme,
   type FlowConfig,
 } from "../packages";
 import { demos as original } from "./demos";
 import { common } from "./common";
 import { advanced } from "./advanced";
+import { Appearance } from "./appearance";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
@@ -49,10 +51,10 @@ const controls = [
 ] as const;
 const modes = ["A", "B", "C"] as const;
 const key = "flowkit.studio.v1";
-function initial() {
-  const fallback = { config: defaults, dark: false };
+function initial(): { config: FlowConfig; theme: FlowTheme } {
+  const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false } };
   try {
-    const { config, dark } = JSON.parse(localStorage.getItem(key) || "{}");
+    const { config, dark, palette, accent } = JSON.parse(localStorage.getItem(key) || "{}");
     if (
       !config ||
       !controls.every(
@@ -62,7 +64,11 @@ function initial() {
     )
       return fallback;
     const { stiffness, damping, mass } = config as FlowConfig;
-    return { config: { stiffness, damping, mass }, dark: dark === true };
+    return { config: { stiffness, damping, mass }, theme: {
+      dark: dark === true,
+      palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
+      accent: typeof accent === "string" && /^#[\da-f]{6}$/i.test(accent) ? accent : undefined,
+    } };
   } catch {
     return fallback;
   }
@@ -204,9 +210,11 @@ function Tuner({
 
 function Laboratory({
   config,
+  theme,
   change,
 }: {
   config: FlowConfig;
+  theme: FlowTheme;
   change: (c: FlowConfig) => void;
 }) {
   const reduced = useReducedMotion();
@@ -217,7 +225,7 @@ function Laboratory({
   const Example = demo.example;
   const source = `"use client";
 import { useState } from "react";
-import { FlowProvider, ${demo.api} } from "@flow-kit/react";
+import { FlowProvider, themeStyle, ${demo.api} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 
 function Example() {
@@ -227,7 +235,7 @@ function Example() {
 export default function Demo() {
   return (
     <FlowProvider config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
-      <Example />
+      <div style={themeStyle(${JSON.stringify(theme)})}><Example /></div>
     </FlowProvider>
   );
 }`;
@@ -363,17 +371,18 @@ function Docs({ rules }: { rules: boolean }) {
 }
 
 function App() {
-  const [{ config, dark }, set] = useState(initial);
+  const [{ config, theme }, set] = useState(initial);
+  const { dark } = theme;
   const [tab, go] = useState(0);
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify({ config, dark }));
+      localStorage.setItem(key, JSON.stringify({ config, ...theme }));
     } catch {
       /* session only */
     }
-  }, [config, dark]);
+  }, [config, theme]);
   return (
-    <div className="app" data-theme={dark ? "dark" : "light"}>
+    <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette}>
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
@@ -390,10 +399,12 @@ function App() {
             </button>
           ))}
         </nav>
+        <Appearance theme={theme} change={theme => set({ config, theme })} />
         <button
           className="theme"
           aria-label={dark ? "切换浅色" : "切换深色"}
-          onClick={() => set({ config, dark: !dark })}
+          onClick={() => set({ config, theme: { ...theme, dark: !dark,
+            palette: theme.palette === "oled" && dark ? "mono" : theme.palette } })}
         >
           {dark ? <Sun /> : <Moon />}
         </button>
@@ -409,7 +420,8 @@ function App() {
       <div hidden={tab !== 0}>
         <Laboratory
           config={config}
-          change={(config) => set({ config, dark })}
+          theme={theme}
+          change={(config) => set({ config, theme })}
         />
       </div>
       {tab !== 0 && <Docs rules={tab === 2} />}

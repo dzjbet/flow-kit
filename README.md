@@ -46,6 +46,10 @@ npm run dev
 
 ## 在其他 React 项目里使用
 
+实验室右上角调色盘提供八套主题和自定义强调色。复制示例时附带当前外观。
+宿主可在任意容器使用 `style={themeStyle({ palette: "ocean", dark: true, accent: "#42c8ff" })}`。
+`palettes`、`themeStyle` 从组件包导出；颜色只作用于容器后代，不写全局偏好。已有品牌可继续仅使用 CSS 变量。
+
 React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布到 npm。
 
 ```sh
