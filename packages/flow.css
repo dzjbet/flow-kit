@@ -415,6 +415,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 32px;
   height: 32px;
 }
+html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-dialog-trigger {
   cursor: pointer;
   font: inherit;
@@ -440,6 +441,12 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   padding-right: 32px;
   margin-bottom: 20px;
   font-size: 17px;
+}
+.fk-dialog:has(> .fk-modal-actions) { display: flex; flex-direction: column; overflow: hidden }
+.fk-dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 5px; margin: -5px }
+.fk-modal-actions {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
+  gap: 10px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--fk-edge);
 }
 .fk-modal {
   position: fixed;

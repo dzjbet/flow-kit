@@ -1,31 +1,43 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
 function ModalFrame({ label, dismiss, children }: {
   label: string;
-  dismiss: () => void;
+  dismiss?: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const backdrop = useRef(false);
+  const present = useIsPresent();
   useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();
   }, []);
   return (
-    <dialog className="fk-modal" ref={ref} aria-label={label}
-      onCancel={(e) => { e.preventDefault(); dismiss(); }}
-      onClick={(e) => { if (e.target === e.currentTarget) dismiss(); }}>
+    <dialog className="fk-modal" ref={ref} aria-label={label} inert={!present}
+      onCancel={e => {
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault();
+        if (present) dismiss?.();
+      }}
+      onPointerDown={e => { backdrop.current = e.target === e.currentTarget; }}
+      onClick={e => {
+        if (present && backdrop.current && e.target === e.currentTarget) dismiss?.();
+        backdrop.current = false;
+      }}>
       {children}
     </dialog>
   );
 }
 
-export function FlowDialog({ trigger, label, open, onChange, children }: {
-  trigger: ReactNode;
+export function FlowDialog({ trigger, label, open, onChange, children, footer, dismissible = true }: {
+  trigger?: ReactNode;
+  footer?: ReactNode;
+  dismissible?: boolean;
   label: string;
   open: boolean;
   onChange: (open: boolean) => void;
@@ -41,7 +53,7 @@ export function FlowDialog({ trigger, label, open, onChange, children }: {
     }),
   };
   return <>
-    <button type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
+    {trigger != null && <button type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
       aria-expanded={open}
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect();
@@ -53,10 +65,10 @@ export function FlowDialog({ trigger, label, open, onChange, children }: {
         onChange(true);
       }}>
       {trigger}
-    </button>
+    </button>}
     <AnimatePresence>
       {open && (
-        <ModalFrame key="dialog" label={label} dismiss={() => onChange(false)}>
+        <ModalFrame key="dialog" label={label} dismiss={dismissible ? () => onChange(false) : undefined}>
           {morph && (
             <motion.div className="fk-shade" aria-hidden initial={{ opacity: 0 }}
               animate={{ opacity: .4 }} exit={{ opacity: 0 }} transition={transition} />
@@ -67,9 +79,12 @@ export function FlowDialog({ trigger, label, open, onChange, children }: {
               ...(morph && { clipPath: "inset(calc(0% - 0px) calc(0% - 0px) round 22px)" }),
             }} transition={transition}>
             <strong>{label}</strong>
-            <button type="button" className="fk-close" aria-label="关闭"
-              onClick={() => onChange(false)}>×</button>
-            {children}
+            {dismissible && <button type="button" className="fk-close" aria-label="关闭"
+              onClick={() => onChange(false)}>×</button>}
+            {footer == null ? children : <>
+              <div className="fk-dialog-body">{children}</div>
+              <div className="fk-modal-actions">{footer}</div>
+            </>}
           </motion.section>
         </ModalFrame>
       )}

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import {
   FlowButton,
+  FlowInput,
   FlowDisclosure,
   FlowSelector,
   FlowSwitch,
@@ -322,13 +323,32 @@ function Notifications() {
 
 function AlbumDialog() {
   const [open, set] = useState(false);
+  const [title, save] = useState("Blue Hour");
+  const [draft, edit] = useState(title);
+  const [confirm, ask] = useState(false);
+  const dirty = draft !== title;
+  function close() {
+    edit(title);
+    ask(false);
+    set(false);
+  }
   return <div className="demo-card album-demo">
     <div className="cover art-1"><i /><b /></div>
-    <div className="track"><strong>Blue Hour</strong><small>Theo Vale</small></div>
-    <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
+    <div className="track"><strong>{title}</strong><small>Theo Vale</small></div>
+    <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}
+      dismissible={!dirty} footer={<>
+        <FlowButton size="small" variant="secondary" onClick={() => dirty ? ask(true) : close()}>取消</FlowButton>
+        <FlowButton size="small" disabled={!dirty || !draft.trim()}
+          onClick={() => { save(draft); set(false); }}>保存修改</FlowButton>
+      </>}>
       <div className="cover art-1"><i /><b /></div>
-      <p className="quality">Blue Hour · Theo Vale</p>
       <p className="quality"><AudioLines />04:18 · 24 bit / 96 kHz</p>
+      <FlowInput label="曲目名称" value={draft} onChange={edit} maxLength={32}
+        hint={dirty ? "已修改，请保存或取消" : "可直接编辑名称"} />
+      <FlowDialog label="放弃修改？" open={confirm} onChange={ask} footer={<>
+        <FlowButton variant="secondary" size="small" onClick={() => ask(false)}>继续编辑</FlowButton>
+        <FlowButton variant="danger" size="small" onClick={close}>放弃修改</FlowButton>
+      </>}>本次编辑的名称将被丢弃。</FlowDialog>
     </FlowDialog>
   </div>;
 }
@@ -465,10 +485,11 @@ export const demos = [
   },
   {
     id: "dialog", name: "空间弹窗", api: "FlowDialog", icon: Maximize2, example: AlbumDialog,
-    detail: "从详情按钮展开曲目信息，关闭后回到原来的位置。",
-    hint: "点击详情 · 按 Esc 或点击遮罩返回",
+    detail: "从按钮展开曲目信息。修改名称后保留草稿，取消时再确认。",
+    hint: "详情 → 修改名称 → 取消 → Esc 退回编辑 · 保存仅在示例内生效",
     code: `const [open, set] = useState(false);
-  return <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}>
+  return <FlowDialog label="曲目信息" trigger="详情" open={open} onChange={set}
+    footer={<button type="button" onClick={() => set(false)}>完成</button>}>
     Blue Hour · Theo Vale
   </FlowDialog>;`,
   },
