@@ -34,6 +34,19 @@
   content: ""; position: absolute; inset: calc(50% - 16px) 7px; border-radius: 6px;
   background: var(--flow-accent, #6850ed);
 }
+.fk-pages { position: relative; height: 340px; border-radius: 18px; overflow: hidden; background: var(--flow-surface, white) }
+.fk-pages > div { position: absolute; inset: 0; padding: 20px; overflow: auto; overscroll-behavior: contain }
+.fk-pages > div[aria-hidden=false] { z-index: 1 }
+.fk-pages > div > button {
+  display: flex; align-items: center; gap: 12px; font: inherit; color: inherit;
+  background: none; padding: 0; border: none; cursor: pointer; min-height: 34px;
+}
+.fk-pages > div:first-child > button { width: 100%; margin-bottom: 16px }
+.fk-pages > div:first-child > button > span:last-child { margin-left: auto; font-size: 24px }
+.fk-pages > div:last-child { text-align: center }
+.fk-page-small, .fk-page-large { display: block; width: 54px; aspect-ratio: 1; flex: none }
+.fk-page-large { width: 148px; max-width: 100%; margin: 4px auto 16px }
+.fk-page-cover, .fk-page-cover > * { display: block; width: 100%; height: 100%; overflow: hidden; object-fit: cover }
 .fk-actions { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px }
 .fk-actions > button {
   position: absolute; top: 0; bottom: 0; border: 0; cursor: pointer;

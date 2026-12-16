@@ -410,7 +410,7 @@ h1 code {
 .split-demo .fk-split { border: 1px solid var(--line) }
 .split-demo .fk-split > div > div { padding: 26px 14px; white-space: nowrap }
 .split-demo .fk-split p { color: var(--muted); margin-top: 20px }
-.fk-artwork .cover { width: 100% }
+.fk-artwork .cover, .fk-page-cover .cover { width: 100% }
 .cover {
   width: 46px;
   aspect-ratio: 1;

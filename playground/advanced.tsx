@@ -1,6 +1,20 @@
 import { useState } from "react";
-import { GalleryHorizontal, ListTree, Move, Columns2, ArrowLeftRight } from "lucide-react";
-import { FlowCard, SortableTree, FloatingPanel, SplitPane, SwipeActions, type TreeItem } from "../packages";
+import { GalleryHorizontal, ListTree, Move, Columns2, ArrowLeftRight, Layers } from "lucide-react";
+import { FlowCard, SortableTree, FloatingPanel, SplitPane, SwipeActions, FlowPages, type TreeItem } from "../packages";
+
+function AlbumPages() {
+  const [open, set] = useState(false);
+  return <div className="disclosures">
+    <FlowPages title="Night Drive" open={open} onChange={set}
+      artwork={<span className="cover art-3"><i /><b /></span>}
+      summary={<ol className="queue">
+        {["Afterglow", "Blue Hour", "Soft Focus", "Night Drive"].map((title, i) =>
+          <li key={title}>0{i + 1}　{title}</li>)}
+      </ol>}>
+      <p className="quality">Sol Atlas · 4 首曲目</p>
+    </FlowPages>
+  </div>;
+}
 
 function TrackActions() {
   const [liked, like] = useState(false);
@@ -103,5 +117,15 @@ export const advanced = [
     right={{ label: "取消收藏", onClick: () => like(false) }}>
     Afterglow {liked ? "♥" : "♡"}
   </SwipeActions>;`,
+  },
+  {
+    id: "pages", name: "共享元素转场", api: "FlowPages", icon: Layers, example: AlbumPages,
+    detail: "从专辑列表进入详情，封面在两个页面间连续移动。",
+    hint: "点按专辑标题进入 · Esc 或返回键回到原位置",
+    code: `const [open, set] = useState(false);
+  return <FlowPages title="Night Drive" open={open} onChange={set}
+    artwork={<span style={{background: "teal"}} />} summary={<p>专辑列表</p>}>
+    <p>Sol Atlas · 4 首曲目</p>
+  </FlowPages>;`,
   },
 ];

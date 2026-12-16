@@ -1,5 +1,18 @@
 import { test, expect } from "@playwright/test";
 
+test("shared artwork moves between views and returns focus", async ({ page }) => {
+  await page.goto("/#pages");
+  const enter = page.getByRole("button", { name: "Night Drive" });
+  const back = page.getByRole("button", { name: "返回" });
+  await enter.click();
+  await expect(back).toBeFocused();
+  await expect(page.locator(".fk-page-large .cover")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(enter).toBeFocused();
+  await expect(page.locator(".fk-page-small .cover")).toHaveCount(1);
+  await expect(back).toHaveCount(0);
+});
+
 test("swipe exposes an action without executing it", async ({ page }) => {
   await page.goto("/#actions");
   const face = page.getByRole("group", { name: "Afterglow 操作" });
