@@ -181,7 +181,11 @@ export function FlowButton({
   const options = "mass" in transition ? transition : {};
   const x = useSpring(0, options);
   const y = useSpring(0, options);
-  const magneticStyle = enabled ? { x, y, "--fk-light-x": x, "--fk-light-y": y } : undefined;
+  const magneticStyle = enabled ? {
+    x, y, "--fk-light-x": x, "--fk-light-y": y,
+    "--fk-press-x": tilt && press ? `${-press.x * 6}px` : "0px",
+    "--fk-press-y": tilt && press ? `${2 - press.y * 4}px` : "2px",
+  } : undefined;
   function reset() {
     x.set(0);
     y.set(0);
