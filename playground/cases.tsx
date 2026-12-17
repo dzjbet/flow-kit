@@ -1,8 +1,15 @@
 import { ListTree } from "lucide-react";
 import { Projects } from "./projects";
 import projects from "./projects.tsx?raw";
+import { Trading } from "./trading";
+import trading from "./trading.tsx?raw";
 
 export const cases = [
+  {
+    id: "trading", name: "模拟交易", api: "FlowNumberField", icon: ListTree, example: Trading,
+    detail: "调整行情栏，输入限价与数量，核对快照后写入本地模拟记录。", hint: "模拟行情每 1.5 秒更新 · Esc 取消",
+    component: trading.replace('"../packages"', '"@flow-kit/react"'), code: "return <Trading />;",
+  },
   {
     id: "projects", name: "项目管理", api: "FlowKanban", icon: ListTree, example: Projects,
     detail: "模拟发行计划，拖动调整任务阶段，或从侧栏批量交接。", hint: "单选编辑备注 · 多选批量移动",

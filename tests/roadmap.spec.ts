@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("only explicit confirmation creates a simulated record", async ({ page }) => {
+  await page.goto("/#trading");
+  const review = page.getByRole("button", { name: "核对委托" });
+  await review.click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".canvas")).toContainText("模拟委托 0 笔");
+  await review.click();
+  await expect(page.getByRole("dialog")).toContainText("123.50");
+  await page.getByText("确认记录模拟委托").click();
+  await expect(page.locator(".canvas")).toContainText("模拟委托 1 笔");
+});
+
 test("project notes follow the task through a batch move", async ({ page }) => {
   await page.goto("/#projects");
   await page.getByLabel("封面", { exact: true }).check();
