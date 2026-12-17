@@ -256,11 +256,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-accent, #6850ed);
 }
 .fk-split[data-dragging=true] { user-select: none }
+.fk-split[data-dragging=true] > [role=separator]::before {
+  box-shadow: var(--fk-raised), 0 0 0 3px var(--flow-soft, #f1efff);
+}
 @media (prefers-reduced-motion: no-preference) {
   .fk-split > [role=separator]::before { transition: transform .18s cubic-bezier(.2,.85,.3,1.45), box-shadow .15s }
   .fk-split > [role=separator]:hover::before { transform: scaleY(1.22) }
   .fk-split[data-dragging=true] > [role=separator]::before {
-    transform: scale(1.35, 1.6); box-shadow: 0 0 0 3px var(--flow-soft, #f1efff);
+    transform: scale(1.35, 1.6);
   }
 }
 .fk-split > [role=separator]:focus:not(:focus-visible) { outline: none }
@@ -937,6 +940,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-tabs > [role=tablist] [role=tab] { min-width: 0; flex: 1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
 .fk-tab-grip { padding: 10px 6px; cursor: grab; touch-action: none; user-select: none; opacity: .7 }
+.fk-tabs [data-held=true] > .fk-tab-grip { cursor: grabbing; opacity: 1 }
 .fk-menu-highlight {
   position: absolute; inset: 0 0 auto; z-index: -1; border-radius: 12px;
   background: var(--flow-soft, #f1efff); pointer-events: none;
@@ -1583,3 +1587,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 }
 .fk-board > button[data-held=true] { cursor: grabbing; box-shadow: var(--fk-raised), 0 8px 18px #18153533 }
 .fk-board > button:focus-visible { outline: 2px solid var(--flow-accent, #6850ed); outline-offset: -2px }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-board > button, .fk-tabs > [role=tablist] > [role=presentation] {
+    transition: box-shadow 140ms ease-out;
+  }
+  .fk-board > button[data-held=true], .fk-tabs > [role=tablist] > [data-held=true] {
+    transition-duration: 70ms;
+  }
+}
