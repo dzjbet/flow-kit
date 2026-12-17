@@ -20,12 +20,18 @@ function resist(position: number, limit: number) {
   return limit + extra / (2 + Math.abs(extra) / pitch);
 }
 
-export function WheelPicker({ items, label, value, onChange, kinetic = false, onTick }: {
+function wrap(index: number, count: number) {
+  return ((index % count) + count) % count;
+}
+
+export function WheelPicker({ items, label, value, onChange, kinetic = false, loop = false, onTick }: {
   items: readonly string[];
   label: string;
   value: number;
   onChange: (index: number) => void;
   kinetic?: boolean;
+  /** Wrap in both directions; onChange still receives an index into items. */
+  loop?: boolean;
   /** Decorative feedback for passing a mark, never a selection event. */
   onTick?: () => void;
 }) {
@@ -36,9 +42,18 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
   const [release, setRelease] = useState({ index: value, velocity: 0 });
   const consumed = useRef(release);
   const y = useMotionValue(-value * pitch);
-  const shift = useTransform(y, (position) => position / pitch);
   const last = items.length - 1;
-  const clamp = (n: number) => Math.max(0, Math.min(last, n));
+  const cycle = loop && last > 0 ? items.length : 0;
+  // Keep gesture coordinates continuous. Only the visible strip wraps, with
+  // enough extra rows on either side for the projected cylinder.
+  const pad = cycle ? 4 : 0;
+  const strip = useTransform(y, position => cycle ? -(pad + wrap(-position / pitch, cycle)) * pitch : position);
+  const shift = useTransform(strip, position => position / pitch);
+  const clamp = (n: number) => cycle ? n : Math.max(0, Math.min(last, n));
+  const destination = useRef(value);
+  function nearest(index: number) {
+    return cycle ? index + cycle * Math.round((-y.get() / pitch - index) / cycle) : index;
+  }
   const elastic = !reduced;
   useLayoutEffect(() => {
     if (!onTick || reduced) return;
@@ -48,7 +63,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       if (next !== mark) onTick();
       mark = next;
     });
-  }, [onTick, reduced, last, y]);
+  }, [onTick, reduced, last, cycle, y]);
   // B coasts for 180ms per decay interval. Bound extreme custom settings.
   const coastSeconds = "mass" in transition
     ? Math.max(.09, Math.min(.30, 5.4 * transition.mass / transition.damping))
@@ -56,8 +71,9 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
 
   function choose(index: number, velocity = 0) {
     clearTimeout(timer.current);
-    const next = clamp(Math.round(index));
-    setRelease({ index: next, velocity });
+    const row = clamp(Math.round(index));
+    const next = cycle ? wrap(row, cycle) : row;
+    setRelease({ index: row, velocity });
     if (next !== value) onChange(next);
   }
 
@@ -68,10 +84,12 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
   });
   useLayoutEffect(() => {
     grab.current = null;
-    const target = -value * pitch;
+    const accepted = consumed.current !== release &&
+      (cycle ? wrap(release.index, cycle) : release.index) === value;
+    destination.current = accepted ? release.index : nearest(value);
+    const target = -destination.current * pitch;
     const distance = target - y.get();
-    const velocity = consumed.current !== release && release.index === value
-      ? release.velocity : 0;
+    const velocity = accepted ? release.velocity : 0;
     consumed.current = release;
     if (kinetic && elastic && velocity * distance > 0 && Math.abs(distance) > pitch) {
       // Cubic coast starts at 3 * distance / duration and reaches the mark at zero speed.
@@ -100,7 +118,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       clearTimeout(timer.current);
       y.stop();
     };
-  }, [value, last, release, elastic, kinetic, y]);
+  }, [value, last, cycle, release, elastic, kinetic, y]);
 
   useLayoutEffect(() => {
     const el = node.current;
@@ -124,7 +142,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       delta += e.deltaMode ? Math.sign(e.deltaY) * pitch : e.deltaY;
       timer.current = setTimeout(() => { delta = 0; }, 140);
       if (Math.abs(delta) >= pitch / 2) {
-        latest.current.choose(value + Math.sign(delta));
+        latest.current.choose(destination.current + Math.sign(delta));
         delta = 0;
       }
     }
@@ -133,7 +151,8 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       clearTimeout(timer.current);
       delta = 0;
       lastPixel = -Infinity;
-      animate(y, -value * pitch, { ...latest.current.transition, velocity: 0 });
+      destination.current = nearest(value);
+      animate(y, -destination.current * pitch, { ...latest.current.transition, velocity: 0 });
     };
     el.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("blur", cancel);
@@ -142,11 +161,11 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       el.removeEventListener("wheel", wheel);
       window.removeEventListener("blur", cancel);
     };
-  }, [value, last, elastic, y]);
+  }, [value, last, cycle, elastic, y]);
 
   if (!items.length) return null;
   const track = {
-    y, paddingTop: pitch * 2,
+    y: cycle ? strip : y, paddingTop: pitch * 2,
     "--fk-shift": elastic ? shift : undefined,
     "--fk-pitch": `${pitch}px`,
     "--fk-arc": `${radians}rad`,
@@ -157,7 +176,8 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       aria-label={label} aria-valuemin={0} aria-valuemax={last}
       aria-valuenow={value} aria-valuetext={items[value]}
       onKeyDown={(e) => {
-        const next = { ArrowUp: value - 1, ArrowDown: value + 1, Home: 0, End: last, Escape: value };
+        const row = destination.current;
+        const next = { ArrowUp: row - 1, ArrowDown: row + 1, Home: nearest(0), End: nearest(last), Escape: nearest(value) };
         if (!Object.hasOwn(next, e.key)) return;
         e.preventDefault();
         grab.current = null;
@@ -168,7 +188,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
         e.currentTarget.setPointerCapture(e.pointerId);
         clearTimeout(timer.current);
         const position = y.get();
-        const braking = elastic && Math.abs(position + value * pitch) > 2;
+        const braking = elastic && Math.abs(position + destination.current * pitch) > 2;
         const incoming = kinetic && braking && y.isAnimating() ? y.getVelocity() : 0;
         y.jump(position);
         // Invert resistance when catching a row already outside the boundary.
@@ -187,7 +207,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
         if (g?.id !== e.pointerId) return;
         sample(g, e.clientY, e.timeStamp);
         let raw = g.origin + e.clientY - g.start;
-        if (kinetic && elastic && raw < 0 && raw > -last * pitch) {
+        if (kinetic && elastic && (cycle || (raw < 0 && raw > -last * pitch))) {
           // A small detent at low speeds; exact row centers stay fixed.
           const strength = 1 / (1 + (g.velocity / 340) ** 2);
           raw -= strength * 1.65 * Math.sin(2 * Math.PI * raw / pitch);
@@ -208,7 +228,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
           return;
         }
         const speed = releaseSpeed(g, e.clientY, e.timeStamp);
-        const beyond = y.get() > 0 || y.get() < -last * pitch;
+        const beyond = !cycle && (y.get() > 0 || y.get() < -last * pitch);
         let velocity = reduced || beyond || Math.abs(speed) < 180 ? 0 : speed;
         if (kinetic && velocity) {
           const carry = g.incoming * .42 * Math.max(0, 1 - (e.timeStamp - g.caughtAt) / 240);
@@ -223,16 +243,17 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, on
       onLostPointerCapture={(e) => {
         if (grab.current?.id !== e.pointerId) return;
         grab.current = null;
-        choose(value);
+        choose(nearest(value));
       }}
       style={{height: pitch * 5, lineHeight: `${pitch}px`}}
     >
       <motion.div aria-hidden style={track}>
-        {items.map((text, i) => (
-          <div key={i} data-selected={i === value} style={{ "--fk-row": i } as CSSProperties}>
-            {text}
-          </div>
-        ))}
+        {Array.from({ length: items.length + 2 * pad }, (_, i) => {
+          const index = cycle ? wrap(i - pad, cycle) : i;
+          return <div key={i} data-selected={index === value} style={{ "--fk-row": i } as CSSProperties}>
+            {items[index]}
+          </div>;
+        })}
       </motion.div>
     </div>
   );

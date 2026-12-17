@@ -814,11 +814,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-color-channel .fk-slider:has(:focus-visible) { outline-offset: -2px; border-radius: 8px }
 .fk-color-channel .fk-rail { background: transparent }
 .fk-color-channel :is(.fk-fill, .fk-rail i, .fk-thumb span) { display: none }
-.fk-time {
-  display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center;
+.fk-time, .fk-time-readout {
   text-align: center; font-size: 18px; font-variant-numeric: tabular-nums;
 }
-.fk-time > span { font-size: 13px; opacity: .75 }
+.fk-time, .fk-time-readout { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); align-items: center }
+.fk-time-readout > span { font-size: 13px; opacity: .75 }
+.fk-time-readout > strong:only-child { grid-column: 1 / -1 }
+.fk-time[data-seconds=true] { grid-template-columns: repeat(2, minmax(0, 1fr) 16px) minmax(0, 1fr) }
 .fk-time .fk-wheel::before { box-shadow: var(--fk-recessed) }
 .fk-time .fk-wheel:focus-visible { outline: 2px solid var(--fk-color); border-radius: 12px }
 .fk-calendar-head { display: flex; align-items: center; justify-content: space-between }

@@ -104,7 +104,7 @@ npm run dev
 | [折叠面板](http://127.0.0.1:4319/#expand) | `FlowDisclosure spatial` 增加按压下沉和从标题下铺开的反馈，组合多级展开时 Esc 从内向外逐层收起 |
 | [按压按钮](http://127.0.0.1:4319/#press) | `FlowButton magnetic` 可选磁性表面，`magnetic="tilt"` 让落指处下沉，按住拖出取消，键盘仍可激活 |
 | [日期选择器](http://127.0.0.1:4319/#date) `FlowDatePicker` | `value` 和可选 `min`、`max` 为公历 YYYY-MM-DD（0001–9999，含边界）。方向键、翻月只预览，点选或 Enter 提交，Esc 取消 |
-| [时间选择器](http://127.0.0.1:4319/#time) `FlowTimePicker` | 24 小时制 `HH:mm`，双列动量滚轮独立调整，确定才回传，Esc 或点外部取消 |
+| [时间选择器](http://127.0.0.1:4319/#time) `FlowTimePicker` / `FlowTimeWheel` | 24 小时制，默认 `HH:mm`，`precision="second"` 使用 `HH:mm:ss`。前者带弹层和确认，后者嵌入已有界面 |
 | [颜色选择器](http://127.0.0.1:4319/#color) `FlowColorPicker` | `#RRGGBB` 与 RGB 滑块联动，左原色、右预览，确定后回传大写色值；无效输入禁用确认，Esc 取消 |
 | [滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 动量滚轮，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
 | [磁吸滑块](http://127.0.0.1:4319/#slider) `FlowSlider` | 默认整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐步精调；可切换自由模式 |
@@ -250,11 +250,21 @@ export function Quality() {
 
 [拖拽排序](http://127.0.0.1:4319/#sort) 让卡片弹性浮起、横拉微倾、落点跟随。拖出列表时落点淡出，松手取消；倾斜与边缘阻力只影响外观。
 
-v0.5 的对比版由宿主按需开启：
+以下交互由宿主按需开启：
 
 - `SortableList magnetic` 只调整视觉吸附与让位；`visibleRows={4}` 超过四行时启用内部滚动，仍按等距、非虚拟列表设计。
 - `FlowSelector indicator="stretch"` 还支持 `slide`、`liquid`。分组目录可将 `FlowIndicator` 放在相对定位容器内，传 `value`、`variant`、`vertical` 和背景类名；唯一的 `button[aria-pressed=true]` 与滑块应共享定位父级。
-- `WheelPicker kinetic` 开启动量版。`onTick` 仅用于途经刻度的即时反馈，减少动态时跳过；选中仍由 `onChange` 提议、宿主 `value` 确定。
+- `WheelPicker kinetic` 开启动量版。`loop` 可独立开启双向循环，返回原数组索引。`onTick` 仅用于途经刻度的即时反馈，减少动态时跳过；选中仍由 `onChange` 提议、宿主 `value` 确定。
+- 普通表单用 `FlowTimePicker`，只在确定且有改动时回传；Esc 或点外部丢弃草稿。已有菜单、抽屉或统一保存按钮时用 `FlowTimeWheel`。两者的 `loop` 默认关闭，开启后各列独立循环，秒从 59 到 00 不改变分钟。时间是一天中的时刻，不是时长。
+
+```tsx
+// 在已有菜单中：打开时从已保存时间初始化 draft，取消时丢弃。
+const [draft, setDraft] = useState("08:00:00");
+return <>
+  <FlowTimeWheel label="提醒时间" precision="second" loop value={draft} onChange={setDraft} />
+  <FlowButton onClick={() => save(draft)}>确认提醒</FlowButton>
+</>;
+```
 
 [底部抽屉](http://127.0.0.1:4319/#sheet) 顶部可继续拉伸，遮罩随高度变化。停稳后松手就近停靠，快甩时速度最多额外推动半个抽屉高度。
 

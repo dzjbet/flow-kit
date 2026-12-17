@@ -46,7 +46,7 @@ Explore Flow Physics: `FlowGallery` expands a grid tile in place, `FlowIsland` r
 
 `FlowDatePicker` (`#date`) takes `label`, `value`, `onChange` and optional inclusive `min`/`max` as YYYY-MM-DD (years 0001–9999). Arrows and Page Up/Down preview; click or Enter selects. Escape cancels.
 
-`FlowTimePicker` (`#time`) takes `label`, `value` (24-hour `HH:mm`) and `onChange`. The hour and minute wheels edit a draft. Confirm to apply; Escape or outside click discards it.
+`FlowTimePicker` (`#time`) takes `label`, `value` (24-hour `HH:mm`) and `onChange`. Confirm to apply; Escape or outside click discards the draft. Use `FlowTimeWheel` inside an existing menu or sheet to edit a host-owned draft directly. Both accept `precision="second"` for `HH:mm:ss` and optional `loop` for independent wrapping without carry. `WheelPicker loop` also wraps arbitrary lists and returns the original item index.
 
 `FlowColorPicker` (`#color`) takes `label`, `value` (`#RRGGBB`) and `onChange`. Edit HEX or RGB, compare the original (left) with the draft (right), and confirm to emit uppercase HEX. Invalid drafts cannot be confirmed.
 

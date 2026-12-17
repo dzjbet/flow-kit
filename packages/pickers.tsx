@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { FlowButton } from "./index.js";
 import { FlowInput } from "./input.js";
@@ -10,8 +10,8 @@ import { WheelPicker } from "./wheel.js";
 
 type PickerProps = { label: string; value: string; onChange: (value: string) => void };
 
-const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
-const hours = minutes.slice(0, 24);
+const marks = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+const hours = marks.slice(0, 24);
 
 function PickerActions({ cancel, confirm, disabled }: {
   cancel: () => void; confirm: () => void; disabled?: boolean;
@@ -24,8 +24,8 @@ function PickerActions({ cancel, confirm, disabled }: {
 
 type DraftProps = { value: string; cancel: () => void; confirm: (draft: string) => void };
 
-function DraftPicker({ label, value, onChange, editor: Editor, swatch }: PickerProps & {
-  editor: (props: DraftProps) => ReactNode; swatch?: ReactNode;
+function DraftPicker({ label, value, onChange, render, swatch }: PickerProps & {
+  render: (props: DraftProps) => ReactNode; swatch?: ReactNode;
 }) {
   const [open, toggle] = useState(false);
   const [session, restart] = useState(0);
@@ -35,35 +35,63 @@ function DraftPicker({ label, value, onChange, editor: Editor, swatch }: PickerP
       if (next) restart(n => n + 1);
       toggle(next);
     }}>
-    <Editor key={`${session}:${value}`} value={value} cancel={() => toggle(false)} confirm={draft => {
-      toggle(false);
-      if (draft !== value) onChange(draft);
-    }} />
+    <Fragment key={`${session}:${value}`}>
+      {render({ value, cancel: () => toggle(false), confirm: draft => {
+        toggle(false);
+        if (draft !== value) onChange(draft);
+      } })}
+    </Fragment>
   </FlowPopover>;
 }
 
-function TimeDraft({ value, cancel, confirm }: DraftProps) {
-  const [hour, setHour] = useState(Number(value.slice(0, 2)));
-  const [minute, setMinute] = useState(Number(value.slice(3)));
-  const draft = `${hours[hour]}:${minutes[minute]}`;
+export type FlowTimeProps = PickerProps & {
+  /** 24-hour HH:mm (default) or HH:mm:ss. */
+  precision?: "minute" | "second";
+  /** Wrap each column independently, without carrying into another column. */
+  loop?: boolean;
+};
+
+function checkTime(value: string, precision: FlowTimeProps["precision"]) {
+  const seconds = precision === "second";
+  if (value.length !== (seconds ? 8 : 5) || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value))
+    throw new RangeError(`Expected a 24-hour ${seconds ? "HH:mm:ss" : "HH:mm"} value.`);
+}
+
+/** Controlled inline editor. The host owns the draft and confirmation UI. */
+export function FlowTimeWheel({ label, value, onChange, precision, loop }: FlowTimeProps) {
+  checkTime(value, precision);
+  const parts = value.split(":");
+  return <div className="fk-time" role="group" aria-label={label} data-seconds={precision === "second"}>
+    {parts.map((part, i) => <Fragment key={i}>
+      {i > 0 && <b aria-hidden>:</b>}
+      <WheelPicker kinetic loop={loop} label={["小时", "分钟", "秒"][i]}
+        items={i === 0 ? hours : marks} value={Number(part)}
+        onChange={next => onChange(parts.map((text, j) => j === i ? marks[next] : text).join(":"))} />
+    </Fragment>)}
+  </div>;
+}
+
+function TimeDraft({ value, cancel, confirm, ...options }: DraftProps & Omit<FlowTimeProps, "value" | "onChange">) {
+  const [draft, edit] = useState(value);
   return <>
-    <div className="fk-time" onKeyDown={e => {
-      // WheelPicker handles Escape locally to stop a gesture; discard both columns too.
+    <div onKeyDown={e => {
       if (e.key === "Escape") { e.stopPropagation(); cancel(); }
     }}>
-      <span>时</span><strong>{draft}</strong><span>分</span>
-      <WheelPicker kinetic label="小时" items={hours} value={hour} onChange={setHour} />
-      <b aria-hidden>:</b>
-      <WheelPicker kinetic label="分钟" items={minutes} value={minute} onChange={setMinute} />
+      <div className="fk-time-readout">
+        {options.precision !== "second" && <span>时</span>}
+        <strong>{draft}</strong>
+        {options.precision !== "second" && <span>分</span>}
+      </div>
+      <FlowTimeWheel {...options} value={draft} onChange={edit} />
     </div>
     <PickerActions cancel={cancel} confirm={() => confirm(draft)} />
   </>;
 }
 
-export function FlowTimePicker(props: PickerProps) {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(props.value))
-    throw new RangeError("FlowTimePicker requires a 24-hour HH:mm value.");
-  return <DraftPicker {...props} editor={TimeDraft} />;
+export function FlowTimePicker({ precision, loop, ...props }: FlowTimeProps) {
+  checkTime(props.value, precision);
+  return <DraftPicker {...props} render={draft =>
+    <TimeDraft {...draft} label={props.label} precision={precision} loop={loop} />} />;
 }
 
 const hex = /^#[0-9a-f]{6}$/i;
@@ -97,7 +125,7 @@ function ColorDraft({ value, cancel, confirm }: DraftProps) {
 
 export function FlowColorPicker(props: PickerProps) {
   if (!hex.test(props.value)) throw new RangeError("FlowColorPicker requires a #RRGGBB value.");
-  return <DraftPicker {...props} value={props.value.toUpperCase()} editor={ColorDraft}
+  return <DraftPicker {...props} value={props.value.toUpperCase()} render={draft => <ColorDraft {...draft} />}
     swatch={<span className="fk-color-chip" aria-hidden style={{ backgroundColor: props.value }} />} />;
 }
 

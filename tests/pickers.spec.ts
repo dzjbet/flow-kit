@@ -44,6 +44,44 @@ test("time wheels discard edits on Escape and commit both columns together", asy
   await expect(page.getByRole("button", { name: "首播时间 · 00:59" })).toBeFocused();
 });
 
+test("looping time wraps independently, discards drafts and confirms seconds on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#time");
+  const trigger = page.getByRole("button", { name: "提醒时间 · 08:00:00" });
+  const second = page.getByRole("spinbutton", { name: "秒" });
+  await trigger.click();
+  await second.hover();
+  await page.mouse.wheel(0, -32);
+  await expect(second).toHaveAttribute("aria-valuetext", "59");
+  await expect.poll(() => second.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return Array.from(el.querySelectorAll("[data-selected]")).filter(row => {
+      const rect = row.getBoundingClientRect();
+      return Math.abs(rect.y + rect.height / 2 - box.y - box.height / 2) < 1;
+    }).map(row => row.textContent);
+  })).toEqual(["59"]);
+  for (const key of ["ArrowDown", "ArrowUp", "ArrowDown", "ArrowUp", "ArrowDown"])
+    await second.press(key);
+  await expect(second).toHaveAttribute("aria-valuetext", "00");
+  await second.press("ArrowUp");
+  await second.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await trigger.click();
+  await expect(second).toHaveAttribute("aria-valuetext", "00");
+  const box = (await second.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 122, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByText("08:00:59", { exact: true })).toBeVisible();
+  await page.getByRole("spinbutton", { name: "分钟" }).press("ArrowUp");
+  await page.getByRole("spinbutton", { name: "小时" }).press("End");
+  await page.getByRole("spinbutton", { name: "小时" }).press("ArrowDown");
+  await page.getByRole("button", { name: "确定", exact: true }).click();
+  await expect(page.getByRole("button", { name: "提醒时间 · 00:59:59" })).toBeFocused();
+});
+
 test("date navigation respects bounds, cancels and selects leap day", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#date");

@@ -59,7 +59,11 @@ function CoverColor() {
 
 function ReleaseTime() {
   const [value, set] = useState("19:30");
-  return <FlowTimePicker label="首播时间" value={value} onChange={set} />;
+  const [alarm, setAlarm] = useState("08:00:00");
+  return <div style={{ display: "grid", gap: 16 }}>
+    <FlowTimePicker label="首播时间" value={value} onChange={set} />
+    <FlowTimePicker label="提醒时间" precision="second" loop value={alarm} onChange={setAlarm} />
+  </div>;
 }
 
 function ReleaseDate() {
@@ -552,10 +556,14 @@ export const demos = [
   },
   {
     id: "time", name: "时间选择器", api: "FlowTimePicker", icon: Clock, example: ReleaseTime,
-    detail: "分别拨动小时和分钟，顶部显示待确认的首播时间。取消后保留原时间。",
+    detail: "首播时间精确到分。提醒时间可独立循环时、分、秒，从 00 向上拨到 59 不进位。",
     hint: "滚动或拖动 · ↑ ↓ 微调 · 确定后生效",
     code: `const [value, set] = useState("19:30");
-  return <FlowTimePicker label="首播时间" value={value} onChange={set} />;`,
+  const [alarm, setAlarm] = useState("08:00:00");
+  return <div style={{ display: "grid", gap: 16 }}>
+    <FlowTimePicker label="首播时间" value={value} onChange={set} />
+    <FlowTimePicker label="提醒时间" precision="second" loop value={alarm} onChange={setAlarm} />
+  </div>;`,
   },
   {
     id: "color", name: "颜色选择器", api: "FlowColorPicker", icon: Palette, example: CoverColor,

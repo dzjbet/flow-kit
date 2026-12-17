@@ -34,7 +34,9 @@
 宿主自行校验、更新、持久化。不要把序号当 ID，不要给内容再套一层排序动画。
 `magnetic` 仅改变排序预览，`visibleRows` 限制可视行数并启用边缘滚动。
 `FlowSelector` 的 `indicator` 可试 `slide`、`stretch`、`liquid`，以实际可读性选择。
-`WheelPicker kinetic` 支持连续拨动，`onTick` 仅表示经过刻度，不作为值变更事件。
+`WheelPicker kinetic` 支持连续拨动，`loop` 双向循环，`onTick` 仅表示经过刻度，不作为值变更事件。
+时间表单用 `FlowTimePicker`，确定才回传；已有菜单、抽屉或统一提交时用 `FlowTimeWheel` 直接编辑宿主草稿。
+默认 `HH:mm`，`precision="second"` 对应 `HH:mm:ss`。`loop` 让各列独立循环，不进位。时刻与时长不可混用。
 
 `WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
 `snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
