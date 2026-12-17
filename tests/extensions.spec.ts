@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("steps move only on activation and can go backwards", async ({ page }) => {
+  await page.goto("/#steps");
+  const current = page.locator('[aria-current="step"]');
+  const last = page.getByRole("button", { name: /试听/ });
+  await last.focus();
+  await expect(current).toContainText("剪辑");
+  await last.press("Enter");
+  await expect(current).toContainText("试听");
+  await page.getByRole("button", { name: /选曲/ }).click();
+  await expect(current).toContainText("选曲");
+});
+
 test("transfer stages each column and excludes disabled rows", async ({ page }) => {
   await page.goto("/#transfer");
   const checkbox = (name: string) => page.getByRole("checkbox", { name });

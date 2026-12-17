@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { ArrowDownUp, Calendar, ListTree, Search, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+
+const stages = [{ id: "pick", label: "选曲" }, { id: "edit", label: "剪辑" }, { id: "preview", label: "试听" }];
+function Steps() {
+  const [value, set] = useState("edit");
+  return <FlowSteps label="制作进度" options={stages} value={value} onChange={set} />;
+}
 
 function Transfer() {
   const [value, set] = useState(["3"]);
@@ -41,6 +47,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "steps", name: "步骤条", api: "FlowSteps", icon: ListTree, example: Steps,
+    detail: "在制作步骤间往返，连接线跟随当前阶段。不提供切换回调时只展示进度。", hint: "点击步骤或 Tab 定位后 Enter",
+    code: `const [value, set] = useState("edit");
+  return <FlowSteps label="制作进度" options={${JSON.stringify(stages)}} value={value} onChange={set} />;`,
+  },
   {
     id: "transfer", name: "穿梭框", api: "FlowTransfer", icon: ArrowDownUp, example: Transfer,
     detail: "先勾选曲目，再批量加入或移出歌单。不可选曲目不会随全选移动。", hint: "勾选标题全选该栏 · Esc 清除勾选",

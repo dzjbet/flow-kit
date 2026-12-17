@@ -772,6 +772,24 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-transfer section > div { height: 168px; overflow: auto; margin-block: 8px }
 .fk-transfer .fk-checkbox { min-height: 40px; font-size: 14px }
 .fk-transfer .fk-button { width: 100% }
+.fk-steps {
+  display: flex; padding: 4px; margin: 0; list-style: none; max-width: 100%; width: 480px;
+  box-sizing: border-box; overflow: auto; font-size: 14px;
+}
+.fk-steps li { position: relative; flex: 1 0 72px; text-align: center; overflow-wrap: anywhere }
+.fk-steps .fk-button { width: 100% }
+.fk-steps .fk-button .fk-button-face { flex-direction: column; padding: 6px 2px; gap: 0 }
+.fk-steps b {
+  display: grid; place-items: center; width: 32px; height: 32px; margin: 0 auto 8px; border-radius: 50%;
+  background: var(--fk-sheen), var(--flow-surface, white); box-shadow: var(--fk-raised);
+}
+.fk-steps [aria-current] b { outline: 2px solid var(--flow-accent, #6850ed); color: var(--flow-accent, #6850ed) }
+.fk-step-link {
+  position: absolute; height: 4px; top: 14px; left: calc(-50% + 22px); width: calc(100% - 44px);
+  background: var(--flow-border, #dedee9); border-radius: 4px; box-shadow: var(--fk-recessed); pointer-events: none;
+}
+.fk-steps li:has(.fk-button) .fk-step-link { top: 20px }
+.fk-step-link div { height: 100%; transform-origin: left; background: var(--flow-accent, #6850ed); border-radius: inherit }
 .fk-upload {
   display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 20px 10px;
   width: min(360px, 100%); box-sizing: border-box; text-align: center;
