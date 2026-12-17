@@ -3,8 +3,15 @@ import { Projects } from "./projects";
 import projects from "./projects.tsx?raw";
 import { Trading } from "./trading";
 import trading from "./trading.tsx?raw";
+import { Settings } from "./settings";
+import settings from "./settings.tsx?raw";
 
 export const cases = [
+  {
+    id: "settings", name: "系统设置", api: "FlowSelect", icon: ListTree, example: Settings,
+    detail: "搜索跨分组设置，预览独立的主题和材质。", hint: "只影响此面板 · 切换分组清除搜索",
+    component: settings.replace('"../packages"', '"@flow-kit/react"'), code: "return <Settings />;",
+  },
   {
     id: "trading", name: "模拟交易", api: "FlowNumberField", icon: ListTree, example: Trading,
     detail: "调整行情栏，输入限价与数量，核对快照后写入本地模拟记录。", hint: "模拟行情每 1.5 秒更新 · Esc 取消",

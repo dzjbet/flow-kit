@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
 
+test("settings searches across groups without changing host material", async ({ page }) => {
+  await page.goto("/#settings");
+  await page.getByRole("combobox", { name: "局部材质" }).click();
+  await page.getByRole("option", { name: "陶瓷" }).click();
+  await expect(page.locator(".canvas [data-flow-material=ceramic]")).toHaveCount(1);
+  await expect(page.locator(".app")).toHaveAttribute("data-flow-material", "solid");
+  await page.getByLabel("搜索设置").fill("提醒");
+  await expect(page.getByRole("switch", { name: "发行提醒" })).toBeVisible();
+});
+
 test("only explicit confirmation creates a simulated record", async ({ page }) => {
   await page.goto("/#trading");
   const review = page.getByRole("button", { name: "核对委托" });
