@@ -114,6 +114,25 @@ test("reversing the separator and losing focus restores the accepted width", asy
   await expect.poll(async () => (await bar.boundingBox())!.x + 9).toBeCloseTo(x + width / 2, 0);
 });
 
+test("touch cancellation leaves the original lane and permits a second grip", async ({ page, context }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#kanban");
+  const card = page.getByRole("button", { name: "主唱" });
+  await card.scrollIntoViewIfNeeded();
+  const box = (await page.locator(".fk-board").boundingBox())!;
+  const session = await context.newCDPSession(page);
+  const point = (x: number) => ({ x: box.x + x * box.width, y: box.y + 65 });
+  for (const cancel of [true, false]) {
+    await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(.16)] });
+    await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point(.82)] });
+    await expect(card).toHaveAttribute("data-held", "true");
+    await session.send("Input.dispatchTouchEvent", { type: cancel ? "touchCancel" : "touchEnd", touchPoints: [] });
+    await expect(card).toHaveAttribute("data-held", "false");
+    await expect(card).toHaveAccessibleDescription(cancel ? /待录/ : /完成/);
+  }
+});
+
 test("floating window cancels resizing and preserves size when minimized", async ({ page }) => {
   await page.goto("/#panel");
   const handle = page.getByRole("slider", { name: "迷你播放器宽度" });
