@@ -34,6 +34,23 @@ test("decimal field keeps edits provisional and commits whole steps without drif
   await expect(accepted).toHaveText("播放速度 · 1.35×");
 });
 
+test("fine wheel movement accumulates, drops reversed deltas and resets on blur", async ({ page }) => {
+  await page.goto("/#number");
+  const input = page.getByRole("spinbutton");
+  await input.focus();
+  const scroll = (...deltas: number[]) => input.evaluate((node, values) => {
+    for (const deltaY of values)
+      node.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY }));
+  }, deltas);
+  await scroll(30, -24, -24);
+  await expect(input).toHaveValue("1.05");
+  await scroll(40);
+  await input.blur();
+  await input.focus();
+  await scroll(12);
+  await expect(input).toHaveValue("1.05");
+});
+
 test("range moves as a unit, clamps at the edge and cancels endpoint drags", async ({ page }) => {
   await page.goto("/#range");
   const low = page.getByRole("slider", { name: /下限/ });
@@ -172,6 +189,20 @@ test("command shortcut, disabled items, nested escape and keyboard selection", a
   await input.press("Enter");
   await expect(page.getByRole("status")).toHaveText("模拟执行：随机播放");
   await expect(trigger).toBeFocused();
+});
+
+test("popover highlight follows the mouse and returns to the confirmed row", async ({ page }) => {
+  await page.goto("/#popover");
+  await page.getByRole("button", { name: /定时关闭/ }).click();
+  const panel = page.getByRole("dialog", { name: "定时设置" });
+  const rows = panel.getByRole("button");
+  const highlight = panel.locator(".fk-selection");
+  const distance = async (i: number) => Math.abs((await highlight.boundingBox())!.y - (await rows.nth(i).boundingBox())!.y);
+  for (const i of [2, 1, 0, 1, 2]) await rows.nth(i).hover();
+  await expect.poll(() => distance(2)).toBeLessThan(1);
+  await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(0, 0);
+  await expect.poll(() => distance(1)).toBeLessThan(1);
 });
 
 test("popover fits a clipped narrow host and separates dismissal from selection", async ({ page }) => {

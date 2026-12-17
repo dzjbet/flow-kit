@@ -33,14 +33,19 @@ test("hover sidebar leaves content stationary unless push mode is chosen", async
 test("component tuning adapts actual response but keeps base physics", async ({ page }) => {
   await page.goto("/#select");
   const curve = page.locator(".curve small");
+  const settings = page.getByRole("button", { name: "动效调节" });
+  await settings.click();
   await expect(curve).toHaveText("605 / 37 / 0.68");
   await page.getByRole("button", { name: "统一参数" }).click();
   await expect(curve).toHaveText("390 / 30 / 1");
   await page.reload();
+  await settings.click();
   await expect(curve).toHaveText("390 / 30 / 1");
   await page.getByRole("button", { name: "组件专属" }).click();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "弹窗", exact: true }).click();
   await page.getByRole("button", { name: "底部抽屉" }).click();
+  await settings.click();
   await expect(curve).toHaveText("351 / 34 / 1.26");
   await expect(page.getByLabel("刚度")).toHaveValue("390");
 });

@@ -370,6 +370,7 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await page.goto("/");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  await button("动效调节").click();
   await page.getByRole("button", { name: /C\s*弹性/ }).click();
   await page.getByLabel("刚度").press("ArrowRight");
   await button("复制配置").click();
@@ -377,7 +378,9 @@ test("configuration, handoff and controls", async ({ page, context }) => {
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toContain("310");
   await page.reload();
+  await button("动效调节").click();
   await expect(page.getByLabel("刚度")).toHaveValue("310");
+  await page.keyboard.press("Escape");
   await button("代码").click();
   await expect(page.locator("pre")).toContainText("310");
   await button("选择器").click();
@@ -386,8 +389,10 @@ test("configuration, handoff and controls", async ({ page, context }) => {
   await button("折叠面板").click();
   await button("无损音质").click();
   await expect(button("离线收听")).toHaveAttribute("aria-expanded", "false");
+  await button("动效调节").click();
   await button("恢复默认参数").click();
   await expect(page.getByLabel("刚度")).toHaveValue("390");
+  await page.keyboard.press("Escape");
   await expect(button("无损音质")).toHaveAttribute("aria-expanded", "true");
   await button("选择器").click();
   await button("分段选择").click();

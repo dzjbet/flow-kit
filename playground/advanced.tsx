@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { GalleryHorizontal, ListTree, Move, Columns2, ArrowLeftRight, Layers } from "lucide-react";
-import { FlowCard, SortableTree, FloatingPanel, SplitPane, SwipeActions, FlowPages, type TreeItem } from "../packages";
+import { FlowCard, FlowSelector, SortableTree, FloatingPanel, SplitPane, SwipeActions, FlowPages, type TreeItem } from "../packages";
 
 function AlbumPages() {
   const [open, set] = useState(false);
@@ -34,10 +34,18 @@ function TrackActions() {
 
 function Studio() {
   const [value, set] = useState(42);
+  const [section, select] = useState(0);
+  const library = ["我的收藏", "最近播放", "本地音乐"];
+  const tracks = [
+    ["Afterglow", "Blue Hour", "Soft Focus"],
+    ["Night Drive", "Afterglow", "Echo"],
+    ["Blue Hour", "Echo", "Night Drive"],
+  ];
   return <div className="split-demo">
     <SplitPane label="资料库宽度" value={value} onChange={set}
-      first={<div><strong>资料库</strong><p>我的收藏</p><p>最近播放</p><p>本地音乐</p></div>}
-      second={<div><strong>我的收藏</strong>{["Afterglow", "Blue Hour", "Soft Focus"].map((song, i) =>
+      first={<div><strong>资料库</strong>
+        <FlowSelector vertical label="资料库" items={library} value={section} onChange={select} /></div>}
+      second={<div><strong>{library[section]}</strong>{tracks[section].map((song, i) =>
         <p key={song}><span className={`cover art-${i + 1}`} /><span>{song}</span></p>)}</div>} />
     <div className="split-status">
       <span>{value ? `左栏 ${value}% · 右栏 ${100 - value}%` : "左栏已折叠"}</span>

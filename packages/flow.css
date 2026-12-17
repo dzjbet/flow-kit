@@ -168,9 +168,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-placeholder > i:first-child { width: 45% }
 .fk-placeholder > i:last-child { width: 72% }
 @media (prefers-reduced-motion: no-preference) {
-  .fk-placeholder { animation: fk-pulse 1.25s ease-in-out infinite alternate }
+  .fk-placeholder {
+    mask-image: linear-gradient(105deg, #0009 36%, black 50%, #0009 64%);
+    mask-size: 300% 100%;
+    animation: fk-placeholder-in .22s ease-out both, fk-sweep 1.25s ease-in-out infinite;
+  }
 }
-@keyframes fk-pulse { from { opacity: .55 } to { opacity: 1 } }
+@keyframes fk-placeholder-in { from { opacity: 0; transform: translateY(4px) } }
+@keyframes fk-sweep { from { mask-position: 100% 0 } to { mask-position: 0 0 } }
 .fk-split { display: flex; overflow: hidden; border-radius: 14px; background: var(--flow-surface, white) }
 .fk-split > div:first-child { overflow: hidden; flex: none }
 .fk-split > div:last-child { min-width: 0; flex: 1; overflow: auto }
@@ -184,6 +189,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-accent, #6850ed);
 }
 .fk-split[data-dragging=true] { user-select: none }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-split > [role=separator]::before { transition: transform .18s cubic-bezier(.2,.85,.3,1.45), box-shadow .15s }
+  .fk-split > [role=separator]:hover::before { transform: scaleY(1.22) }
+  .fk-split[data-dragging=true] > [role=separator]::before {
+    transform: scale(1.35, 1.6); box-shadow: 0 0 0 3px var(--flow-soft, #f1efff);
+  }
+}
 .fk-split > [role=separator]:focus:not(:focus-visible) { outline: none }
 .fk-split > [role=separator]:focus-visible { outline: 2px solid var(--flow-accent, #6850ed) }
 .fk-split > [role=separator]:is(:hover, :focus-visible), .fk-split[data-dragging=true] > [role=separator] {
@@ -569,6 +581,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-scrub { cursor: ew-resize; touch-action: none; user-select: none; padding: 8px 6px; font-size: 14px; overflow-wrap: anywhere }
 .fk-stepper { display: flex; align-items: center; flex: 1 1 128px; gap: 4px; min-width: 0 }
+.fk-number-viewport { position: relative; display: flex; flex: 1; min-width: 0; overflow: hidden; height: 32px }
+.fk-number-viewport > span {
+  position: absolute; inset: 100% 0 auto; line-height: 32px; text-align: center;
+  pointer-events: none; user-select: none;
+}
 .fk-number input {
   min-width: 0; flex: 1; padding: 0; font: inherit; text-align: center; background: none;
   border: 0; color: inherit; outline: none;
@@ -590,13 +607,18 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-range-rail [data-part=band] { position: absolute; height: 100%; cursor: grab }
 .fk-range-rail [data-part=band]::before { background: var(--fk-color) }
+.fk-range-rail[data-grip=band] [data-part=band] { cursor: grabbing }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-range-rail [data-part=band]::before { transition: transform .15s ease-out }
+  .fk-range-rail[data-grip] [data-part=band]::before { transform: scaleY(1.35) }
+}
 .fk-range-rail button {
   position: absolute; top: 8px; margin-left: -14px; width: 28px; height: 28px;
   background: var(--fk-paper); border: 3px solid var(--fk-color); border-radius: 50%;
   box-shadow: 0 3px 9px #17153326; cursor: ew-resize;
 }
 .fk-range-rail button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: 3px }
-.fk-range-rail button:enabled:is(:hover, :active) {
+.fk-range-rail button:enabled:is(:hover, [data-held=true]) {
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--fk-color) 14%, transparent), 0 3px 9px #17153326;
 }
 .fk-tabs { min-width: 0; max-width: 100% }
@@ -634,7 +656,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: #23232e; color: white; padding: 8px 12px;
   font-size: 13px; line-height: 1.5; border-radius: 10px;
 }
-.fk-toasts { position: relative; display: grid; gap: 10px }
+.fk-toasts { position: relative; isolation: isolate; display: grid; gap: 10px }
+.fk-toasts > .fk-toast:has(.fk-toast-content[inert]) { z-index: 0 !important; pointer-events: none }
 .fk-toast-toggle {
   justify-self: end; border: 0; padding: 6px 10px; border-radius: 12px; cursor: pointer;
   color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff); font-size: 13px;
@@ -643,7 +666,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-toasts[data-folded=true] > .fk-toast[inert] { height: 32px; pointer-events: none }
 .fk-toasts[data-folded=true] > .fk-toast[inert] .fk-toast-face { height: 100% }
 .fk-toasts[data-folded=true] > .fk-toast[inert] .fk-toast-content { visibility: hidden }
-.fk-toast { min-width: 0 }
+.fk-toast { position: relative; min-width: 0 }
 .fk-toast-face {
   overflow: hidden;
   border-radius: 16px;

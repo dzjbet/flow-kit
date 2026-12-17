@@ -148,7 +148,13 @@ h1 code {
   background: var(--accent);
   border-radius: 3px 3px 0 0;
 }
-.appearance { margin-left: auto; position: relative; color: var(--accent) }
+.appearance { position: relative; color: var(--accent) }
+.tuning { margin-left: auto }
+.tuning .fk-dialog-trigger { padding: 0; background: none }
+.tuning .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
+.tuning .fk-dialog-trigger svg { width: 19px }
+.tuning .fk-dialog-trigger[aria-expanded=true] { background: var(--soft) }
+.tuning .fk-panel { width: 332px; max-height: calc(100dvh - 74px); padding: 0 }
 .theme-menu {
   position: absolute; top: 44px; right: -86px; z-index: 10;
   padding: 18px; width: min(310px, 92vw); color: var(--ink);
@@ -237,9 +243,6 @@ h1 code {
   margin: 4px 0;
   color: var(--muted);
 }
-.catalog button:hover:not([aria-pressed=true]) {
-  background: var(--tile);
-}
 .catalog button {
   position: relative;
   isolation: isolate;
@@ -287,11 +290,6 @@ h1 code {
 .docs p {
   color: var(--muted);
   margin-top: 7px;
-}
-.bench {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(292px, 23vw, 346px);
-  gap: 22px;
 }
 .panel {
   border: 1px solid var(--line);
@@ -428,10 +426,8 @@ h1 code {
 }
 .workspace-demo small { color: var(--muted); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums }
 .workspace-demo [role=tabpanel] { padding: 20px 8px; font-weight: 600 }
-.timer-options { display: grid; gap: 6px }
-.timer-options strong { margin: 0 8px 8px }
-.timer-options button { text-align: left; padding: 12px; border-radius: 12px }
-.timer-options button:hover, .timer-options button[aria-pressed=true] { background: var(--soft); color: var(--accent) }
+.timer-options { display: grid; gap: 10px }
+.timer-options small { color: var(--muted) }
 .dock-readout { display: grid; justify-items: center; gap: 9px; margin-bottom: 76px }
 .dock-readout > span { color: var(--accent) }
 .dock-readout svg { width: 40px; height: 40px; stroke-width: 1.5 }
@@ -491,6 +487,14 @@ h1 code {
   font-size: 15px;
 }
 .playlist-heading button { font-size: 12px; color: var(--accent) }
+.album-placeholder {
+  display: grid; grid-template-columns: 46px 1fr; gap: 8px 16px; align-items: center; padding: 0 4px;
+}
+.album-placeholder i { height: 13px; border-radius: 7px; background: color-mix(in srgb, var(--accent) 14%, var(--line)) }
+.album-placeholder i:first-child { grid-row: span 2; height: 46px }
+.album-placeholder i:nth-child(2) { width: 64% }
+.album-placeholder i:nth-child(3) { width: 40% }
+.album-placeholder i:last-child { grid-column: span 2; margin-top: 8px; width: 55% }
 .wheel-demo h3 button { float: right; color: var(--muted); font-size: 12px; font-weight: 500 }
 .wheel-demo h3 button[aria-pressed=true] { color: var(--accent) }
 .playlist-heading svg {
@@ -567,7 +571,7 @@ h1 code {
 .split-demo .fk-split > div > div { padding: 24px 10px; white-space: nowrap }
 .split-demo .fk-split strong { display: block; margin: 0 8px 16px }
 .split-demo .fk-split p { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: 44px; color: var(--muted) }
-.split-demo .fk-split > div:first-child p:first-of-type { color: var(--accent); background: var(--flow-soft); border-radius: 9px }
+.split-demo .fk-vertical button { padding-inline: 8px }
 .split-demo .cover { width: 28px; height: 28px; flex: none; border-radius: 7px }
 .split-demo .fk-split p span:last-child { overflow: hidden; text-overflow: ellipsis }
 @media (max-width: 420px) {
@@ -979,27 +983,8 @@ pre {
     padding-left: 12px;
   }
 }
-@media (max-width: 810px) {
-  .bench {
-    grid-template-columns: 1fr;
-  }
-  .tuner .settings {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 30px;
-  }
-  .settings > :is(h3, .presets, .copy) {
-    grid-column: 1/-1;
-  }
-  .curve {
-    grid-column: 2;
-    grid-row: 3/6;
-    align-self: center;
-    border: none;
-  }
-  .settings .copy {
-    margin-top: 20px;
-  }
+@media (min-width: 741px) and (max-width: 810px), (max-width: 379px) {
+  .top a { display: none }
 }
 @media (max-width: 740px) {
   .theme-menu { position: fixed; top: 54px; right: 4vw }
@@ -1056,9 +1041,6 @@ pre {
     font-size: 11px;
     padding-inline: 10px;
   }
-  .tuner .settings {
-    display: block;
-  }
   .playlist time {
     margin-right: 12px;
   }
@@ -1071,9 +1053,6 @@ pre {
   }
   .curve {
     border-block: 1px solid var(--line);
-  }
-  .bench {
-    gap: 14px;
   }
   pre {
     font-size: 12px;

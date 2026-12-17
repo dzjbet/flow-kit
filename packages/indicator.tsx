@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 
@@ -14,6 +14,37 @@ export function FlowIndicator({ value, variant, vertical, className = "fk-select
 }) {
   const { transition, reduced } = useFlow("FlowSelector");
   const ref = useRef<HTMLSpanElement>(null);
+  const [preview, setPreview] = useState<HTMLElement | null>(null);
+  const drift = useMotionValue(0);
+  useLayoutEffect(() => {
+    const parent = ref.current!.parentElement!;
+    setPreview(null);
+    drift.jump(0);
+    if (!vertical) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const row = (e.target as Element).closest<HTMLElement>("button[aria-pressed]:enabled");
+      if (!row || !parent.contains(row)) return;
+      setPreview(row);
+      if (reduced) return;
+      const box = row.getBoundingClientRect();
+      drift.jump((e.clientY - box.top - box.height / 2) * .2);
+    };
+    const reset = () => {
+      setPreview(null);
+      if (!reduced) animate(drift, 0, transition);
+    };
+    parent.addEventListener("pointermove", move);
+    parent.addEventListener("pointerleave", reset);
+    parent.addEventListener("pointercancel", reset);
+    parent.addEventListener("keydown", reset);
+    return () => {
+      parent.removeEventListener("pointermove", move);
+      parent.removeEventListener("pointerleave", reset);
+      parent.removeEventListener("pointercancel", reset);
+      parent.removeEventListener("keydown", reset);
+    };
+  }, [value, vertical, drift, reduced, transition]);
   const ready = useRef(false);
   const head = useMotionValue(0);
   const tail = useMotionValue(0);
@@ -24,13 +55,13 @@ export function FlowIndicator({ value, variant, vertical, className = "fk-select
     const limit = size.get() * (liquid ? .94 : .56);
     return limit * Math.tanh((head.get() - tail.get()) / limit);
   });
-  const position = useTransform(() => head.get() - wake.get() / 2);
+  const position = useTransform(() => head.get() - wake.get() / 2 + drift.get());
   const stretch = useTransform(() => 1 + Math.abs(wake.get()) / size.get());
   const squeeze = useTransform(stretch, s => liquid ? 1 - (s - 1) * .16 : 1);
   useLayoutEffect(() => {
     const node = ref.current!;
     const parent = node.parentElement!;
-    const button = parent.querySelector<HTMLElement>('button[aria-pressed=true]');
+    const button = preview && parent.contains(preview) ? preview : parent.querySelector<HTMLElement>('button[aria-pressed=true]');
     if (!button) return;
     let previous: number | undefined;
     function measure() {
@@ -60,7 +91,7 @@ export function FlowIndicator({ value, variant, vertical, className = "fk-select
     observer.observe(button);
     observer.observe(parent);
     return () => observer.disconnect();
-  }, [value, vertical, variant, reduced, transition, head, tail, size]);
+  }, [value, preview, vertical, variant, reduced, transition, head, tail, size]);
   return <motion.span ref={ref} aria-hidden className={className} style={{
     x: vertical ? 0 : position, y: vertical ? position : 0,
     scaleX: vertical ? squeeze : stretch, scaleY: vertical ? stretch : squeeze,

@@ -117,7 +117,7 @@ export function ToastStack({ items, onDismiss, depth = false, compact = false }:
           <motion.div key={item.id} layout={reduced ? false : "position"}
             className="fk-toast" transition={transition}
             inert={folded && index < items.length - 1}
-            style={folded ? { marginTop: Math.max(0, index - items.length + 3) * 9 } : undefined}
+            style={{ zIndex: index + 1, marginTop: folded ? Math.max(0, index - items.length + 3) * 9 : 0 }}
             initial={{ opacity: 0, y: reduced ? 0 : 18, scale: tactile ? .94 : 1 }}
             animate={{ opacity: 1, y: 0, scale: layered ? 1 - Math.min(2, items.length - index - 1) * .032 : 1 }}
             variants={{ dismiss: (swipe: typeof exit) => ({

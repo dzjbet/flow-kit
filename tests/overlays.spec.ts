@@ -40,6 +40,20 @@ test("tooltip is described before hover, follows focus and escapes a clipping pa
   await expect(tip).toHaveText("关闭云端同步");
 });
 
+test("compact stack keeps the newest card above older and departing cards", async ({ page }) => {
+  await page.goto("/#toast");
+  await page.getByRole("button", { name: "自动收拢" }).click();
+  const add = page.getByRole("button", { name: "模拟切歌" });
+  for (let i = 0; i < 5; i++) await add.click();
+  const latest = page.locator(".fk-toast:not([inert]) .fk-toast-content:not([inert])");
+  await expect(latest).toHaveCount(1);
+  await expect.poll(() => latest.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const front = document.elementFromPoint(box.left + box.width / 2, box.top + 5);
+    return front?.closest(".fk-toast") === node.closest(".fk-toast");
+  })).toBe(true);
+});
+
 test("compact notifications expose older actions only while browsing", async ({ page }) => {
   await page.goto("/#toast");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

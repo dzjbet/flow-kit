@@ -13,7 +13,7 @@ export function FlowSkeleton({ loading, children, placeholder, error, delay = 12
   delay?: number;
   minimum?: number;
 }) {
-  const { transition } = useFlow();
+  const { transition, reduced } = useFlow();
   const [shown, show] = useState(false);
   const since = useRef(0);
   useEffect(() => {
@@ -34,7 +34,8 @@ export function FlowSkeleton({ loading, children, placeholder, error, delay = 12
         {placeholder ?? <><i /><i /><i /></>}
       </div>
     ) : (!loading || retain) && (
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={transition}>
+      <motion.div initial={reduced ? false : { opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }} transition={transition}>
         {children}
       </motion.div>
     )}

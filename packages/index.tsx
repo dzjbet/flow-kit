@@ -74,7 +74,7 @@ export function FlowSelector({
       aria-label={label}
       style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
     >
-      {indicator ? <FlowIndicator value={value} vertical={vertical} variant={indicator} /> : <motion.div
+      {indicator || vertical ? <FlowIndicator value={value} vertical={vertical} variant={indicator ?? "slide"} /> : <motion.div
         className="fk-selection" initial={false} transition={transition}
         animate={{ x: `${vertical ? 0 : value * 100}%`, y: `${vertical ? value * 100 : 0}%` }}
       />}

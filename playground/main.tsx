@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  FlowPopover,
   FlowSelector,
   FlowSidebar, type SidebarMode,
   presets,
@@ -241,11 +242,15 @@ function Tuner({
   config: FlowConfig;
   change: (c: FlowConfig) => void;
 }) {
+  const [open, setOpen] = useState(false);
   const active = modes.find((mode) =>
     controls.every(([k]) => config[k] === presets[mode][k]),
   );
   return (
-    <aside className="panel tuner">
+    <div className="tuning">
+    <FlowPopover label="动效调节" open={open} onChange={setOpen}
+      trigger={<span title="动效调节"><SlidersHorizontal aria-label="动效调节" /></span>}>
+    <aside className="tuner">
       <h2>
         <SlidersHorizontal />
         动效调节
@@ -302,6 +307,8 @@ function Tuner({
         <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
       </div>
     </aside>
+    </FlowPopover>
+    </div>
   );
 }
 
@@ -310,14 +317,12 @@ function Laboratory({
   config,
   theme,
   mode, setMode,
-  change,
 }: {
   route: typeof routes[number];
   mode: SidebarMode;
   setMode: (mode: SidebarMode) => void;
   config: FlowConfig;
   theme: FlowTheme;
-  change: (c: FlowConfig) => void;
 }) {
   const styles = ["slide", "stretch", "liquid"] as const;
   const [indicator, selectIndicator] = useState<IndicatorStyle>(() => {
@@ -433,7 +438,6 @@ export default function Demo() {
           </FlowProvider>
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
-        <div className="bench">
           <section className="panel stage">
             <header>
               <button aria-pressed={view === "preview"} onClick={() => setView("preview")}>
@@ -476,8 +480,6 @@ export default function Demo() {
               </footer>
             )}
           </section>
-          <Tuner config={config} change={change} api={profile} />
-        </div>
         <p className="explain">
           <Info />
           {view === "comparison" ? "调整参数可加入自定义曲线。拖动时间轴逐帧比较，示例数据保持不变。" :
@@ -598,6 +600,10 @@ function App() {
             </button>
           ))}
         </nav>
+        <FlowProvider config={config}>
+          <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
+            api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
+        </FlowProvider>
         <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
           setEffect={effect => set(prev => ({ ...prev, effect }))} />
         <button
@@ -623,7 +629,6 @@ function App() {
           mode={mode} setMode={setMode}
           config={config}
           theme={theme}
-          change={config => set(prev => ({ ...prev, config }))}
         />}
     </div>
   );

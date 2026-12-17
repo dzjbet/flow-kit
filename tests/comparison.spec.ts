@@ -20,7 +20,9 @@ test("comparison shares a clock across presets, scrubs curves and preserves the 
   await time.fill("220");
   await expect(lanes.first().locator("span")).toHaveText("0.0 px");
   await expect(lanes.last().locator("span")).not.toHaveText("0.0 px");
+  await button("动效调节").click();
   await page.getByLabel("刚度").press("ArrowRight");
+  await page.keyboard.press("Escape");
   await expect(lanes).toHaveCount(4);
   await expect(time).toHaveValue("220");
   await button("1×").click();
@@ -49,6 +51,7 @@ test("reduced motion uses a manual comparison timeline on narrow screens", async
 test("favorites store base parameters and tuning mode and never overwrite a duplicate", async ({ page }) => {
   await page.goto("/#select");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("动效调节").click();
   await button("统一参数").click();
   await page.getByLabel("刚度").press("ArrowRight");
   await page.locator(".favorites summary").click();
@@ -59,12 +62,14 @@ test("favorites store base parameters and tuning mode and never overwrite a dupl
   await button("收藏参数").click();
   await expect(page.getByRole("alert")).toContainText("同名");
   await page.reload();
+  await button("动效调节").click();
   await page.locator(".favorites summary").click();
   await button("应用 测试手感").click();
   await expect(page.locator(".curve small")).toHaveText("400 / 30 / 1");
   await expect(button("统一参数")).toHaveAttribute("aria-pressed", "true");
   await button("删除 测试手感").click();
   await page.reload();
+  await button("动效调节").click();
   await expect(page.locator(".favorites summary")).toContainText("0");
   await expect(page.getByLabel("刚度")).toHaveValue("400");
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlowButton, FlowCommand, FlowNumberField, FlowRangeSlider, FlowTabs, SplitPane } from "../packages";
+import { FlowButton, FlowCommand, FlowNumberField, FlowRangeSlider, FlowSelector, FlowTabs, SplitPane } from "../packages";
 
 const songs = [
   { id: "glow", label: "余晖", title: "Afterglow", artist: "Mira Lane", seconds: 222 },
@@ -41,11 +41,9 @@ export function ClipStudio() {
         items={songs.map(s => ({ id: s.id, label: `${s.label} · ${s.title}`, keywords: s.artist }))} onSelect={visit} />
     </div>
     <SplitPane label="曲目栏宽度" value={width} onChange={resize}
-      first={<div style={{ display: "grid", gap: 6, padding: 4 }}>
-        {songs.map(s => <button key={s.id} type="button" aria-pressed={active === s.id} onClick={() => visit(s.id)}
-          style={{ padding: "12px 4px", color: active === s.id ? "var(--flow-accent, #6850ed)" : "inherit",
-            font: "inherit", fontWeight: active === s.id ? 600 : 400, border: 0, borderRadius: 10, cursor: "pointer",
-            background: active === s.id ? "var(--flow-soft, #f1efff)" : "transparent" }}>{s.label}</button>)}
+      first={<div style={{ padding: 4, whiteSpace: "nowrap" }}>
+        <FlowSelector vertical label="曲目" items={songs.map(s => s.label)}
+          value={songs.indexOf(song)} onChange={i => visit(songs[i].id)} />
       </div>}
       second={<div style={{ minWidth: 152, padding: 10, boxSizing: "border-box" }}>
         <FlowTabs label="剪辑页签" items={tabs} value={active} onReorder={setTabs}

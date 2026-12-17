@@ -116,7 +116,9 @@ test("floating panel docks and cancels to its last edge", async ({ page }) => {
 
 test("elastic docking keeps the whole player inside its parent throughout the spring", async ({ page }) => {
   await page.goto("/#panel");
+  await page.getByRole("button", { name: "动效调节" }).click();
   await page.getByRole("button", { name: /C\s*弹性/ }).click();
+  await page.keyboard.press("Escape");
   const panel = page.locator(".fk-floating");
   const limits = await panel.evaluate(async el => {
     const bounds = el.parentElement!.getBoundingClientRect();

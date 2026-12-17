@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AudioLines, CodeXml, PanelsTopLeft, SlidersHorizontal, Timer } from "lucide-react";
-import { FlowCommand, FlowNumberField, FlowPopover, FlowRangeSlider, FlowTabs } from "../packages";
+import { FlowCommand, FlowNumberField, FlowPopover, FlowRangeSlider, FlowSelector, FlowTabs } from "../packages";
 
 function Tempo() {
   const [value, set] = useState(1);
@@ -63,11 +63,14 @@ function Palette({ visible }: { visible: boolean }) {
 function Options() {
   const [open, set] = useState(false);
   const [minutes, change] = useState(30);
+  const times = [15, 30, 60];
   return <FlowPopover label="定时设置" trigger={`定时关闭 · ${minutes} 分钟`} open={open} onChange={set}>
     <div className="timer-options">
       <strong>定时关闭</strong>
-      {[15, 30, 60].map(n => <button type="button" key={n} aria-pressed={minutes === n}
-        onClick={() => { change(n); set(false); }}>{n} 分钟 {minutes === n && "✓"}</button>)}
+      <small>模拟播放将在 {minutes} 分钟后停止</small>
+      <FlowSelector vertical label="关闭时间" value={times.indexOf(minutes)}
+        items={times.map(n => `${n} 分钟${n === minutes ? "　✓" : ""}`)}
+        onChange={i => { change(times[i]); set(false); }} />
     </div>
   </FlowPopover>;
 }
@@ -111,13 +114,18 @@ export const workspace = [
   },
   {
     id: "popover", name: "气泡面板", api: "FlowPopover", icon: Timer, example: Options,
-    detail: "从按钮旁展开轻量设置面板，空间不足时自动翻转。点击外部或按 Esc 退出。",
-    hint: "选择模拟定时 · Tab 移动焦点 · Esc 返回按钮",
+    detail: "在按钮旁查看说明、调整设置，不用离开当前页面。这里用它设置播放定时，右上角的动效调节也用同一个面板。",
+    hint: "悬停预览 · 点击确认定时 · 点外部或按 Esc 取消",
+    component: `import { useState } from "react";\nimport { FlowPopover, FlowSelector } from "@flow-kit/react";`,
     code: `const [open, set] = useState(false);
   const [minutes, change] = useState(30);
-  return <FlowPopover label="定时设置" trigger={minutes + " 分钟"} open={open} onChange={set}>
-    {[15, 30, 60].map(n => <button key={n} type="button" aria-pressed={n === minutes}
-      onClick={() => { change(n); set(false); }}>{n} 分钟</button>)}
+  const times = [15, 30, 60];
+  return <FlowPopover label="定时设置" trigger={"定时关闭 · " + minutes + " 分钟"} open={open} onChange={set}>
+    <strong>定时关闭</strong>
+    <p>模拟播放将在 {minutes} 分钟后停止</p>
+    <FlowSelector vertical label="关闭时间" value={times.indexOf(minutes)}
+      items={times.map(n => n + " 分钟" + (n === minutes ? "　✓" : ""))}
+      onChange={i => { change(times[i]); set(false); }} />
   </FlowPopover>;`,
   },
 ];

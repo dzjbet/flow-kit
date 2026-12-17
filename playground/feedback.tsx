@@ -58,6 +58,7 @@ function Loading() {
     <h3>模拟加载 · 推荐专辑</h3>
     <div style={{ minHeight: 108 }}>
       <FlowSkeleton retain loading={status === "waiting"}
+        placeholder={<div className="album-placeholder"><i /><i /><i /><i /></div>}
         error={status === "failed" ? "加载失败，请重试" : undefined}>
         <div className="playlist-heading">
           <div className="cover art-1"><i /><b /></div>

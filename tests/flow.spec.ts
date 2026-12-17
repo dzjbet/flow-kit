@@ -12,7 +12,9 @@ test("wheel marks only signal feedback, switching physics keeps the accepted val
   await page.keyboard.press("Escape");
   await page.mouse.up();
   await wheel.press("ArrowDown");
+  await page.getByRole("button", { name: "动效调节" }).click();
   await page.getByRole("button", { name: /C\s*弹性/ }).click();
+  await page.keyboard.press("Escape");
   await expect(wheel).toHaveAttribute("aria-valuenow", "6");
   await expect.poll(() => wheel.locator("> div").evaluate(el =>
     new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(-252, 0);
