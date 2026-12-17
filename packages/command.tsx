@@ -3,6 +3,7 @@ import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { FlowDialog } from "./overlays.js";
 import { MenuHighlight } from "./menu-highlight.js";
+import { useFlowSettings } from "./provider.js";
 
 export type CommandItem = {
   id: string;
@@ -18,7 +19,10 @@ type Commands = {
   onSelect: (id: string) => void;
 };
 
-function CommandList({ items, itemName = "命令", onSelect }: Commands) {
+function CommandList({ items, itemName: name, onSelect }: Commands) {
+  const en = useFlowSettings().locale === "en-US";
+  const itemName = name ?? (en ? "commands" : "命令");
+  const searchLabel = `${en ? "Search " : "搜索"}${itemName}`;
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState<string[]>([]);
@@ -63,7 +67,7 @@ function CommandList({ items, itemName = "命令", onSelect }: Commands) {
     }
   }}>
     {depth > 0 && <button type="button" onClick={() => navigate(path.slice(0, depth - 1))}>← {title}</button>}
-    <input ref={input} role="combobox" aria-label={`搜索${itemName}`} placeholder={`搜索${itemName}…`} autoComplete="off"
+    <input ref={input} role="combobox" aria-label={searchLabel} placeholder={`${searchLabel}…`} autoComplete="off"
       aria-expanded="true" aria-autocomplete="list" aria-controls={id}
       aria-activedescendant={current ? `${id}-${index}` : undefined}
       value={query} onChange={e => { setQuery(e.target.value); setActive(""); }}
@@ -86,7 +90,7 @@ function CommandList({ items, itemName = "命令", onSelect }: Commands) {
         {item.label}{item.children && <span aria-hidden>›</span>}
       </div>)}
     </div></FlowScrollbar>
-    {!matches.length && <p role="status">没有匹配的{itemName}</p>}
+    {!matches.length && <p role="status">{en ? "No matching " : "没有匹配的"}{itemName}</p>}
   </div>;
 }
 

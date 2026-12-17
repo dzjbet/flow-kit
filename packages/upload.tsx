@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FlowButton } from "./index.js";
+import { useFlowSettings } from "./provider.js";
 
 /** The host owns transport and must reject failed uploads. */
 export function FlowUpload({ label, onUpload, maxBytes }: {
@@ -14,7 +15,15 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
   const [file, select] = useState<File | null>(null);
   const [drag, highlight] = useState(false);
   const [busy, wait] = useState(false);
-  const [message, report] = useState("");
+  const en = useFlowSettings().locale === "en-US";
+  const [message, report] = useState<"multiple" | "large" | "busy" | "failed" | "cancelled" | { uploaded: string } | null>(null);
+  const messages = {
+    multiple: en ? "Choose one file at a time" : "请一次选择一个文件",
+    large: en ? `File exceeds ${maxBytes} bytes` : `文件超过 ${maxBytes} 字节`,
+    busy: en ? "Uploading" : "上传中",
+    failed: en ? "Upload failed. Try again." : "上传失败，请重试",
+    cancelled: en ? "Cancelled" : "已取消",
+  };
   useEffect(() => () => request.current?.abort(), []);
   useLayoutEffect(() => {
     if (!file && restore.current) picker.current?.focus({ preventScroll: true });
@@ -26,8 +35,8 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
   }
   function choose(files: FileList | null) {
     if (request.current || !files?.length) return;
-    const error = files.length > 1 ? "请一次选择一个文件" :
-      maxBytes != null && files[0].size > maxBytes ? `文件超过 ${maxBytes} 字节` : "";
+    const error = files.length > 1 ? "multiple" :
+      maxBytes != null && files[0].size > maxBytes ? "large" : null;
     select(error ? null : files[0]);
     report(error);
   }
@@ -37,14 +46,14 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
     request.current = task;
     stop.current?.focus({ preventScroll: true });
     wait(true);
-    report("上传中");
+    report("busy");
     try {
       await onUpload(file, task.signal);
       if (task.signal.aborted) return;
       clear();
-      report(`${file.name} 上传完成`);
+      report({ uploaded: file.name });
     } catch {
-      if (!task.signal.aborted) report("上传失败，请重试");
+      if (!task.signal.aborted) report("failed");
     } finally {
       if (request.current === task && !task.signal.aborted) {
         request.current = null;
@@ -57,7 +66,7 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
     request.current = null;
     wait(false);
     clear();
-    report("已取消");
+    report("cancelled");
   }
   return <div className="fk-upload" role="group" aria-label={label} data-drag={drag}
     onKeyDown={e => { if (file && e.key === "Escape") { e.stopPropagation(); e.preventDefault(); cancel(); } }}
@@ -66,9 +75,11 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
     onDrop={e => { e.preventDefault(); highlight(false); choose(e.dataTransfer.files); }}>
     <input type="file" hidden ref={input} onChange={e => { choose(e.target.files); e.target.value = ""; }} />
     <strong>{label}</strong>
-    <div role="status">{file?.name} {message || (!file && "拖入一个文件或点击选择")}</div>
-    <FlowButton ref={picker} variant="secondary" disabled={busy} onClick={() => input.current?.click()}>选择文件</FlowButton>
-    {file && <FlowButton ref={stop} variant="ghost" onClick={cancel}>取消</FlowButton>}
-    <FlowButton disabled={!file} loading={busy} onClick={upload}>上传</FlowButton>
+    <div role="status">{file?.name} {typeof message === "string" ? messages[message] :
+      message ? `${message.uploaded} ${en ? "uploaded" : "上传完成"}` :
+      !file && (en ? "Drop a file or click to choose" : "拖入一个文件或点击选择")}</div>
+    <FlowButton ref={picker} variant="secondary" disabled={busy} onClick={() => input.current?.click()}>{en ? "Choose file" : "选择文件"}</FlowButton>
+    {file && <FlowButton ref={stop} variant="ghost" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>}
+    <FlowButton disabled={!file} loading={busy} onClick={upload}>{en ? "Upload" : "上传"}</FlowButton>
   </div>;
 }

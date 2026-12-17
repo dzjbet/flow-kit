@@ -65,7 +65,7 @@ function Card({ id, lanes, from, slot, drag, onKeyDown, children }: {
   drag: ReturnType<typeof usePreview<Drop>>;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void; children: ReactNode;
 }) {
-  const { reduced, transition } = useFlow("FlowKanban");
+  const { reduced, transition, en } = useFlow("FlowKanban");
   const x = useMotionValue(0), y = useMotionValue(0);
   const held = drag.preview?.id === id;
   const width = 100 / lanes.length;
@@ -77,7 +77,8 @@ function Card({ id, lanes, from, slot, drag, onKeyDown, children }: {
     }
   }, [held, reduced, transition, x, y]);
   return <motion.button type="button" initial={false} onKeyDown={onKeyDown}
-    aria-description={`${lanes[from.col].label}，第 ${from.row + 1} 项。方向键移动，Esc 取消拖动`}
+    aria-description={en ? `${lanes[from.col].label}, item ${from.row + 1}. Arrow keys move, Escape cancels dragging.` :
+      `${lanes[from.col].label}，第 ${from.row + 1} 项。方向键移动，Esc 取消拖动`}
     style={{ width: `calc(${width}% - 8px)`, zIndex: held ? 2 : 1, x, y }}
     data-held={held} animate={{
       left: `${(held ? from.col : slot.col) * width}%`, top: header + (held ? from.row : slot.row) * pitch,

@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { FlowButton, FlowDisclosure } from "./index.js";
 import { FlowPopover } from "./popover.js";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings } from "./provider.js";
 import type { FlowOption } from "./filters.js";
 
 export type FlowBranch = FlowOption & { children?: readonly FlowBranch[] };
@@ -27,7 +27,7 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
   const [parent, setParent] = useState<string | null>(null);
   const [cursor, point] = useState("");
   const [hover, preview] = useState<number | null>(null);
-  const { transition } = useFlow("FlowSelector");
+  const { transition, en } = useFlow("FlowSelector");
   const list = useRef<HTMLDivElement>(null);
   const selected = useMemo(() => pathTo(options, value), [options, value]);
   const path = useMemo(() => parent ? pathTo(options, parent) : [], [options, parent]);
@@ -42,9 +42,9 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
     point(parent!);
     setParent(path.at(-2)?.id ?? "");
   }
-  return <FlowPopover label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || "请选择"}`}
+  return <FlowPopover label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || (en ? "Select" : "请选择")}`}
     open={parent !== null} onChange={open => { point(selected[0]?.id ?? ""); setParent(open ? "" : null); }}>
-    {path.length > 0 && <FlowButton variant="ghost" size="small" onClick={back}>‹ 返回 {path.at(-1)?.label}</FlowButton>}
+    {path.length > 0 && <FlowButton variant="ghost" size="small" onClick={back}>‹ {en ? "Back" : "返回"} {path.at(-1)?.label}</FlowButton>}
     <FlowScrollbar><div ref={list} className="fk-choice-list" onKeyDown={e => {
       preview(null);
       const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
@@ -69,6 +69,7 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
 }
 
 export function FlowTreeSelect({ label, options, value, onChange }: BranchProps) {
+  const en = useFlowSettings().locale === "en-US";
   const [expanded, expand] = useState<string[] | null>(null);
   const selected = useMemo(() => pathTo(options, value), [options, value]);
   function render(nodes: readonly FlowBranch[]): React.ReactNode {
@@ -86,7 +87,7 @@ export function FlowTreeSelect({ label, options, value, onChange }: BranchProps)
         }}>{node.label}{node.id === value && <span aria-hidden> ✓</span>}</FlowButton>;
     });
   }
-  return <FlowPopover label={label} trigger={`${label} · ${selected.at(-1)?.label ?? "请选择"}`}
+  return <FlowPopover label={label} trigger={`${label} · ${selected.at(-1)?.label ?? (en ? "Select" : "请选择")}`}
     open={expanded !== null} onChange={next => expand(next ? selected.slice(0, -1).map(n => n.id) : null)}>
     <div className="fk-tree-select">{expanded && render(options)}</div>
   </FlowPopover>;

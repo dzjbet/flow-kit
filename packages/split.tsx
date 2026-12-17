@@ -20,7 +20,8 @@ export function SplitPane({ first, second, value, onChange, label }: {
   onChange: (percent: number) => void;
   label: string;
 }) {
-  const { transition, reduced } = useFlow("SplitPane");
+  const { transition, reduced, en } = useFlow("SplitPane");
+  const collapse = en ? "Release to collapse" : "松手折叠";
   const root = useRef<HTMLDivElement>(null);
   const percent = useMotionValue(value);
   const strain = useMotionValue(0);
@@ -45,7 +46,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
     <motion.div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label}
       style={{ flexBasis: handleWidth, "--fk-strain": strain } as import("react").CSSProperties}
       aria-valuemin={0} aria-valuemax={80} aria-valuenow={target}
-      aria-valuetext={target ? `${target}%` : dragging ? "松手折叠" : "已折叠"}
+      aria-valuetext={target ? `${target}%` : dragging ? collapse : en ? "Collapsed" : "已折叠"}
       onKeyDown={e => {
         if (dragging) return;
         if (e.key === "ArrowLeft") onChange(value <= 20 ? 0 : value - 1);
@@ -77,7 +78,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
       }}
     >
       {dragging && <span aria-hidden data-edge={target === 0}>
-        {target === 0 ? "松手折叠" : target === 50 ? "等分" : `${target}%`}
+          {target === 0 ? collapse : target === 50 ? en ? "Equal" : "等分" : `${target}%`}
       </span>}
     </motion.div>
     <div>{second}</div>

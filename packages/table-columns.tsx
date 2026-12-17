@@ -1,6 +1,7 @@
 import { useEffect, useState, type PointerEvent } from "react";
 import { moveItem } from "./motion.js";
 import type { FlowColumn } from "./table.js";
+import { useFlowSettings } from "./provider.js";
 
 type Gesture = {
   pointer: number;
@@ -15,6 +16,7 @@ type Gesture = {
 
 // Column editing is for short tables. Measure once, then preview against the original slots.
 export function useTableColumns<T>(columns: readonly FlowColumn<T>[], change?: (next: FlowColumn<T>[]) => void) {
+  const en = useFlowSettings().locale === "en-US";
   const [drag, setDrag] = useState<Gesture | null>(null);
   useEffect(() => {
     if (!drag) return;
@@ -56,8 +58,9 @@ export function useTableColumns<T>(columns: readonly FlowColumn<T>[], change?: (
   function handle(i: number, resize: boolean) {
     const title = columns[i].title;
     return <button type="button" className={resize ? "fk-column-size" : "fk-column-grip"}
-      aria-label={resize ? `调整${title}列宽` : `移动${title}列`}
-      title={resize ? "拖动或按左右键调整，双击或 Home 自适应" : "拖动或按左右键移动"}
+      aria-label={en ? `${resize ? "Resize" : "Move"} ${title} column` : resize ? `调整${title}列宽` : `移动${title}列`}
+      title={en ? resize ? "Drag or use arrow keys to resize; double-click or Home to fit" : "Drag or use arrow keys to move" :
+        resize ? "拖动或按左右键调整，双击或 Home 自适应" : "拖动或按左右键移动"}
       onDoubleClick={resize ? () => width(i) : undefined}
       onKeyDown={e => {
         if (drag) return;

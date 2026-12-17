@@ -2,7 +2,7 @@
 import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
-import { useFlow, useReducedMotion } from "./provider.js";
+import { useFlow, useFlowSettings, useReducedMotion } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
 function ModalFrame({ label, dismiss, children }: {
@@ -110,6 +110,7 @@ export function FlowDialog({ trigger, label, title, size, open, onChange, childr
   const button = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const reduced = useReducedMotion();
+  const en = useFlowSettings().locale === "en-US";
   const anchored = fromTrigger && !reduced && trigger != null;
   function measure() {
     const box = button.current!.getBoundingClientRect();
@@ -139,7 +140,7 @@ export function FlowDialog({ trigger, label, title, size, open, onChange, childr
         <ModalFrame key="dialog" label={label} dismiss={dismissible ? () => onChange(false) : undefined}>
           <DialogSurface size={size} origin={anchored && origin.width > 0 ? origin : null}>
             <strong>{title ?? label}</strong>
-            {dismissible && <button type="button" className="fk-close" aria-label="关闭"
+            {dismissible && <button type="button" className="fk-close" aria-label={en ? "Close" : "关闭"}
               onClick={() => onChange(false)}>×</button>}
             {footer == null ? children : <>
               <FlowScrollbar><div className="fk-dialog-body">{children}</div></FlowScrollbar>
@@ -202,7 +203,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
     height: MotionValue<number>; progress: MotionValue<number>; snap: number; onChange: (snap: number) => void;
     halfRatio?: number; snapPoints?: readonly number[];
   }) {
-  const { transition, reduced } = useFlow("BottomSheet");
+  const { transition, reduced, en } = useFlow("BottomSheet");
   const present = useIsPresent();
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -317,7 +318,8 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
         borderTopLeftRadius: spatial ? radius : 24, borderTopRightRadius: spatial ? radius : 24 }}
         exit={spatial ? { opacity: 0 } : { y: "100%" }} transition={transition}>
         <div className="fk-sheet-title">
-          <motion.button type="button" className="fk-handle" aria-label={snap < count ? "展开抽屉" : snapPoints ? "收起一档" : "收起一半"}
+          <motion.button type="button" className="fk-handle" aria-label={en ? snap < count ? "Expand sheet" : "Collapse sheet" :
+            snap < count ? "展开抽屉" : snapPoints ? "收起一档" : "收起一半"}
             whileTap={spatial ? "held" : undefined}
             aria-expanded={snap === count}
             onKeyDown={e => {
@@ -380,7 +382,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
             }}
           ><motion.span variants={{ held: { scaleX: 1.42, scaleY: 1.18, opacity: .58 } }} transition={transition} /></motion.button>
           <strong>{label}</strong>
-          {dismissible && <button type="button" className="fk-close" aria-label="关闭" onClick={() => onChange(0)}>×</button>}
+          {dismissible && <button type="button" className="fk-close" aria-label={en ? "Close" : "关闭"} onClick={() => onChange(0)}>×</button>}
         </div>
         <FlowScrollbar><div className="fk-sheet-body" ref={body}>{children}</div></FlowScrollbar>
         {footer != null && <div className="fk-modal-actions">{footer}</div>}

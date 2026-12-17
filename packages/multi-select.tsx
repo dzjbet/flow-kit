@@ -10,14 +10,17 @@ import { FlowCheckbox } from "./checkbox.js";
 type MultiOptions = Choices & { maxSelected?: number; searchable?: boolean; selectAll?: boolean };
 
 function Options({ anchor, id, options, value, label, onChange, close, maxSelected,
-  searchable = true, selectAll = true }: MultiOptions & {
+  searchable: searchProp, selectAll: allProp }: MultiOptions & {
   anchor: RefObject<HTMLButtonElement | null>;
   id: string;
   close: () => void;
 }) {
   const panel = useFloating(anchor, "bottom");
   const present = useIsPresent();
-  const { reduced, transition } = useFlow("FlowMultiSelect");
+  const { reduced, transition, defaults, en } = useFlow("FlowMultiSelect");
+  const searchable = searchProp ?? defaults.multiSelect?.searchable ?? true;
+  const selectAll = allProp ?? defaults.multiSelect?.selectAll ?? true;
+  const searchLabel = `${en ? "Search " : "搜索"}${label}`;
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const [active, setActive] = useState<string | null>(null);
@@ -95,14 +98,14 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
       const index = inputs.indexOf(e.target as HTMLInputElement);
       if (inputs.length) inputs[(index + (e.key === "ArrowDown" ? 1 : -1) + inputs.length) % inputs.length].focus();
     }}>
-    {searchable && <input ref={search} placeholder={`搜索${label}`} aria-label={`搜索${label}`} value={query}
+    {searchable && <input ref={search} placeholder={searchLabel} aria-label={searchLabel} value={query}
       onChange={e => { setQuery(e.currentTarget.value); setActive(null); }}
       onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }} />}
     <div className="fk-multi-tools">
-      <small aria-live="polite">已选 {selected.size}{maxSelected !== undefined && ` / ${maxSelected}`} 项</small>
+      <small aria-live="polite">{en ? "Selected" : "已选"} {selected.size}{maxSelected !== undefined && ` / ${maxSelected}`}{!en && " 项"}</small>
       {selectAll && <button type="button" disabled={!enabled.length || (!all && maxSelected !== undefined && batch.length > maxSelected)}
         onClick={() => onChange(batch)}>
-        {all ? "取消全选匹配项" : "全选匹配项"}
+        {en ? all ? "Clear matches" : "Select matches" : all ? "取消全选匹配项" : "全选匹配项"}
       </button>}
     </div>
     <FlowScrollbar><div className="fk-multi-list" onPointerLeave={() => {
@@ -120,7 +123,7 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
           const box = e.currentTarget.getBoundingClientRect();
           drift.jump((e.clientY - box.top - box.height / 2) * .2);
         }} />)}
-      {!visible.length && <small>没有匹配项</small>}
+      {!visible.length && <small>{en ? "No matches" : "没有匹配项"}</small>}
     </div></FlowScrollbar>
   </motion.div>;
 }
@@ -131,14 +134,14 @@ export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, ...props 
   if (props.maxSelected !== undefined && (!Number.isSafeInteger(props.maxSelected) || props.maxSelected < 0))
     throw new RangeError("maxSelected must be a nonnegative integer.");
   const { label, value, options, disabled } = props;
-  const { transition, reduced } = useFlow("FlowMultiSelect");
+  const { transition, reduced, en } = useFlow("FlowMultiSelect");
   const [expanded, expand] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
   const open = expanded && !disabled;
   const ids = new Set(value);
   const selected = options.filter(item => ids.has(item.id));
-  const summary = selected.length ? `${label} · ${selected.map(item => item.label).join("、")}` : label;
+  const summary = selected.length ? `${label} · ${selected.map(item => item.label).join(en ? ", " : "、")}` : label;
   useEffect(() => { if (disabled) expand(false); }, [disabled]);
   return <>
     <button type="button" className="fk-multi-trigger" ref={anchor} disabled={disabled}

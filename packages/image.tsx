@@ -11,7 +11,7 @@ type View = Point & { scale: number };
 const initial = { x: 0, y: 0, scale: 1 };
 
 function Viewer({ src, alt }: ImageProps) {
-  const { transition, reduced } = useFlow("FlowDialog");
+  const { transition, reduced, en } = useFlow("FlowDialog");
   const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const x = useMotionValue(0);
@@ -68,7 +68,7 @@ function Viewer({ src, alt }: ImageProps) {
       distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
   }
   return <>
-    <div className="fk-image-frame" ref={frame} tabIndex={0} role="group" aria-label="图片缩放"
+    <div className="fk-image-frame" ref={frame} tabIndex={0} role="group" aria-label={en ? "Image zoom" : "图片缩放"}
       onKeyDown={e => {
         if (e.key === "Escape" && points.size) { e.preventDefault(); cancel(); }
         else if (e.key === "+" || e.key === "=") zoom(target.current + .5);
@@ -106,10 +106,10 @@ function Viewer({ src, alt }: ImageProps) {
       <motion.img ref={image} src={src} alt={alt} draggable={false} style={{ x, y, scale }} />
     </div>
     <div className="fk-image-actions">
-      <FlowButton size="small" variant="secondary" aria-label="缩小" onClick={() => zoom(target.current - .5)}>−</FlowButton>
+      <FlowButton size="small" variant="secondary" aria-label={en ? "Zoom out" : "缩小"} onClick={() => zoom(target.current - .5)}>−</FlowButton>
       <motion.output>{percent}</motion.output>
-      <FlowButton size="small" variant="secondary" aria-label="放大" onClick={() => zoom(target.current + .5)}>+</FlowButton>
-      <FlowButton size="small" variant="ghost" onClick={() => zoom(1)}>还原</FlowButton>
+      <FlowButton size="small" variant="secondary" aria-label={en ? "Zoom in" : "放大"} onClick={() => zoom(target.current + .5)}>+</FlowButton>
+      <FlowButton size="small" variant="ghost" onClick={() => zoom(1)}>{en ? "Reset" : "还原"}</FlowButton>
     </div>
   </>;
 }

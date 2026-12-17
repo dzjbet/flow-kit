@@ -12,7 +12,7 @@ export type FlowToast = {
 };
 
 function ToastContent({ item, dismiss, inspecting }: { item: FlowToast; dismiss: () => void; inspecting: boolean }) {
-  const { reduced } = useFlow();
+  const { reduced, en } = useFlow();
   const present = useIsPresent();
   const { duration = 0, action, message } = item;
   const [hover, setHover] = useState(false);
@@ -56,7 +56,7 @@ function ToastContent({ item, dismiss, inspecting }: { item: FlowToast; dismiss:
     <span>{message}</span>
     {action && <button type="button" className="fk-toast-action"
       onPointerDown={e => e.stopPropagation()} onClick={action.onClick}>{action.label}</button>}
-    <button type="button" aria-label={`关闭 ${message}`}
+    <button type="button" aria-label={`${en ? "Dismiss" : "关闭"} ${message}`}
       onPointerDown={e => e.stopPropagation()} onClick={dismiss}>×</button>
     {duration > 0 && !reduced && <motion.i aria-hidden style={{ scaleX: progress }} />}
   </div>;
@@ -68,7 +68,7 @@ export function ToastStack({ items, onDismiss, depth = false, compact = false }:
   depth?: boolean;
   compact?: boolean;
 }) {
-  const { transition, reduced } = useFlow("ToastStack");
+  const { transition, reduced, en } = useFlow("ToastStack");
   const tactile = !reduced;
   const collapsible = compact && items.length > 1;
   const toggle = useRef<HTMLButtonElement>(null);
@@ -98,7 +98,8 @@ export function ToastStack({ items, onDismiss, depth = false, compact = false }:
     {collapsible && <button ref={toggle} type="button" className="fk-toast-toggle" aria-expanded={expanded}
       onBlur={e => leave(e.currentTarget)}
       onClick={() => { clearTimeout(close.current); expand(!expanded); }}>
-      {expanded ? "收起通知" : `展开 ${items.length} 条通知`}
+      {en ? expanded ? "Collapse notifications" : `Expand ${items.length} notifications` :
+        expanded ? "收起通知" : `展开 ${items.length} 条通知`}
     </button>}
     <div className="fk-toasts" aria-live="polite" aria-relevant="additions" data-folded={folded}
       onPointerEnter={e => { if (collapsible && e.pointerType === "mouse") show(); }}

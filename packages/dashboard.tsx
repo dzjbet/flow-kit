@@ -23,7 +23,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
   onChange: (items: T[]) => void;
   render: (item: T) => ReactNode;
 }) {
-  const { reduced, transition } = useFlow("FlowDashboard");
+  const { reduced, transition, en } = useFlow("FlowDashboard");
   const root = useRef<HTMLDivElement>(null);
   const [gesture, setDrag] = useState<Drag | null>(null);
   const drag = editing && gesture?.source === items ? gesture : null;
@@ -83,7 +83,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
         } : { order }}>
         <div className="fk-widget-title">
           {editing ? <>
-            <button type="button" aria-label={`移动 ${item.title}`}
+            <button type="button" aria-label={`${en ? "Move" : "移动"} ${item.title}`}
               onPointerDown={e => {
                 if (!e.isPrimary || e.button !== 0 || drag) return;
                 const node = root.current!;
@@ -111,7 +111,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
                 e.preventDefault();
                 commit(i, i + (e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1));
               }}>⠿ {item.title}</button>
-            <button type="button" disabled={!!drag} aria-label={`${item.wide ? "缩窄" : "加宽"} ${item.title}`}
+            <button type="button" disabled={!!drag} aria-label={`${en ? item.wide ? "Narrow" : "Widen" : item.wide ? "缩窄" : "加宽"} ${item.title}`}
               onClick={() => onChange(items.map(row => row === item ? { ...row, wide: !row.wide } : row))}>
               {item.wide ? "↤" : "↔"}
             </button>

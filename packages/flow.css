@@ -457,7 +457,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border-radius: 12px; color: var(--flow-text, inherit); font: inherit; font-size: 14px;
 }
 .fk-multi-trigger {
-  display: flex; min-width: 0; gap: 10px; padding: 11px 14px; width: 100%;
+  display: flex; min-width: 0; gap: 10px; padding: var(--fk-multi-padding, 11px) 14px; width: 100%;
   justify-content: space-between; align-items: center; cursor: pointer;
 }
 .fk-multi-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -652,7 +652,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 23px 14px 7px;
+  padding: var(--fk-input-padding, 23px 14px 7px);
   font: inherit;
   font-size: 16px;
   line-height: 24px;
@@ -702,6 +702,18 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   opacity: 1;
   color: var(--fk-color);
 }
+[data-flow-size=small] {
+  --fk-control-height: 36px; --fk-trigger-padding: 8px 14px;
+  --fk-input-padding: 20px 14px 4px; --fk-multi-padding: 7px;
+}
+[data-flow-size=medium] {
+  --fk-control-height: 42px; --fk-trigger-padding: 12px 20px;
+  --fk-input-padding: 23px 14px 7px; --fk-multi-padding: 11px;
+}
+[data-flow-size=large] {
+  --fk-control-height: 50px; --fk-trigger-padding: 16px 26px;
+  --fk-input-padding: 27px 14px 11px; --fk-multi-padding: 15px;
+}
 .fk-select > button, .fk-options [role=option] {
   display: flex;
   align-items: center;
@@ -711,7 +723,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   font: inherit;
   color: inherit;
   cursor: pointer;
-  min-height: 42px;
+  min-height: var(--fk-control-height, 42px);
   padding: 0 14px;
 }
 .fk-select > button {
@@ -733,7 +745,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-select [role=listbox] { overflow: hidden }
 .fk-select { position: relative }
 .fk-select-query {
-  box-sizing: border-box; width: 100%; min-height: 42px; padding: 0 14px;
+  box-sizing: border-box; width: 100%; min-height: var(--fk-control-height, 42px); padding: 0 14px;
   font: inherit; color: inherit; background: var(--fk-paper); border: 1px solid var(--fk-edge);
   border-radius: 12px; box-shadow: var(--fk-recessed);
 }
@@ -1100,7 +1112,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   background: var(--flow-soft, #f1efff);
   border: 0;
   border-radius: 12px;
-  padding: 12px 20px;
+  padding: var(--fk-trigger-padding, 12px 20px);
 }
 .fk-dialog {
   position: relative;

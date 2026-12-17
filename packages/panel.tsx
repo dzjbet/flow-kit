@@ -8,7 +8,7 @@ import { useFlow } from "./provider.js";
 export function FloatingPanel({ title, children, resizable = false }: {
   title: string; children: ReactNode; resizable?: boolean;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced, en } = useFlow();
   const panel = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   const [mini, minimize] = useState(false);
@@ -52,7 +52,7 @@ export function FloatingPanel({ title, children, resizable = false }: {
   }, [x, y]);
   return <motion.div className="fk-floating" ref={panel} style={{ x: left, y: top,
     width: resizable ? size : undefined }}>
-    <button type="button" aria-label={`移动${title}`}
+    <button type="button" aria-label={`${en ? "Move " : "移动"}${title}`}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0 || preview !== null) return;
         e.currentTarget.focus({ preventScroll: true });
@@ -91,12 +91,12 @@ export function FloatingPanel({ title, children, resizable = false }: {
     </button>
     {resizable ? <>
       <button type="button" className="fk-mini" aria-expanded={!mini}
-        aria-label={`${mini ? "还原" : "最小化"}${title}`} onClick={() => minimize(!mini)}>{mini ? "□" : "−"}</button>
+        aria-label={`${en ? mini ? "Restore " : "Minimize " : mini ? "还原" : "最小化"}${title}`} onClick={() => minimize(!mini)}>{mini ? "□" : "−"}</button>
       <motion.div initial={false} inert={mini} style={{ overflow: "hidden" }}
         animate={{ height: mini ? 0 : "auto", opacity: mini ? 0 : 1 }} transition={transition}>
         {children}
       </motion.div>
-      <div role="slider" tabIndex={0} aria-label={`${title}宽度`} aria-valuenow={size}
+      <div role="slider" tabIndex={0} aria-label={`${title}${en ? " width" : "宽度"}`} aria-valuenow={size}
         aria-valuemin={180} aria-valuemax={560} className="fk-window-size"
         {...events} onPointerDown={e => {
           if (grab.current) return;

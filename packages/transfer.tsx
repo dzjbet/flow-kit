@@ -9,7 +9,7 @@ import { useFlow } from "./provider.js";
 
 export function FlowTransfer({ label, options, value, onChange, disabled }: Choices) {
   const group = useId();
-  const { transition, reduced } = useFlow("FlowSelector");
+  const { transition, reduced, en } = useFlow("FlowSelector");
   const [checked, mark] = useState<string[]>([]);
   const selected = new Set(value);
   const pending = new Set(checked);
@@ -21,8 +21,8 @@ export function FlowTransfer({ label, options, value, onChange, disabled }: Choi
       const rows = options.filter(row => selected.has(row.id) === right);
       const ids = rows.filter(row => !row.disabled).map(row => row.id);
       const moves = ids.filter(id => pending.has(id));
-      const title = right ? "已选" : "可选";
-      return <section key={title}>
+      const title = en ? right ? "Selected" : "Available" : right ? "已选" : "可选";
+      return <section key={String(right)}>
         <FlowCheckbox label={`${title} ${rows.length}`} disabled={disabled || !ids.length}
           checked={!!ids.length && moves.length === ids.length} indeterminate={!!moves.length && moves.length < ids.length}
           onChange={next => mark(changeSubset(checked, ids, next))} />
@@ -36,7 +36,7 @@ export function FlowTransfer({ label, options, value, onChange, disabled }: Choi
         <FlowButton size="small" variant="secondary" disabled={disabled || !moves.length} onClick={() => {
           mark(changeSubset(checked, moves, false));
           onChange(changeSubset(value, moves, !right));
-        }}>{right ? "← 移出" : "加入 →"}</FlowButton>
+        }}>{en ? right ? "← Remove" : "Add →" : right ? "← 移出" : "加入 →"}</FlowButton>
       </section>;
     })}
   </div>;

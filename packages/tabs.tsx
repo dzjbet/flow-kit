@@ -19,7 +19,7 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
 }) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
-  const { transition } = useFlow("FlowSelector");
+  const { transition, en } = useFlow("FlowSelector");
   const keys = JSON.stringify(items.map(item => item.id));
   const selected = items.findIndex(item => item.id === value);
   const tab = (i: number) => list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i];
@@ -95,7 +95,7 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
               tab(next)?.focus();
               if (selected !== next) onChange(items[next].id);
             }}>{item.label}</button>
-          {onClose && <button type="button" aria-label={`关闭${item.label}`} tabIndex={-1} onClick={() => close(i)}>×</button>}
+          {onClose && <button type="button" aria-label={`${en ? "Close " : "关闭"}${item.label}`} tabIndex={-1} onClick={() => close(i)}>×</button>}
         </motion.div>;
       })}
       {selected >= 0 && <motion.i aria-hidden {...placement(selected)} />}

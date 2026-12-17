@@ -5,6 +5,31 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("nested provider inherits physics, scopes locale and keeps local overrides and focus", async ({ page }) => {
+  await integration(page, "time");
+  const trigger = page.getByRole("button", { name: /Reminder/ });
+  await trigger.click();
+  await page.getByRole("spinbutton", { name: "Seconds" }).press("ArrowUp");
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(trigger).toContainText("08:00:59");
+  const glass = page.getByRole("button", { name: "Glass", exact: true });
+  await glass.focus();
+  await glass.press("Enter");
+  await expect(glass).toBeFocused();
+  await expect(glass).toHaveAttribute("data-size", "small");
+  await expect(trigger).toContainText("08:00:59");
+  await page.getByRole("button", { name: /Meeting/ }).click();
+  await expect(page.getByRole("spinbutton")).toHaveCount(2);
+  const minute = page.getByRole("spinbutton", { name: "Minutes" });
+  await minute.press("Home");
+  await minute.press("ArrowUp");
+  await expect(minute).toHaveAttribute("aria-valuetext", "00");
+  await minute.press("Escape");
+  await page.getByRole("button", { name: "英文关" }).click();
+  await trigger.click();
+  await expect(page.getByRole("spinbutton", { name: "秒" })).toHaveAttribute("aria-valuetext", "59");
+});
+
 test("grouped menu shortcuts only activate while open and return focus", async ({ page }) => {
   await integration(page, "context");
   const trigger = page.getByRole("button", { name: "文档操作" });

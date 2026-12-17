@@ -19,13 +19,13 @@ export function pageWindow(total: number, page: number, pageSize: number) {
 }
 
 /** One-based page numbers. Changing the total never initiates a host request. */
-export function FlowPagination({ page, pageSize, total, onChange, label = "分页", disabled, sliding }: Pagination & {
+export function FlowPagination({ page, pageSize, total, onChange, label, disabled, sliding }: Pagination & {
   total: number;
   label?: string;
   disabled?: boolean;
   sliding?: boolean;
 }) {
-  const { transition, reduced } = useFlow("FlowSelector");
+  const { transition, reduced, en } = useFlow("FlowSelector");
   const { count, current } = pageWindow(total, page, pageSize);
   const root = useRef<HTMLElement>(null);
   const first = Math.max(1, Math.min(current - 2, count - 4));
@@ -49,7 +49,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
       nav.querySelector<HTMLButtonElement>("[aria-current]")?.focus({ preventScroll: true });
   }, [current]);
   if (!count) return null;
-  return <nav ref={root} className="fk-pagination" aria-label={label}
+  return <nav ref={root} className="fk-pagination" aria-label={label ?? (en ? "Pagination" : "分页")}
     onKeyDown={e => {
       const keys = { Home: 1, End: count, ArrowLeft: current - 1, ArrowRight: current + 1 };
       if (disabled || !Object.hasOwn(keys, e.key)) return;
@@ -57,7 +57,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
       const next = keys[e.key as keyof typeof keys];
       if (next >= 1 && next <= count && next !== current) onChange(next);
     }}>
-    <button type="button" aria-label="上一页" disabled={disabled || current <= 1}
+    <button type="button" aria-label={en ? "Previous page" : "上一页"} disabled={disabled || current <= 1}
       onClick={() => onChange(current - 1)}>‹</button>
     <div className="fk-page-window" data-sliding={sliding}>
       <FlowIndicator value={current} variant="stretch" vertical={false} />
@@ -65,7 +65,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
         const n = first + i;
         return <button type="button" key={i} disabled={disabled}
           aria-pressed={current === n} aria-current={current === n ? "page" : undefined}
-          aria-label={`第 ${n} 页`} onClick={() => { if (n !== current) onChange(n); }}>
+          aria-label={en ? `Page ${n}` : `第 ${n} 页`} onClick={() => { if (n !== current) onChange(n); }}>
           {sliding && !reduced
             ? <motion.span key={n} style={{ x: shift }} transition={transition}
                 initial={{ opacity: .45, scale: .82 }} animate={{ opacity: 1, scale: 1 }}>{n}</motion.span>
@@ -73,7 +73,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label = "分�
         </button>;
       })}
     </div>
-    <button type="button" aria-label="下一页" disabled={disabled || current >= count}
+    <button type="button" aria-label={en ? "Next page" : "下一页"} disabled={disabled || current >= count}
       onClick={() => onChange(current + 1)}>›</button>
   </nav>;
 }

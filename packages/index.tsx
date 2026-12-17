@@ -17,7 +17,7 @@ import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
 import { FlowScrollbar } from "./scrollbar.js";
 export { FlowScrollbar };
 export { FlowIndicator, type IndicatorStyle };
-export { FlowProvider, useReducedMotion } from "./provider.js";
+export { FlowProvider, useReducedMotion, useFlowSettings, type FlowDefaults, type FlowLocale, type FlowSize } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
@@ -174,7 +174,7 @@ export function FlowButton({
   magnetic = false,
   loading = false,
   variant = "primary",
-  size = "regular",
+  size,
   className,
   type = "button",
   ...button
@@ -186,7 +186,7 @@ export function FlowButton({
   size?: "small" | "regular" | "large";
 }) {
   const [press, setPress] = useState<{ x: number; y: number } | null>(null);
-  const { reduced, transition } = useFlow("FlowButton");
+  const { reduced, transition, size: globalSize } = useFlow("FlowButton");
   const blocked = disabled || loading;
   const pressed = !!press && !blocked;
   const enabled = magnetic && !reduced && !blocked;
@@ -217,7 +217,7 @@ export function FlowButton({
       data-tilt={tilt}
       data-pressed={pressed}
       data-reduced={reduced}
-      data-size={size}
+      data-size={size ?? (globalSize === "medium" ? "regular" : globalSize)}
       aria-busy={loading || button["aria-busy"]}
       disabled={blocked}
       onPointerMove={e => {
@@ -339,7 +339,7 @@ export function SortableList<T>({
   const pending = press?.pending ? press : null;
   const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
-  const { reduced, transition } = useFlow("SortableList");
+  const { reduced, transition, en } = useFlow("SortableList");
   const tactile = !reduced;
   const magnet = magnetic && tactile;
   const viewport = useRef<HTMLDivElement>(null);
@@ -490,7 +490,7 @@ export function SortableList<T>({
       style={{ height: pitch * items.length }}
     >
       <span className="fk-sr" id={help}>
-        拖动排序，或按上、下方向键移动，Esc 取消拖动。
+        {en ? "Drag or use the up and down arrow keys to reorder. Escape cancels dragging." : "拖动排序，或按上、下方向键移动，Esc 取消拖动。"}
       </span>
       <span className="fk-sr" role="status">
         {message}
@@ -597,7 +597,7 @@ export function SortableList<T>({
               <button
                 type="button"
                 className="fk-grip"
-                aria-label={`移动 ${label(item)}`}
+                aria-label={`${en ? "Move" : "移动"} ${label(item)}`}
                 aria-describedby={help}
                 onKeyDown={(e) => {
                   if (!press && ["ArrowUp", "ArrowDown"].includes(e.key)) {

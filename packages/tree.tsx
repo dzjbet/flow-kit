@@ -36,7 +36,8 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   collapse?: { ids: readonly string[]; onChange: (ids: string[]) => void };
   magnetic?: boolean;
 }) {
-  const { transition, reduced } = useFlow("SortableTree");
+  const { transition, reduced, en } = useFlow("SortableTree");
+  const rootLabel = en ? "Root" : "根目录";
   const root = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapse?.ids), [collapse?.ids]);
   const base = useMemo(() => flatten(items, collapsed), [items, collapsed]);
@@ -113,7 +114,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
       const next = collapse.ids.filter(id => !path.has(id));
       if (next.length !== collapse.ids.length) collapse.onChange(next);
     }
-    announce(`${source.item.label} → ${target.parent?.label ?? "根目录"}，第 ${index + 1} 项`);
+    announce(`${source.item.label} → ${target.parent?.label ?? rootLabel}${en ? `, item ${index + 1}` : `，第 ${index + 1} 项`}`);
   }
 
   // A fixed hit grid stays still while other rows make room.
@@ -184,7 +185,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
           transition={transition} />}
         {!!depth && <motion.i aria-hidden className="fk-tree-twig" style={{ left: depth * 18 - 8 }}
           initial={false} animate={{ opacity: active ? 0 : 1 }} transition={transition} />}
-        <button type="button" aria-label={`移动 ${item.label}`}
+        <button type="button" aria-label={`${en ? "Move" : "移动"} ${item.label}`}
           onPointerDown={e => {
             if (!e.isPrimary || e.button !== 0 || active) return;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -225,14 +226,14 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
           }}>⠿</button>
         {collapse && item.children ? <button type="button" className="fk-branch-toggle"
           disabled={!!active} aria-expanded={!folded}
-          aria-label={`${folded ? "展开" : "收起"} ${item.label}`}
+          aria-label={`${en ? folded ? "Expand" : "Collapse" : folded ? "展开" : "收起"} ${item.label}`}
           onClick={() => toggle(item.id)}>
           <motion.span aria-hidden initial={false} transition={transition}
             animate={{ rotate: folded ? -90 : 0 }}>▾</motion.span>
         </button> : <span aria-hidden>{item.children ? "▾" : "♪"}</span>}
         <span>{item.label}</span>
         {held && magnetic && destination
-          ? <small className="fk-tree-drop" aria-hidden>→ {destination.parent?.label ?? "根目录"}</small>
+          ? <small className="fk-tree-drop" aria-hidden>→ {destination.parent?.label ?? rootLabel}</small>
           : collapse && item.children && <small aria-hidden>{item.children.length}</small>}
       </Branch>;
     })}

@@ -12,7 +12,7 @@ export function FlowPages({ title, artwork, summary, children, open, onChange }:
   open: boolean;
   onChange: (open: boolean) => void;
 }) {
-  const { reduced, transition } = useFlow();
+  const { reduced, transition, en } = useFlow();
   const previousBox = useRef<DOMRect | null>(null);
   const launch = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -64,7 +64,7 @@ export function FlowPages({ title, artwork, summary, children, open, onChange }:
     <motion.div inert={!open} aria-hidden={!open} initial={false}
       animate={{ x: !open && !reduced ? "18%" : "0%", opacity: open ? 1 : 0 }}
       transition={transition}>
-      <button type="button" ref={back} onClick={() => onChange(false)}>‹ 返回</button>
+        <button type="button" ref={back} onClick={() => onChange(false)}>‹ {en ? "Back" : "返回"}</button>
       <span className="fk-page-large">{open && cover}</span>
       <strong>{title}</strong>
       {children}

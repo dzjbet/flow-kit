@@ -41,6 +41,7 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect, fi
   onSearch?: (query: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const { en } = useFlow();
   const id = useId();
   const [open, show] = useState(false);
   const [cursor, point] = useState<string | null>(null);
@@ -63,7 +64,7 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect, fi
       aria-expanded={visible} aria-controls={visible ? id : undefined}
       aria-activedescendant={visible && index >= 0 ? `${id}-${index}` : undefined}
       disabled={disabled} aria-busy={loading} error={error}
-      hint={open && !disabled ? loading ? "加载中…" : !rows.length ? empty : undefined : undefined}
+      hint={open && !disabled ? loading ? en ? "Loading…" : "加载中…" : !rows.length ? empty : undefined : undefined}
       value={value} onChange={text => { onChange(text); reset(true); onSearch?.(text); }}
       onFocus={() => reset(true)} onClick={() => reset(true)} onBlur={() => reset(false)}
       onKeyDown={e => {

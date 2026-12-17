@@ -23,7 +23,7 @@ export type FlowColumn<T> = {
 
 export function FlowTable<T>({ label, rows, rowKey, columns, selection, pagination, loading = false,
   sort: controlled, onSortChange,
-  compact = false, empty = "暂无数据", flowing = true, onColumnsChange, detail }: {
+  compact = false, empty, flowing = true, onColumnsChange, detail }: {
   label: string;
   rows: readonly T[];
   rowKey: (row: T) => string;
@@ -52,7 +52,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
   };
   empty?: ReactNode;
 }) {
-  const { reduced, transition } = useFlow();
+  const { reduced, transition, en } = useFlow();
   const editor = useTableColumns(columns, onColumnsChange);
   const prefix = useId();
   const span = columns.length + Number(!!selection) + Number(!!detail);
@@ -94,13 +94,13 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     {flowing && <motion.div ref={preview} className="fk-row-preview" aria-hidden style={{ y, height, opacity }} />}
     <table aria-label={label} aria-busy={loading} style={{ width: editor.widths.every(Boolean) ? "auto" : undefined }}>
       <thead><tr>
-        {selection && <th scope="col" aria-label="选择">
-          {selection.selectAll && <FlowCheckbox hideLabel label="全选本页" disabled={!eligible.length}
+        {selection && <th scope="col" aria-label={en ? "Select" : "选择"}>
+          {selection.selectAll && <FlowCheckbox hideLabel label={en ? "Select page" : "全选本页"} disabled={!eligible.length}
             indeterminate={count > 0 && count < eligible.length}
             checked={count > 0 && count === eligible.length}
             onChange={next => selection.onChange(changeSubset(selection.ids, eligible, next))} />}
         </th>}
-        {detail && <th scope="col" aria-label="详情" className="fk-detail-toggle" />}
+        {detail && <th scope="col" aria-label={en ? "Details" : "详情"} className="fk-detail-toggle" />}
         {columns.map((column, i) => {
           const sortable = remote ? !!onSortChange && (column.sortable ?? !!column.compare) :
             !!column.compare || (!!column.sortable && !!onSortChange);
@@ -178,11 +178,12 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
           </Fragment>;
         })}
         {!visible.length && <tr>
-          <td colSpan={span}>{loading ? <FlowSkeleton loading delay={0}>{null}</FlowSkeleton> : empty}</td>
+          <td colSpan={span}>{loading ? <FlowSkeleton loading delay={0}>{null}</FlowSkeleton> :
+            empty === undefined ? en ? "No data" : "暂无数据" : empty}</td>
         </tr>}
       </tbody>
     </table>
   </div></FlowScrollbar>
-  {pagination && <FlowPagination {...pagination} disabled={loading} total={pagination.total ?? ordered.length} label={`${label}分页`} />}
+  {pagination && <FlowPagination {...pagination} disabled={loading} total={pagination.total ?? ordered.length} label={`${label}${en ? " pagination" : "分页"}`} />}
   </>;
 }

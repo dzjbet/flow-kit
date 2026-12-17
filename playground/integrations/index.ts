@@ -18,6 +18,8 @@ import { Integration as table } from "./table";
 import tableCode from "./table.tsx?raw";
 import { Integration as context } from "./context";
 import contextCode from "./context.tsx?raw";
+import { Integration as time } from "./time";
+import timeCode from "./time.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -27,6 +29,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  time: { Example: time, source: timeCode, parameter: "英文",
+    api: "FlowProvider 支持 locale、size、material 和 defaults。Reminder 继承秒级循环，Meeting 显式覆盖为分钟和有限滚动。Glass 切换局部材质。" },
   context: { Example: context, source: contextCode, parameter: "快捷键",
     api: "group 按连续项分组，content 可替换内容。shortcut 只在打开的菜单内生效；按 A 归档、C 复制，方向键仅浏览。" },
   "basic-table": { Example: table, source: tableCode, parameter: "模拟延迟",

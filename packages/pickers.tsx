@@ -5,7 +5,7 @@ import { FlowButton } from "./index.js";
 import { FlowInput } from "./input.js";
 import { FlowSlider } from "./slider.js";
 import { FlowPopover } from "./popover.js";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings } from "./provider.js";
 import { WheelPicker } from "./wheel.js";
 
 type PickerProps = { label: string; value: string; onChange: (value: string) => void };
@@ -16,9 +16,10 @@ const hours = marks.slice(0, 24);
 function PickerActions({ cancel, confirm, disabled }: {
   cancel: () => void; confirm: () => void; disabled?: boolean;
 }) {
+  const en = useFlowSettings().locale === "en-US";
   return <div className="fk-modal-actions">
-    <FlowButton size="small" variant="secondary" onClick={cancel}>取消</FlowButton>
-    <FlowButton size="small" disabled={disabled} onClick={confirm}>确定</FlowButton>
+    <FlowButton size="small" variant="secondary" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>
+    <FlowButton size="small" disabled={disabled} onClick={confirm}>{en ? "Confirm" : "确定"}</FlowButton>
   </div>;
 }
 
@@ -58,13 +59,16 @@ function checkTime(value: string, precision: FlowTimeProps["precision"]) {
 }
 
 /** Controlled inline editor. The host owns the draft and confirmation UI. */
-export function FlowTimeWheel({ label, value, onChange, precision, loop }: FlowTimeProps) {
+export function FlowTimeWheel(props: FlowTimeProps) {
+  const { defaults, locale } = useFlowSettings();
+  const { label, value, onChange, precision = defaults.timePicker?.precision, loop = defaults.timePicker?.loop } = props;
+  const labels = locale === "en-US" ? ["Hours", "Minutes", "Seconds"] : ["小时", "分钟", "秒"];
   checkTime(value, precision);
   const parts = value.split(":");
   return <div className="fk-time" role="group" aria-label={label} data-seconds={precision === "second"}>
     {parts.map((part, i) => <Fragment key={i}>
       {i > 0 && <b aria-hidden>:</b>}
-      <WheelPicker kinetic loop={loop} label={["小时", "分钟", "秒"][i]}
+      <WheelPicker kinetic loop={loop} label={labels[i]}
         items={i === 0 ? hours : marks} value={Number(part)}
         onChange={next => onChange(parts.map((text, j) => j === i ? marks[next] : text).join(":"))} />
     </Fragment>)}
@@ -73,14 +77,15 @@ export function FlowTimeWheel({ label, value, onChange, precision, loop }: FlowT
 
 function TimeDraft({ value, cancel, confirm, ...options }: DraftProps & Omit<FlowTimeProps, "value" | "onChange">) {
   const [draft, edit] = useState(value);
+  const en = useFlowSettings().locale === "en-US";
   return <>
     <div onKeyDown={e => {
       if (e.key === "Escape") { e.stopPropagation(); cancel(); }
     }}>
       <div className="fk-time-readout">
-        {options.precision !== "second" && <span>时</span>}
+        {options.precision !== "second" && <span>{en ? "h" : "时"}</span>}
         <strong>{draft}</strong>
-        {options.precision !== "second" && <span>分</span>}
+        {options.precision !== "second" && <span>{en ? "min" : "分"}</span>}
       </div>
       <FlowTimeWheel {...options} value={draft} onChange={edit} />
     </div>
@@ -88,7 +93,9 @@ function TimeDraft({ value, cancel, confirm, ...options }: DraftProps & Omit<Flo
   </>;
 }
 
-export function FlowTimePicker({ precision, loop, ...props }: FlowTimeProps) {
+export function FlowTimePicker({ precision: explicit, loop, ...props }: FlowTimeProps) {
+  const { defaults } = useFlowSettings();
+  const precision = explicit ?? defaults.timePicker?.precision;
   checkTime(props.value, precision);
   return <DraftPicker {...props} render={draft =>
     <TimeDraft {...draft} label={props.label} precision={precision} loop={loop} />} />;
@@ -97,6 +104,7 @@ export function FlowTimePicker({ precision, loop, ...props }: FlowTimeProps) {
 const hex = /^#[0-9a-f]{6}$/i;
 
 function ColorDraft({ value, cancel, confirm }: DraftProps) {
+  const en = useFlowSettings().locale === "en-US";
   const [draft, edit] = useState(value);
   const valid = hex.test(draft);
   const color = valid ? draft : value;
@@ -105,8 +113,8 @@ function ColorDraft({ value, cancel, confirm }: DraftProps) {
       <span style={{ backgroundColor: value }} /><span style={{ backgroundColor: color }} />
     </div>
     <FlowInput label="HEX" value={draft} onChange={edit} spellCheck={false}
-      error={valid ? undefined : "请输入 # 加六位十六进制数字"} />
-    {["红", "绿", "蓝"].map((label, i) => {
+      error={valid ? undefined : en ? "Enter # followed by six hex digits" : "请输入 # 加六位十六进制数字"} />
+    {(en ? ["Red", "Green", "Blue"] : ["红", "绿", "蓝"]).map((label, i) => {
       const start = 1 + i * 2;
       const channel = (pair: string) => color.slice(0, start) + pair + color.slice(start + 2);
       const n = parseInt(color.slice(start, start + 2), 16);
@@ -164,7 +172,7 @@ function Calendar(props: CalendarProps & { inline?: boolean }) {
   const [cursor, move] = useState<string | null>(null);
   const [hover, preview] = useState<number | null>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const { transition } = useFlow("FlowSelector");
+  const { transition, en } = useFlow("FlowSelector");
   useLayoutEffect(() => {
     const focus = document.activeElement;
     if ((cursor || inline) && grid.current && ((!inline && focus === document.body) || grid.current.contains(focus) ||
@@ -230,15 +238,18 @@ function Calendar(props: CalendarProps & { inline?: boolean }) {
   const content = <>
     {shortcuts?.map(item => <FlowButton key={item.label} size="small" variant="secondary"
       disabled={!validDate(item.date) || blocked(item.date)} onClick={() => choose(item.date)}>{item.label}</FlowButton>)}
-    {props.range && <div className="fk-date-status" role="status">{anchor ? `起点 ${anchor} · 请选择终点` : "请选择起点"}</div>}
+    {props.range && <div className="fk-date-status" role="status">{en ?
+      anchor ? `From ${anchor} · Choose end date` : "Choose start date" :
+      anchor ? `起点 ${anchor} · 请选择终点` : "请选择起点"}</div>}
     <div className="fk-calendar-head">
-      <FlowButton size="small" variant="ghost" aria-label="上个月" disabled={month === min.slice(0, 7)}
+      <FlowButton size="small" variant="ghost" aria-label={en ? "Previous month" : "上个月"} disabled={month === min.slice(0, 7)}
         onClick={() => navigate(0, -1)}>‹</FlowButton>
       <strong aria-live="polite">{month}</strong>
-      <FlowButton size="small" variant="ghost" aria-label="下个月" disabled={month === max.slice(0, 7)}
+      <FlowButton size="small" variant="ghost" aria-label={en ? "Next month" : "下个月"} disabled={month === max.slice(0, 7)}
         onClick={() => navigate(0, 1)}>›</FlowButton>
     </div>
-    <div className="fk-week" aria-hidden>{[..."一二三四五六日"].map(d => <span key={d}>{d}</span>)}</div>
+    <div className="fk-week" aria-hidden>{(en ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] :
+      [..."一二三四五六日"]).map(d => <span key={d}>{d}</span>)}</div>
     <div ref={grid} className="fk-calendar" tabIndex={-1} onPointerLeave={() => preview(null)}
       onKeyDown={e => {
         const delta: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };

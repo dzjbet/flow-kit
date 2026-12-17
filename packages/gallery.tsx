@@ -13,7 +13,7 @@ export function FlowGallery<T extends { id: string; title: string }>({
   artwork: (item: T) => ReactNode;
   detail: (item: T) => ReactNode;
 }) {
-  const { transition, reduced } = useFlow("FlowGallery");
+  const { transition, reduced, en } = useFlow("FlowGallery");
   const active = items.find(item => item.id === value);
   const root = useRef<HTMLDivElement>(null);
   const last = useRef(active?.id);
@@ -39,7 +39,7 @@ export function FlowGallery<T extends { id: string; title: string }>({
           style={{ borderRadius: open ? 26 : 18 }} transition={transition}
           initial={false} animate={{ opacity: dim ? 0 : 1 }}>
           <motion.button layout={!reduced} type="button" aria-expanded={open}
-            aria-label={open ? `返回 · ${item.title}` : item.title}
+            aria-label={open ? `${en ? "Back" : "返回"} · ${item.title}` : item.title}
             onClick={() => onChange(open ? null : item.id)} transition={transition}>
             <motion.span layout={!reduced} aria-hidden className="fk-record-art"
               style={{ borderRadius: open ? 18 : 12 }} transition={transition}>

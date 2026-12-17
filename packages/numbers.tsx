@@ -33,14 +33,14 @@ type NumberProps = Scale & {
   { allowEmpty?: false; value: number; onChange: (value: number) => void });
 
 export function FlowNumberField(props: NumberProps) {
-  const { label, value, onChange, min = 0, max = 100, step = 1, disabled, wheel = false,
+  const { reduced, transition, defaults, en } = useFlow("FlowSlider");
+  const { label, value, onChange, min = 0, max = 100, step = 1, disabled, wheel = defaults.numberField?.wheel ?? false,
     precision, format, prefix, suffix } = props;
   if (precision !== undefined && (!Number.isInteger(precision) || precision < 0 || precision > 100))
     throw new RangeError("precision must be an integer between 0 and 100.");
   const { at, index, count } = scale(min, max, step);
   const input = useRef<HTMLInputElement>(null);
   const previous = useRef<HTMLSpanElement>(null);
-  const { reduced, transition } = useFlow("FlowSlider");
   const offset = useMotionValue(0);
   const y = useTransform(() => `${offset.get()}%`);
   const scroll = useRef({ pixels: 0, time: 0 });
@@ -119,7 +119,7 @@ export function FlowNumberField(props: NumberProps) {
       start(e, p => at(base + (p.clientX - x) / 8));
     }}>↔ {label}</span>
     <div className="fk-stepper">
-      <button type="button" aria-label={`减少${label}`} disabled={disabled || base <= 0 || preview !== null}
+      <button type="button" aria-label={`${en ? "Decrease " : "减少"}${label}`} disabled={disabled || base <= 0 || preview !== null}
         onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base - 1))}>−</button>
       {prefix}
       <div className="fk-number-viewport">
@@ -142,7 +142,7 @@ export function FlowNumberField(props: NumberProps) {
           e.preventDefault();
         }} />
       </div>
-      <button type="button" aria-label={`增加${label}`} disabled={disabled || base >= count || preview !== null}
+      <button type="button" aria-label={`${en ? "Increase " : "增加"}${label}`} disabled={disabled || base >= count || preview !== null}
         onPointerDown={e => e.preventDefault()} onClick={() => commit(parsed === null ? min : at(base + 1))}>+</button>
       {suffix}
     </div>
@@ -155,7 +155,7 @@ export function FlowRangeSlider({ label, value, onChange, min = 0, max = 100, st
   onChange: (value: Pair) => void;
 }) {
   const { at, index, count } = scale(min, max, step);
-  const { reduced, transition } = useFlow("FlowSlider");
+  const { reduced, transition, en } = useFlow("FlowSlider");
   const [low, high] = value.map(index);
   function commit([a, b]: Pair) {
     if (!disabled && (low !== a || high !== b)) onChange([at(a), at(b)]);
@@ -213,7 +213,7 @@ export function FlowRangeSlider({ label, value, onChange, min = 0, max = 100, st
         const held = preview?.grip === "band" || preview?.grip === (upper ? "high" : "low");
         const from = upper ? a : 0, to = upper ? count : b;
         return <motion.button type="button" key={i} role="slider" disabled={disabled}
-          data-part={upper ? "high" : "low"} aria-label={`${label}${upper ? "上限" : "下限"}`}
+          data-part={upper ? "high" : "low"} aria-label={`${label}${en ? upper ? " maximum" : " minimum" : upper ? "上限" : "下限"}`}
           aria-valuemin={at(from)} aria-valuemax={at(to)} aria-valuenow={at(n)}
           style={{ left: upper ? fromRight : fromLeft, zIndex: held ? 3 : !upper && b === count ? 2 : 1 }}
           data-held={!!held} initial={false} transition={transition}

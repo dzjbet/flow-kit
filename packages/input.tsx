@@ -21,7 +21,7 @@ type InputProps = Omit<ComponentPropsWithRef<"input">,
 export function FlowInput({
   label, value, onChange, hint, error, clearable, rejection, success, showCount, ref: forwarded, ...input
 }: InputProps) {
-  const { transition, reduced } = useFlow("FlowInput");
+  const { transition, reduced, en } = useFlow("FlowInput");
   const generated = useId();
   const id = input.id ?? generated;
   const ref = useRef<HTMLInputElement>(null);
@@ -52,7 +52,7 @@ export function FlowInput({
       {success && !error && <motion.span aria-hidden className="fk-valid"
         initial={reduced ? false : { scale: .55 }} animate={{ scale: 1 }} transition={transition}>✓</motion.span>}
       {clearable && value && !input.disabled && !input.readOnly &&
-        <motion.button type="button" aria-label={`清空${label}`}
+        <motion.button type="button" aria-label={`${en ? "Clear " : "清空"}${label}`}
           initial={reduced ? false : { scale: .6 }} animate={{ scale: 1 }} transition={transition}
           onMouseDown={e => e.preventDefault()}
           onClick={() => { x.jump(0); ref.current?.focus(); onChange(""); }}>×</motion.button>}

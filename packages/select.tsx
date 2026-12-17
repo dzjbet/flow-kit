@@ -33,7 +33,9 @@ type IdSelect<T> = SelectBase & {
 export function FlowSelect(props: IndexSelect): ReactNode;
 export function FlowSelect<T = FlowOption>(props: IdSelect<T>): ReactNode;
 export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
-  const { label, floating = false, disabled, name, placeholder = "请选择", searchable } = props;
+  const { transition, reduced, defaults, en } = useFlow("FlowSelect");
+  const { label, floating = defaults.select?.floating ?? false, disabled, name,
+    placeholder = en ? "Select" : "请选择", searchable = defaults.select?.searchable } = props;
   const rows = "items" in props
     ? props.items.map((text, i) => ({ id: String(i), label: text, disabled: props.disabledIndices?.includes(i),
       group: undefined, content: text }))
@@ -47,7 +49,6 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
   const items = rows.map(row => row.label);
   const value = "items" in props ? props.value : rows.findIndex(row => row.id === props.value);
   const formValue = props.formValue ?? ("items" in props ? items[value] : props.value);
-  const { transition, reduced } = useFlow("FlowSelect");
   const tactile = !reduced;
   const reveal = floating === "reveal" && tactile;
   const id = useId();
@@ -215,7 +216,7 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
       </button>}
       {"options" in props && props.clearable && props.value !== null &&
         <span className="fk-select-clear"><FlowButton size="small" variant="ghost" disabled={disabled}
-          aria-label={`清空${label}`} onClick={() => {
+          aria-label={`${en ? "Clear " : "清空"}${label}`} onClick={() => {
             setCursor(null);
             root.current?.querySelector<HTMLElement>('[role=combobox]')?.focus();
             props.onChange(null);
@@ -234,7 +235,7 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
           if (tactile) animate(drift, 0, transition);
         }}>
           {tactile && <motion.div className="fk-selection" style={{ y, height }} />}
-          {!visible.length && <small role="status">没有匹配项</small>}
+          {!visible.length && <small role="status">{en ? "No matches" : "没有匹配项"}</small>}
           {visible.map((i, n) => {
             const row = rows[i];
             return <Fragment key={row.id}>
