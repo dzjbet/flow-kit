@@ -13,7 +13,7 @@
     "build": "tsc --noEmit && tsc -p packages && vite build --base ./",
     "prepack": "tsc -p packages",
     "test": "playwright test",
-    "test:browsers": "playwright test roadmap.spec.ts --browser=all --workers=3"
+    "test:browsers": "playwright test roadmap.spec.ts mobile.spec.ts --browser=all --workers=3"
   },
   "peerDependencies": {
     "react": "^19.0.0",
