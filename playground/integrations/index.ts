@@ -6,6 +6,8 @@ import { Integration as autocomplete } from "./autocomplete";
 import autocompleteCode from "./autocomplete.tsx?raw";
 import { Integration as number } from "./number";
 import numberCode from "./number.tsx?raw";
+import { Integration as date } from "./date";
+import dateCode from "./date.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -15,6 +17,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  date: { Example: date, source: dateCode, parameter: "禁用周末",
+    api: "FlowCalendar 默认单日，range 使用日期对。disabledDate(date) 禁用单日或区间端点，shortcuts 提供快捷日期；与弹层选择器共用规则。" },
   number: { Example: number, source: numberCode, parameter: "两位显示",
     api: "precision?: number 和 format 只格式化失焦显示，编辑使用原值。prefix / suffix 放单位，allowEmpty 默认关闭，开启后清空回传 null。" },
   autocomplete: { Example: autocomplete, source: autocompleteCode, parameter: "远端过滤",

@@ -24,7 +24,7 @@ export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
 export { FlowTabs, type FlowTab } from "./tabs.js";
 export { FlowCommand, type CommandItem } from "./command.js";
 export { FlowPopover } from "./popover.js";
-export { FlowColorPicker, FlowDatePicker, FlowDateRangePicker, FlowTimePicker, FlowTimeWheel, type FlowTimeProps } from "./pickers.js";
+export { FlowCalendar, FlowColorPicker, FlowDatePicker, FlowDateRangePicker, FlowTimePicker, FlowTimeWheel, type FlowTimeProps } from "./pickers.js";
 export { FlowSwitch } from "./switch.js";
 export { FlowCheckbox } from "./checkbox.js";
 export { FlowTransfer } from "./transfer.js";

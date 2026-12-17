@@ -5,6 +5,16 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("inline calendar skips disabled weekends and applies the same rule to shortcuts", async ({ page }) => {
+  await integration(page, "date");
+  const calendar = page.getByRole("group", { name: "预约" });
+  await expect(calendar.getByRole("button", { name: "周末" })).toBeDisabled();
+  await calendar.getByRole("button", { name: "2028-02-25" }).press("ArrowRight");
+  await expect(calendar.getByRole("button", { name: "2028-02-28" })).toBeFocused();
+  await calendar.getByRole("button", { name: "月底" }).click();
+  await expect(page.getByText("预约日期：2028-02-29")).toBeVisible();
+});
+
 test("number formatting never rounds the submitted draft and empty is distinct from zero", async ({ page }) => {
   await integration(page, "number");
   const field = page.getByRole("spinbutton", { name: "单价" });

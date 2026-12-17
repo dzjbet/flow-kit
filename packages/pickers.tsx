@@ -135,8 +135,19 @@ function validDate(value: string) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 }
 
-type Bounds = { min?: string; max?: string };
+type Bounds = {
+  min?: string;
+  max?: string;
+  /** Applied to individual choices, including each endpoint of a range. */
+  disabledDate?: (date: string) => boolean;
+  shortcuts?: readonly { label: string; date: string }[];
+};
 type RangeProps = Bounds & { label: string; value: readonly [string, string]; onChange: (dates: [string, string]) => void };
+type CalendarProps = (PickerProps & Bounds & { range?: false }) | (RangeProps & { range: true });
+
+export function FlowCalendar(props: CalendarProps) {
+  return <Calendar {...props} inline />;
+}
 
 export function FlowDatePicker(props: PickerProps & Bounds) {
   return <Calendar {...props} range={false} />;
@@ -146,8 +157,8 @@ export function FlowDateRangePicker(props: RangeProps) {
   return <Calendar {...props} range />;
 }
 
-function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps & { range: true })) {
-  const { label, min = "0001-01-01", max = "9999-12-31" } = props;
+function Calendar(props: CalendarProps & { inline?: boolean }) {
+  const { label, min = "0001-01-01", max = "9999-12-31", disabledDate, shortcuts, inline } = props;
   const [value, end] = props.range ? props.value : [props.value, props.value];
   const [start, begin] = useState<string | null>(null);
   const [cursor, move] = useState<string | null>(null);
@@ -156,33 +167,50 @@ function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps
   const { transition } = useFlow("FlowSelector");
   useLayoutEffect(() => {
     const focus = document.activeElement;
-    if (cursor && grid.current && (focus === document.body || grid.current.contains(focus) ||
+    if ((cursor || inline) && grid.current && ((!inline && focus === document.body) || grid.current.contains(focus) ||
         focus === grid.current.parentElement))
-      grid.current.querySelector<HTMLButtonElement>("button[tabindex='0']")?.focus();
-  }, [cursor, min, max]);
+      (grid.current.querySelector<HTMLButtonElement>("button[tabindex='0']") ?? grid.current).focus();
+  }, [cursor, min, max, inline]);
   if (![value, end, min, max].every(validDate) || value < min || value > end || end > max)
     throw new RangeError("Expected ordered YYYY-MM-DD dates within min and max.");
 
   const clamp = (date: string) => date < min ? min : date > max ? max : date;
+  const blocked = (date: string) => date < min || date > max || !!disabledDate?.(date);
   const active = clamp(cursor ?? value);
   const month = active.slice(0, 7);
   const first = new Date(`${month}-01`);
   const offset = (first.getUTCDay() + 6) % 7;
-  const day = Number(active.slice(-2));
-  const index = hover ?? offset + day - 1;
-  const target = `${month}-${String(index - offset + 1).padStart(2, "0")}`;
-  const anchor = start && clamp(start) === start ? start : null;
-  const [low, high] = anchor ? [anchor, target].sort() : [value, end];
   const last = new Date(first);
   last.setUTCMonth(last.getUTCMonth() + 1, 0);
+  const dates = Array.from({ length: last.getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
+  const focusDate = blocked(active) ? dates.find(date => !blocked(date)) : active;
+  const day = Number((focusDate ?? active).slice(-2));
+  const index = hover ?? offset + day - 1;
+  const target = `${month}-${String(index - offset + 1).padStart(2, "0")}`;
+  const anchor = start && !blocked(start) ? start : null;
+  const [low, high] = anchor ? [anchor, target].sort() : [value, end];
   function navigate(days: number, months = 0) {
-    const next = new Date(active);
+    const next = new Date(focusDate ?? active);
     if (months) {
       next.setUTCMonth(next.getUTCMonth() + months + 1, 0);
       next.setUTCDate(Math.min(day, next.getUTCDate()));
     } else next.setUTCDate(day + days);
     preview(null);
-    move(next.getUTCFullYear() > 9999 ? max : clamp(next.toISOString().slice(0, 10)));
+    const target = next.getUTCFullYear() > 9999 ? max : clamp(next.toISOString().slice(0, 10));
+    // Keep navigation bounded even when a host disables an entire month.
+    if (disabledDate && blocked(target) && days) {
+      const direction = Math.sign(days);
+      const scan = new Date(target);
+      for (let i = 0; i < 31; i++) {
+        scan.setUTCDate(scan.getUTCDate() + direction);
+        if (scan.getUTCFullYear() > 9999 || scan.getUTCFullYear() < 1) break;
+        const date = scan.toISOString().slice(0, 10);
+        if (date < min || date > max) break;
+        if (!blocked(date)) { move(date); return; }
+      }
+      return;
+    }
+    move(target);
   }
   function toggle(open: boolean) {
     begin(null);
@@ -190,6 +218,7 @@ function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps
     move(open ? value : null);
   }
   function choose(date: string) {
+    if (blocked(date)) return;
     if (props.range) {
       if (!anchor) { begin(date); move(date); return; }
       const pair: [string, string] = anchor < date ? [anchor, date] : [date, anchor];
@@ -198,7 +227,9 @@ function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps
     toggle(false);
   }
   const trigger = props.range ? `${label} · ${value} – ${end}` : `${label} · ${value}`;
-  return <FlowPopover label={label} trigger={trigger} open={cursor !== null} onChange={toggle}>
+  const content = <>
+    {shortcuts?.map(item => <FlowButton key={item.label} size="small" variant="secondary"
+      disabled={!validDate(item.date) || blocked(item.date)} onClick={() => choose(item.date)}>{item.label}</FlowButton>)}
     {props.range && <div className="fk-date-status" role="status">{anchor ? `起点 ${anchor} · 请选择终点` : "请选择起点"}</div>}
     <div className="fk-calendar-head">
       <FlowButton size="small" variant="ghost" aria-label="上个月" disabled={month === min.slice(0, 7)}
@@ -208,28 +239,39 @@ function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps
         onClick={() => navigate(0, 1)}>›</FlowButton>
     </div>
     <div className="fk-week" aria-hidden>{[..."一二三四五六日"].map(d => <span key={d}>{d}</span>)}</div>
-    <div ref={grid} className="fk-calendar" onPointerLeave={() => preview(null)}
+    <div ref={grid} className="fk-calendar" tabIndex={-1} onPointerLeave={() => preview(null)}
       onKeyDown={e => {
-        const delta: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7,
-          Home: 1 - day, End: last.getUTCDate() - day };
-        if (e.key === "PageUp" || e.key === "PageDown") navigate(0, e.key === "PageUp" ? -1 : 1);
+        const delta: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+        if (e.key === "Home" || e.key === "End") {
+          preview(null);
+          const ordered = e.key === "Home" ? dates : [...dates].reverse();
+          move(ordered.find(date => !blocked(date)) ?? active);
+        } else if (e.key === "PageUp" || e.key === "PageDown") navigate(0, e.key === "PageUp" ? -1 : 1);
         else if (Object.hasOwn(delta, e.key)) navigate(delta[e.key]);
         else return;
         e.preventDefault();
       }}>
       <motion.span aria-hidden initial={false} transition={transition}
         animate={{ x: `${index % 7 * 100}%`, y: `${Math.floor(index / 7) * 100}%` }} />
-      {Array.from({ length: last.getUTCDate() }, (_, i) => {
-        const date = `${month}-${String(i + 1).padStart(2, "0")}`;
+      {dates.map((date, i) => {
         return <button key={i} type="button" aria-label={date} aria-pressed={date === value || date === end}
           data-band={props.range && date >= low && date <= high} data-anchor={date === anchor}
           style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
-          tabIndex={date === active ? 0 : -1} disabled={date < min || date > max}
+          tabIndex={date === focusDate ? 0 : -1} disabled={blocked(date)}
           onPointerEnter={e => {
             if (e.pointerType === "mouse") preview(e.currentTarget.disabled ? null : offset + i);
           }}
           onClick={() => choose(date)}>{i + 1}</button>;
       })}
     </div>
-  </FlowPopover>;
+  </>;
+  if (inline) return <div role="group" aria-label={label} className="fk-inline-calendar"
+    onKeyDown={e => {
+      if (e.key === "Escape" && (anchor || cursor)) {
+        e.stopPropagation();
+        e.preventDefault();
+        toggle(false);
+      }
+    }}>{content}</div>;
+  return <FlowPopover label={label} trigger={trigger} open={cursor !== null} onChange={toggle}>{content}</FlowPopover>;
 }

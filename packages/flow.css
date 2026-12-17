@@ -832,6 +832,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-time[data-seconds=true] { grid-template-columns: repeat(2, minmax(0, 1fr) 16px) minmax(0, 1fr) }
 .fk-time .fk-wheel::before { box-shadow: var(--fk-recessed) }
 .fk-time .fk-wheel:focus-visible { outline: 2px solid var(--fk-color); border-radius: 12px }
+.fk-inline-calendar { width: min(100%, 320px); --fk-color: var(--flow-accent, #6850ed); --fk-soft: var(--flow-soft, #f1efff) }
 .fk-calendar-head { display: flex; align-items: center; justify-content: space-between }
 .fk-week, .fk-calendar {
   display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
