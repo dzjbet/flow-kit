@@ -36,7 +36,14 @@ export function FlowKanban({ lanes, label, onChange, renderCard }: {
   }
   const { start, preview, events } = usePreview<{ id: string; to: Slot | null; x: number; y: number }>(
     source, ({ id, to }) => commit(id, to));
-  const layout = preview?.to && slots.has(preview.id) ? positions(move(preview.id, preview.to)) : slots;
+  const active = preview?.id;
+  const targetCol = preview?.to?.col;
+  const targetRow = preview?.to?.row;
+  // Pointer pixels change more often than the insertion slot.
+  const layout = useMemo(() => {
+    if (active === undefined || targetCol === undefined || targetRow === undefined || !slots.has(active)) return slots;
+    return positions(move(active, { col: targetCol, row: targetRow }));
+  }, [slots, active, targetCol, targetRow]);
   const width = 100 / lanes.length;
   const height = header + pitch * (1 + Math.max(0, ...lanes.map(lane => lane.cards.length)));
   return <div role="group" aria-label={label} className="fk-board" ref={board} style={{ height }}>
@@ -61,6 +68,7 @@ export function FlowKanban({ lanes, label, onChange, renderCard }: {
           const dx = rect.left - box.left - from.col * cell - 4;
           const dy = rect.top - box.top - header - from.row * pitch;
           start(e, p => {
+            if (p.clientX === x && p.clientY === y) return { id, to: from, x: dx, y: dy };
             const col = Math.floor((p.clientX - box.left) / cell);
             const valid = lanes[col] && p.clientY >= box.top && p.clientY < box.bottom;
             const last = valid ? lanes[col].cards.length - Number(from.col === col) : 0;
