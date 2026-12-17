@@ -33,6 +33,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-button-bevel: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #00000014;
   --fk-button-depth: 2px;
   --fk-light: #ffffff20;
+  --fk-light-size: 75% 110%;
   --fk-opacity: 100%;
   --fk-blur: none;
   --fk-knob-bevel: inset 0 1px 0 #ffffffa6, inset 0 -1px 1px #14102e26;
@@ -43,20 +44,24 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 [data-flow-material=glass] {
   --fk-panel-edge: inset 0 0 0 1px #ffffff52, inset 0 2px 5px #ffffff30;
   --fk-recessed: inset 0 1px 3px #14102e30, inset 0 -1px #ffffff80;
-  --fk-sheen: linear-gradient(155deg, #ffffff66, transparent 32% 68%, #ffffff38),
+  --fk-sheen: radial-gradient(ellipse 75% 22% at 65% 100%, #ffffff52, transparent),
+    linear-gradient(155deg, #ffffff66, transparent 32% 68%, #ffffff38),
     linear-gradient(#ffffff26, transparent 48%, #15234a14 51%, #ffffff1a);
   --fk-raised: inset 0 0 0 1px #ffffff70, inset 0 -2px 4px #ffffff40, 0 3px 9px #16143224;
   --fk-button-bevel: var(--fk-raised);
   --fk-knob-bevel: inset 0 0 0 1px #ffffffb3, inset 0 -3px 4px #5460a34d;
   --fk-button-depth: 1px;
   --fk-light: #ffffff40;
+  --fk-light-size: 48% 78%;
   --fk-opacity: 85%;
   --fk-blur: blur(10px) saturate(1.35);
 }
 [data-flow-material=ceramic] {
   --fk-panel-edge: inset 0 2px 2px #ffffff47, inset 0 -2px 3px #14102e14;
   --fk-recessed: inset 0 2px 4px #20133030, inset 0 -2px 2px #ffffff47;
-  --fk-sheen: radial-gradient(ellipse 84% 54% at 50% 0%, #ffffff80, transparent 92%),
+  --fk-light: #ffffff52;
+  --fk-light-size: 32% 30%;
+  --fk-sheen: radial-gradient(ellipse 84% 45% at 50% 0%, #ffffff80, transparent 92%),
     linear-gradient(transparent 54%, #20153824 91%, #ffffff38);
   --fk-raised: inset 0 1px 1px #ffffffbf, inset 0 -2px 3px #22143030, 0 3px 4px #17123230;
   --fk-button-bevel: inset 0 2px 2px #ffffff8a, inset 0 -3px 5px #24123538;
@@ -64,6 +69,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-button-depth: 3px;
 }
 [data-flow-material=metal] {
+  --fk-light-size: 19% 165%;
+  --fk-light: #ffffff2b;
   --fk-panel-edge: inset 0 1px #ffffff75, inset 0 -1px #12122538;
   --fk-sheen: repeating-linear-gradient(#ffffff0d 0 1px, #18152b0a 1px 2px),
     linear-gradient(110deg, #16152a26, #ffffff26 24%, #12102321 48%, #ffffff20 76%, #12102326);
@@ -74,7 +81,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 [data-flow-material=matte] {
   --fk-panel-edge: inset 0 0 0 1px #80809014;
-  --fk-sheen: linear-gradient(#ffffff08, #14102e09);
+  --fk-sheen: radial-gradient(ellipse 110% 130% at 50% 0%, #ffffff0a, #14102e0d);
   --fk-raised: inset 0 0 0 1px #80809026, 0 1px 2px #14102e18;
   --fk-recessed: inset 0 1px 2px #14102e20;
   --fk-button-bevel: inset 0 0 0 1px #14102e12, inset 0 -1px #14102e0a;
@@ -1199,7 +1206,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   justify-content: center;
   gap: 9px;
   background:
-    radial-gradient(ellipse 75% 110% at calc(50% + var(--fk-light-x, 0) * 7%) calc(var(--fk-light-y, 0) * 10%), var(--fk-light), transparent),
+    radial-gradient(ellipse var(--fk-light-size) at calc(50% + var(--fk-light-x, 0) * 7%) calc(var(--fk-light-y, 0) * 10%), var(--fk-light), transparent),
     var(--fk-button-finish), color-mix(in srgb, var(--fk-fill) var(--fk-opacity), transparent);
   backdrop-filter: var(--fk-blur);
   color: var(--flow-on-primary, white);
