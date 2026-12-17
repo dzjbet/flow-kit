@@ -18,6 +18,7 @@ import { FlowScrollbar } from "./scrollbar.js";
 export { FlowScrollbar };
 export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion, useFlowSettings, type FlowDefaults, type FlowLocale, type FlowSize } from "./provider.js";
+export { defaultAppearance, useFlowAppearance, type FlowAppearanceValue } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
