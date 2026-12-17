@@ -4,6 +4,8 @@ import { Integration as multi } from "./multi";
 import multiCode from "./multi.tsx?raw";
 import { Integration as autocomplete } from "./autocomplete";
 import autocompleteCode from "./autocomplete.tsx?raw";
+import { Integration as number } from "./number";
+import numberCode from "./number.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -13,6 +15,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  number: { Example: number, source: numberCode, parameter: "两位显示",
+    api: "precision?: number 和 format 只格式化失焦显示，编辑使用原值。prefix / suffix 放单位，allowEmpty 默认关闭，开启后清空回传 null。" },
   autocomplete: { Example: autocomplete, source: autocompleteCode, parameter: "远端过滤",
     api: "onSearch 只接收用户输入。filter 默认匹配文本，可传函数或 false。loading / error 期间旧候选不可选。输入 bj、! 或其他文字模拟命中、失败和空结果。" },
   multi: { Example: multi, source: multiCode, parameter: "限选",

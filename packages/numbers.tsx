@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 import { usePreview } from "./preview.js";
@@ -23,11 +23,20 @@ function scale(min: number, max: number, step: number) {
   return { at, index, count };
 }
 
-export function FlowNumberField({ label, value, onChange, min = 0, max = 100, step = 1, disabled, wheel = false }: Scale & {
-  value: number;
-  onChange: (value: number) => void;
+type NumberProps = Scale & {
   wheel?: boolean;
-}) {
+  prefix?: ReactNode;
+  suffix?: ReactNode;
+  precision?: number;
+  format?: (value: number) => string;
+} & ({ allowEmpty: true; value: number | null; onChange: (value: number | null) => void } |
+  { allowEmpty?: false; value: number; onChange: (value: number) => void });
+
+export function FlowNumberField(props: NumberProps) {
+  const { label, value, onChange, min = 0, max = 100, step = 1, disabled, wheel = false,
+    precision, format, prefix, suffix } = props;
+  if (precision !== undefined && (!Number.isInteger(precision) || precision < 0 || precision > 100))
+    throw new RangeError("precision must be an integer between 0 and 100.");
   const { at, index, count } = scale(min, max, step);
   const input = useRef<HTMLInputElement>(null);
   const previous = useRef<HTMLSpanElement>(null);
@@ -36,6 +45,7 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
   const y = useTransform(() => `${offset.get()}%`);
   const scroll = useRef({ pixels: 0, time: 0 });
   const [draft, edit] = useState<string | null>(null);
+  const [focused, focus] = useState(false);
   const source = `${value}:${min}:${max}:${step}:${disabled}`;
   useLayoutEffect(() => edit(null), [source]);
   function commit(n: number) {
@@ -43,9 +53,19 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
     if (!disabled && n !== value && at(index(n)) === n) onChange(n);
   }
   const { preview, start, events } = usePreview(source, commit);
-  const parsed = draft === null ? value : /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(draft.trim()) ? Number(draft) : NaN;
-  const valid = at(index(parsed)) === parsed;
-  const base = index(valid ? parsed : value);
+  const parsed = draft === null ? value : props.allowEmpty && !draft.trim() ? null :
+    /^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(draft.trim()) ? Number(draft) : NaN;
+  const valid = parsed === null || at(index(parsed)) === parsed;
+  const base = index((valid ? parsed : value) ?? min);
+  function submit() {
+    if (parsed !== null) commit(parsed);
+    else {
+      edit(null);
+      if (props.allowEmpty && value !== null && !disabled) props.onChange(null);
+    }
+  }
+  const display = value === null ? "" : focused ? value :
+    format ? format(value) : precision !== undefined ? value.toFixed(precision) : value;
   useLayoutEffect(() => {
     if (!wheel || disabled || preview !== null) {
       scroll.current.pixels = 0;
@@ -68,7 +88,7 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
       buffer.pixels += e.deltaMode ? Math.sign(e.deltaY) * tick : clamp(e.deltaY, -tick, tick);
       const steps = Math.trunc(buffer.pixels / tick);
       buffer.pixels -= steps * tick;
-      const next = at(base - steps);
+      const next = parsed === null ? min : at(base - steps);
       if (!reduced && steps && next !== at(base)) {
         // Keep the hit area still and roll the outgoing value past the new one.
         const old = previous.current!;
@@ -79,7 +99,7 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
       } else if (!reduced && Math.abs(offset.get()) < 10) {
         animate(offset, 0, { ...transition, velocity: -clamp(e.deltaY * 15, -300, 300) });
       }
-      if (steps) commit(next);
+      if (steps && (parsed !== null || steps < 0)) commit(next);
     }
     const viewport = node.parentElement!;
     viewport.addEventListener("wheel", adjust, { passive: false });
@@ -90,10 +110,10 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
       node.removeEventListener("blur", reset);
       window.removeEventListener("blur", reset);
     };
-  }, [wheel, disabled, preview, base, source, onChange, reduced, transition, offset]);
+  }, [wheel, disabled, preview, base, parsed, source, onChange, reduced, transition, offset]);
   return <div className="fk-number" data-active={preview !== null}>
     <span aria-hidden className="fk-scrub" {...events} onPointerDown={e => {
-      if (disabled) return;
+      if (disabled || parsed === null) return;
       e.preventDefault();
       const x = e.clientX;
       start(e, p => at(base + (p.clientX - x) / 8));
@@ -101,25 +121,30 @@ export function FlowNumberField({ label, value, onChange, min = 0, max = 100, st
     <div className="fk-stepper">
       <button type="button" aria-label={`减少${label}`} disabled={disabled || base <= 0 || preview !== null}
         onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base - 1))}>−</button>
+      {prefix}
       <div className="fk-number-viewport">
       <motion.span ref={previous} aria-hidden style={{ y }} />
       <motion.input ref={input} style={{ y }} role="spinbutton" aria-label={label} inputMode="decimal" disabled={disabled}
-        aria-valuemin={min} aria-valuemax={max} aria-valuenow={preview ?? (valid ? parsed : value)}
-        aria-invalid={!valid} value={preview ?? draft ?? value} readOnly={preview !== null}
+        aria-valuemin={min} aria-valuemax={max} aria-valuenow={preview ?? (valid ? parsed : value) ?? undefined}
+        aria-valuetext={!focused && typeof display === "string" && display ? display : undefined}
+        aria-invalid={!valid} value={preview ?? draft ?? display} readOnly={preview !== null}
+        onFocus={() => focus(true)}
         onChange={e => edit(e.target.value)}
-        onBlur={() => { if (draft !== null && preview === null) commit(parsed); }}
+        onBlur={() => { focus(false); if (draft !== null && preview === null) submit(); }}
         onKeyDown={e => {
           if (e.nativeEvent.isComposing || preview !== null) return;
-          const keys = { ArrowUp: base + 1, ArrowDown: base - 1, Home: 0, End: count };
+          if (parsed === null && e.key === "ArrowDown") { e.preventDefault(); return; }
+          const keys = { ArrowUp: parsed === null ? 0 : base + 1, ArrowDown: base - 1, Home: 0, End: count };
           if (Object.hasOwn(keys, e.key)) commit(at(keys[e.key as keyof typeof keys]));
-          else if (e.key === "Enter") commit(parsed);
+          else if (e.key === "Enter") submit();
           else if (e.key === "Escape" && draft !== null) { edit(null); e.stopPropagation(); }
           else return;
           e.preventDefault();
         }} />
       </div>
       <button type="button" aria-label={`增加${label}`} disabled={disabled || base >= count || preview !== null}
-        onPointerDown={e => e.preventDefault()} onClick={() => commit(at(base + 1))}>+</button>
+        onPointerDown={e => e.preventDefault()} onClick={() => commit(parsed === null ? min : at(base + 1))}>+</button>
+      {suffix}
     </div>
   </div>;
 }

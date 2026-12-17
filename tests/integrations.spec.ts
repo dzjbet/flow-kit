@@ -5,6 +5,24 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("number formatting never rounds the submitted draft and empty is distinct from zero", async ({ page }) => {
+  await integration(page, "number");
+  const field = page.getByRole("spinbutton", { name: "单价" });
+  await expect(field).toHaveValue("1.24");
+  await field.focus();
+  await expect(field).toHaveValue("1.235");
+  await field.press("Tab");
+  await expect(page.getByText("原值：1.235")).toBeVisible();
+  await field.focus();
+  await field.press("Control+a");
+  await field.press("Backspace");
+  await expect(field).toHaveValue("");
+  await field.press("Enter");
+  await expect(page.getByText("原值：未填")).toBeVisible();
+  await field.press("ArrowUp");
+  await expect(field).toHaveValue("0");
+});
+
 test("remote autocomplete preserves alias matches and hides stale rows", async ({ page }) => {
   await integration(page, "autocomplete");
   const field = page.getByRole("combobox", { name: "输入 bj 查询北京" });
