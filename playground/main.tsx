@@ -147,10 +147,11 @@ function MaterialPicker({ value, change }: { value: FlowMaterial; change: (next:
   </div>;
 }
 
+const shared = new URLSearchParams(location.search).get("flow");
 function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect; material: FlowMaterial } {
   const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const, material: "solid" as const };
   try {
-    const { config, dark, palette, accent, effect, material } = JSON.parse(localStorage.getItem(key) || "{}");
+    const { config, dark, palette, accent, effect, material } = JSON.parse(shared ?? (localStorage.getItem(key) || "{}"));
     if (!validConfig(config)) return fallback;
     const { stiffness, damping, mass } = config;
     return { material: materials.find(([id]) => id === material)?.[0] ?? fallback.material,
@@ -284,14 +285,31 @@ function Favorites({ config, change }: { config: FlowConfig; change: (config: Fl
 
 function Tuner({
   config,
+  theme, material, effect,
   change,
   api,
 }: {
   api: string;
+  theme: FlowTheme;
+  material: FlowMaterial;
+  effect: ThemeEffect;
   config: FlowConfig;
   change: (c: FlowConfig) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const link = new URL(location.pathname, location.origin);
+  link.hash = location.hash;
+  link.searchParams.set("flow", JSON.stringify({ config, ...theme, effect, material }));
+  const wrapper = `"use client";
+import type { ReactNode } from "react";
+import { FlowProvider, themeStyle } from "@flow-kit/react";
+import "@flow-kit/react/style.css";
+
+export function FlowRoot({ children }: { children: ReactNode }) {
+  return <FlowProvider config={${JSON.stringify(config)}}>
+    <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}>{children}</div>
+  </FlowProvider>;
+}`;
   const active = modes.findIndex((mode) =>
     controls.every(([k]) => config[k] === presets[mode][k]),
   );
@@ -341,6 +359,9 @@ function Tuner({
         <Curve config={componentPhysics(config, api)} />
         <Favorites config={config} change={change} />
         <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
+        <CopyButton label="复制分享链接" text={link.href} />
+        <CopyButton label="复制应用入口" text={wrapper} />
+        {shared !== null && <p>分享预览 · 当前配置不会写入本机偏好</p>}
       </div>
     </aside>
     </FlowPopover>
@@ -660,6 +681,7 @@ function App() {
   const route = routes.find(r => r.demo.id === page) ?? routes.find(r => r.demo.id === channels[0].home)!;
   const active = doc >= 0 ? docs[0].id : route.channel.home;
   useEffect(() => {
+    if (shared !== null) return;
     try {
       localStorage.setItem(key, JSON.stringify({ config, ...theme, effect, material }));
     } catch {
@@ -689,7 +711,7 @@ function App() {
         </nav>
         <ComponentSearch shortcut={page !== "command"} />
         <MaterialPicker value={material} change={material => set(prev => ({ ...prev, material }))} />
-        <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
+        <Tuner config={config} theme={theme} material={material} effect={effect} change={config => set(prev => ({ ...prev, config }))}
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
         <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
           setEffect={effect => set(prev => ({ ...prev, effect }))} />

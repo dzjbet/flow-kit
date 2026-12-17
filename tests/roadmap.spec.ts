@@ -1,5 +1,25 @@
 import { expect, test } from "@playwright/test";
 
+test("shared route restores tuning without overwriting local preferences", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: (text: string) => sessionStorage.setItem("copy", text) },
+  }));
+  await page.goto("/?private=x#kanban");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("切换深色").click();
+  await button("动效调节").click();
+  await button("复制应用入口").click();
+  expect(await page.evaluate(() => sessionStorage.copy)).toContain("FlowRoot");
+  await button("复制分享链接").click();
+  const url = await page.evaluate(() => sessionStorage.copy);
+  expect(url).not.toContain("private");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(url);
+  await expect(page.locator(".fk-board")).toBeVisible();
+  await expect(page.locator(".app")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("flowkit.studio.v1"))).toBeNull();
+});
+
 test("file marquee selects two items and archive keeps them together", async ({ page }) => {
   await page.goto("/#files");
   const rows = page.locator("[data-file]");
