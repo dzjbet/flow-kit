@@ -11,6 +11,16 @@ export const palettes = {
 } as const;
 export type Palette = keyof typeof palettes;
 
+// [data-flow-material value, Chinese label, English label]
+export const materials = [
+  ["solid", "柔和实体", "Soft Solid"],
+  ["glass", "液态玻璃", "Liquid Glass"],
+  ["ceramic", "陶瓷", "Ceramic"],
+  ["metal", "缎面金属", "Satin Metal"],
+  ["matte", "哑光", "Matte"],
+] as const;
+export type FlowMaterial = typeof materials[number][0];
+
 export type FlowTheme = { palette: Palette; dark: boolean; accent?: string };
 
 // Keep custom primary buttons readable even for very light or dark accents.

@@ -30,7 +30,7 @@ import {
   defaults,
   componentPhysics,
   FlowIndicator, type IndicatorStyle,
-  palettes, themeStyle, type FlowTheme,
+  materials, type FlowMaterial, palettes, themeStyle, type FlowTheme,
   changeTheme, type ThemeEffect,
   type FlowConfig,
 } from "../packages";
@@ -105,13 +105,30 @@ function validConfig(config: FlowConfig | null | undefined): config is FlowConfi
   return !!config && controls.every(([k, , min, max]) =>
     Number.isFinite(config[k]) && config[k] >= min && config[k] <= max);
 }
-function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect } {
-  const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const };
+function MaterialPicker({ value, change }: { value: FlowMaterial; change: (next: FlowMaterial) => void }) {
+  const [open, setOpen] = useState(false);
+  const active = materials.findIndex(([id]) => id === value);
+  return <div className="materials">
+    <FlowPopover label="选择材质" open={open} onChange={setOpen}
+      trigger={<span title={`材质：${materials[active][1]}`}><i className="sample" />材质</span>}>
+      <strong>选择材质</strong>
+      <FlowSelector label="控件材质" vertical value={active} onChange={i => change(materials[i][0])}
+        items={materials.map(([id, label, name]) => <span key={id} className="material-option">
+          <i className="sample" data-flow-material={id} />
+          {label}<small>{name}</small>{id === value && <Check aria-hidden />}
+        </span>)} />
+    </FlowPopover>
+  </div>;
+}
+
+function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect; material: FlowMaterial } {
+  const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const, material: "solid" as const };
   try {
-    const { config, dark, palette, accent, effect } = JSON.parse(localStorage.getItem(key) || "{}");
+    const { config, dark, palette, accent, effect, material } = JSON.parse(localStorage.getItem(key) || "{}");
     if (!validConfig(config)) return fallback;
     const { stiffness, damping, mass } = config;
-    return { config: { stiffness, damping, mass, adaptive: config.adaptive !== false }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
+    return { material: materials.find(([id]) => id === material)?.[0] ?? fallback.material,
+      config: { stiffness, damping, mass, adaptive: config.adaptive !== false }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
       dark: dark === true,
       palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
       accent: typeof accent === "string" && /^#[\da-f]{6}$/i.test(accent) ? accent : undefined,
@@ -310,9 +327,11 @@ function Laboratory({
   route,
   config,
   theme,
+  material,
   mode, setMode,
 }: {
   route: typeof routes[number];
+  material: FlowMaterial;
   mode: SidebarMode;
   setMode: (mode: SidebarMode) => void;
   config: FlowConfig;
@@ -370,7 +389,7 @@ function Example() {
 export default function Demo() {
   return (
     <FlowProvider config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
-      <div style={themeStyle(${JSON.stringify(theme)})}><Example /></div>
+      <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}><Example /></div>
     </FlowProvider>
   );
 }`;
@@ -519,7 +538,8 @@ function Docs({ page, config }: { page: number; config: FlowConfig }) {
             在组件页调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
           </p>
           <p>
-            右上角调色盘可切换主题、强调色和侧栏模式。复制示例会带上当前主题和物理参数。
+            顶部「材质」可切换控件表面，调色盘可切换主题、强调色和侧栏模式。复制示例会带上当前材质、主题和物理参数。
+            在容器上设置 data-flow-material，子区域可以单独覆盖。
             已有品牌色的项目可以去掉 themeStyle 外层，使用 --flow-accent、--flow-surface、
             --flow-border、--flow-soft 适配。排序列表按等高行设计，由调用方保存最终顺序。
           </p>
@@ -540,7 +560,7 @@ function App() {
   useEffect(() => {
     try { localStorage.setItem("flowkit.sidebar", mode); } catch { /* session only */ }
   }, [mode]);
-  const [{ config, theme, effect }, set] = useState(initial);
+  const [{ config, theme, effect, material }, set] = useState(initial);
   const { dark } = theme;
   function paint(next: FlowTheme, event?: React.MouseEvent) {
     const point = event?.detail ? { x: event.clientX, y: event.clientY } : undefined;
@@ -557,14 +577,14 @@ function App() {
   const active = doc >= 0 ? docs[0].id : route.channel.home;
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify({ config, ...theme, effect }));
+      localStorage.setItem(key, JSON.stringify({ config, ...theme, effect, material }));
     } catch {
       /* session only */
     }
-  }, [config, theme, effect]);
+  }, [config, theme, effect, material]);
   return (
     <FlowProvider config={config}>
-    <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette}>
+    <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette} data-flow-material={material}>
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
@@ -583,6 +603,7 @@ function App() {
             </FlowButton>
           ))}
         </nav>
+        <MaterialPicker value={material} change={material => set(prev => ({ ...prev, material }))} />
         <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
         <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
@@ -610,6 +631,7 @@ function App() {
           mode={mode} setMode={setMode}
           config={config}
           theme={theme}
+          material={material}
         />}
     </div>
     </FlowProvider>

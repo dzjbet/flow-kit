@@ -28,6 +28,12 @@ Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList 
 
 Use the palette button for eight color schemes, a custom accent, transition choices and desktop sidebar modes. Apply `themeStyle({ palette: "forest", dark: true })` to a container to scope colors. Add `adaptive: false` to the motion config for uniform springs. Try the dashboard, icon morphs and skeleton loading in the feedback section.
 
+### Materials
+
+Use **材质** in the lab header to compare `solid` (default), `glass`, `ceramic`, `metal` and `matte`. The lab remembers the selection and includes it in copied examples. In your app, load `@flow-kit/react/style.css` and set `data-flow-material={material}` on an existing container. Change the attribute in place to preserve component state. A nested `data-flow-material="solid"` restores the default locally. Portals outside the container need the attribute on their mount point too.
+
+Import `materials` and `type FlowMaterial` from `@flow-kit/react` for your own picker. Each entry is `[id, Chinese label, English label]`. Persistence is up to the host. See the [working example](README.md#切换控件材质).
+
 Try [text input](http://127.0.0.1:4319/#input) and [sortable table](http://127.0.0.1:4319/#basic-table). Table sorting uses the column comparator, selection uses stable IDs, and filtering belongs to the host. Other examples include card expansion, nested sorting, docking panels, split panes, swipe actions and shared-element transitions.
 
 Copy the whole `skills/flow-interaction` directory into a project's `.opencode/skills/` or add the absolute path to the repository's `skills` directory to the OpenCode `skills` array. Invoke `@flow-interaction`. No Node runtime is needed for the skill.

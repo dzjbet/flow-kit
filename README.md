@@ -15,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-打开 http://127.0.0.1:4319/ 。右上角「动效调节」位于主题设置左侧，主题和物理参数保存在当前浏览器。切换组件或点击「重置」还原示例，调节面板内的复位按钮仅重置手感。
+打开 http://127.0.0.1:4319/ 。顶部「材质」「动效调节」和主题设置相互独立，选择保存在当前浏览器。切换组件或点击「重置」还原示例，调节面板内的复位按钮仅重置手感。
 
 ### 四个频道
 
@@ -92,6 +92,36 @@ npm run dev
 `palettes`、`themeStyle` 从组件包导出；颜色只作用于容器后代，不写全局偏好。已有品牌可继续仅使用 CSS 变量。
 整页换肤时，在点击回调中调用 `changeTheme(() => setTheme(next), "reveal", { x: e.clientX, y: e.clientY })`。
 可选 `fade` 或 `instant`。连续切换以最后一次为准，减少动态或缺少视图过渡时直接应用。实时取色用即时模式。
+
+### 切换控件材质
+
+在[实验室](http://127.0.0.1:4319/#press)顶部点「材质」可连续比较 `solid` 柔和实体（默认）、`glass` 液态玻璃、`ceramic` 陶瓷、`metal` 缎面金属和 `matte` 哑光。「代码」页会带上当前选择。
+
+在宿主已有的 `FlowProvider` 内，给应用根容器设置 `data-flow-material="ceramic"` 即可。最近的容器优先，局部用 `solid` 恢复默认。动态切换示例：
+
+```tsx
+import { useState } from "react";
+import { FlowButton, FlowSelect, materials, type FlowMaterial } from "@flow-kit/react";
+import "@flow-kit/react/style.css";
+
+function MaterialDemo() {
+  const [material, setMaterial] = useState<FlowMaterial>("solid");
+  return (
+    <section data-flow-material={material}>
+      <FlowSelect label="材质" floating="reveal"
+        items={materials.map(([, label]) => label)}
+        value={materials.findIndex(([id]) => id === material)}
+        onChange={i => setMaterial(materials[i][0])} />
+      <FlowButton>当前材质</FlowButton>
+      <div data-flow-material="solid"><FlowButton>默认材质</FlowButton></div>
+    </section>
+  );
+}
+```
+
+`materials` 每项依次为标识、中文名、英文名。材质随 DOM 继承，挂到容器外的浮层需在其挂载点同步设置属性。宿主自行决定是否保存用户偏好。无需修改 `FlowProvider` 或按材质更换组件 `key`。
+
+### 本地安装
 
 React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布到 npm。
 

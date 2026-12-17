@@ -152,7 +152,26 @@ h1 code {
   background: var(--accent);
   border-radius: 3px 3px 0 0;
 }
-.tuning { margin-left: auto }
+.materials { margin-left: auto }
+.materials .sample {
+  display: block;
+  width: 32px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--fk-sheen), color-mix(in srgb, var(--accent) var(--fk-opacity), transparent);
+  box-shadow: var(--fk-raised);
+}
+.top .materials .fk-dialog-trigger span {
+  display: flex; gap: 7px; width: auto; padding: 0 8px; align-items: center; white-space: nowrap; font-size: 13px;
+}
+.materials .fk-dialog-trigger .sample { width: 18px; height: 18px; border-radius: 50% }
+.materials .fk-panel { width: 260px; padding: 12px }
+.materials strong { display: block; padding: 4px 10px; font-size: 14px }
+.top .materials .fk-selector { background: none; font-size: 14px; margin-top: 6px }
+.top .materials .fk-selector button { min-height: 46px; padding: 0 10px }
+.material-option { display: flex; align-items: center; gap: 9px; width: 100% }
+.material-option small { color: var(--muted); font-weight: 400 }
+.material-option svg { margin-left: auto }
 .top .fk-dialog-trigger { padding: 0; background: none }
 .top .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
 .top .fk-dialog-trigger svg { width: 19px }
@@ -166,7 +185,7 @@ h1 code {
 .top .fk-selector { margin-top: 12px; background: var(--tile); border-radius: 10px; font-size: 12px }
 .top .fk-selector button { min-height: 38px }
 .top .fk-selector:not(:has([aria-pressed=true])) .fk-selection { visibility: hidden }
-.top .fk-selector .fk-selection { box-shadow: inset 0 0 0 1px var(--accent) }
+.top .fk-selector .fk-selection::before { outline: 1px solid var(--accent); outline-offset: -1px }
 .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px }
 .swatches button { border-radius: 10px; border: 1px solid var(--line) }
 .swatches .fk-button .fk-button-face { justify-content: start; color: inherit; padding: 9px }
@@ -351,9 +370,8 @@ h1 code {
 .compare-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
 .compare-tools > :last-child { margin-left: auto }
 .compare-tools > b { margin-left: auto }
-.compare-tools .fk-selector { width: 162px; background: var(--tile); border-radius: 10px; font-size: 12px }
+.compare-tools .fk-selector { --fk-selection-fill: var(--paper); width: 162px; background: var(--tile); border-radius: 10px; font-size: 12px }
 .compare-tools .fk-selector button { min-height: 34px }
-.compare-tools .fk-selection { background: var(--paper); box-shadow: 0 2px 6px #13132a15 }
 .compare-lanes { display: flex; gap: 6px }
 .compare-lanes > div {
   min-width: 0; flex: 1; display: grid; gap: 8px; padding: 14px 8px;
@@ -900,7 +918,7 @@ pre {
     padding: 24px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .top {
     gap: 12px;
   }
@@ -911,8 +929,17 @@ pre {
     padding-left: 12px;
   }
 }
-@media (min-width: 741px) and (max-width: 810px), (max-width: 379px) {
+@media (min-width: 741px) and (max-width: 900px), (max-width: 460px) {
   .top a { display: none }
+}
+@media (min-width: 741px) and (max-width: 840px) {
+  .brand { margin-right: 0 }
+  .brand small { display: none }
+}
+@media (max-width: 379px) {
+  .top { column-gap: 5px }
+  .top .materials .fk-dialog-trigger span { padding: 0 3px }
+  .brand img { display: none }
 }
 @media (max-width: 740px) {
   .brand { margin-right: 0; gap: 6px }

@@ -20,6 +20,7 @@
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。
 组件默认按用途调校基础参数，`adaptive: false` 可统一；不要将 `componentPhysics` 的输出再次传入基础配置。
+材质通过现有容器的 `data-flow-material` 切换，可嵌套覆盖。使用包导出的 `materials` 和 `FlowMaterial`，默认 `solid`，可选 `glass`、`ceramic`、`metal`、`matte`。沿用当前主题、弹簧与组件实例。
 使用宿主品牌或局部 `themeStyle`，强调色与错误、成功等状态颜色分开。仅主动切换整页外观时使用
 `changeTheme`。数据密集界面优先 `FlowSidebar` 的 `overlay` 模式，避免临时预览推动表格。
 
