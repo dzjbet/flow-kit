@@ -343,6 +343,12 @@ function Tuner({
 }
 
 const views = ["preview", "comparison", "code"] as const;
+const previewWidths = [
+  { label: "自适应", width: "100%" },
+  { label: "手机 390", width: "390px" },
+  { label: "平板 768", width: "768px" },
+  { label: "桌面 1280", width: "1280px" },
+];
 function Laboratory({
   route,
   config,
@@ -368,12 +374,25 @@ function Laboratory({
   const catalog = useRef<HTMLElement>(null);
   const [view, setView] = useState<typeof views[number]>("preview");
   const [immersive, setImmersive] = useState(false);
+  const [widthIndex, setWidthIndex] = useState(0);
+  const canvas = useRef<HTMLDivElement>(null);
   const immersiveLabel = immersive ? "退出沉浸预览" : "沉浸预览";
   const reduced = useReducedMotion();
   const previousScroll = useRef(0);
   useLayoutEffect(() => {
     if (!immersive) return;
     window.scrollTo(0, 0);
+    // Keep the example in sight during resizing, then let the user pan freely.
+    const surface = canvas.current!;
+    const frame = surface.parentElement!;
+    let overflow = 0;
+    const resize = new ResizeObserver(() => {
+      const next = Math.max(0, surface.offsetWidth - frame.clientWidth);
+      if (next !== overflow) frame.scrollLeft = next / 2;
+      overflow = next;
+    });
+    resize.observe(surface);
+    resize.observe(frame);
     const exit = () => setImmersive(false);
     function escape(e: KeyboardEvent) {
       if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.repeat) return;
@@ -384,6 +403,7 @@ function Laboratory({
     window.addEventListener("keydown", escape);
     window.addEventListener("hashchange", exit);
     return () => {
+      resize.disconnect();
       window.removeEventListener("keydown", escape);
       window.removeEventListener("hashchange", exit);
       window.scrollTo(0, previousScroll.current);
@@ -493,7 +513,11 @@ export default function Demo() {
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
           <section className="panel stage">
             <header>
-              {immersive ? <strong>{demo.api}</strong> : <FlowSelector label="示例视图" indicator="stretch" value={views.indexOf(view)}
+              {immersive ? <>
+                <strong>{demo.api}</strong>
+                <FlowSelector label="预览宽度" indicator="stretch" value={widthIndex} onChange={setWidthIndex}
+                  items={previewWidths.map(option => option.label)} />
+              </> : <FlowSelector label="示例视图" indicator="stretch" value={views.indexOf(view)}
                 items={[<><Eye />预览</>, <><Waves />手感对比</>, <><CodeXml />代码</>]}
                 onChange={i => setView(views[i])} />}
               {code ? (
@@ -517,11 +541,13 @@ export default function Demo() {
                 {immersive ? <Minimize2 /> : <Maximize2 />}
               </FlowButton>}
             </header>
-            <motion.div className="canvas" hidden={view !== "preview"}
-              layout={reduced ? false : "position"} layoutDependency={immersive}
-              transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
-              <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
-            </motion.div>
+            <div className="preview-frame" hidden={view !== "preview"}>
+              <motion.div ref={canvas} className="canvas" style={{ width: immersive ? previewWidths[widthIndex].width : undefined }}
+                layout={reduced ? false : "position"} layoutDependency={immersive}
+                transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
+                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
+              </motion.div>
+            </div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
               <pre>
                 <code>{source}</code>

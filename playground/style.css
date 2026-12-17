@@ -352,6 +352,35 @@ h1 code {
   background: var(--paper);
 }
 .stage > header > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.preview-frame { display: contents }
+.workspace[data-immersive=true] .stage > header .fk-selector { flex-basis: 380px }
+.workspace[data-immersive=true] .preview-frame {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--tile);
+}
+.workspace[data-immersive=true] .canvas {
+  flex: none;
+  margin-inline: auto;
+  box-shadow: 0 0 0 1px var(--line);
+  container: preview / inline-size;
+}
+@container preview (max-width: 420px) {
+  .split-demo .cover { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace[data-immersive=true] .canvas { transition: width 260ms cubic-bezier(.22,.8,.25,1) }
+}
+@media (max-width: 640px) {
+  .workspace[data-immersive=true] .stage > header > strong { display: none }
+  .workspace[data-immersive=true] .stage > header .fk-selector button {
+    white-space: normal;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+}
 .stage header :is(.copy, .restart),
 .tuner h2 button {
   margin-left: auto;

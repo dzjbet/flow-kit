@@ -502,6 +502,22 @@ test("immersive preview preserves the draft, toolbar focus and reading position"
   await expect(input).toHaveValue("未完成的歌单");
 });
 
+test("preview widths preserve edits and scroll inside the frame on smaller screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#input");
+  const field = page.getByRole("textbox");
+  await field.fill("保留草稿");
+  await page.getByRole("button", { name: "沉浸预览", exact: true }).click();
+  for (const [label, width] of [["手机 390", 390], ["平板 768", 768], ["桌面 1280", 1280], ["自适应", 320]] as const) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(page.locator(".canvas")).toHaveCSS("width", `${width}px`);
+    await expect.poll(() => page.locator(".preview-frame").evaluate(el => el.scrollLeft)).toBe((width - 320) / 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await expect(field).toHaveValue("保留草稿");
+  }
+});
+
 test("component search previews without navigating and opens alternate demos across channels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#dock");
