@@ -250,6 +250,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-floating > button:first-child:active { cursor: grabbing }
 .fk-tree { position: relative; isolation: isolate }
+.fk-tree-stem, .fk-tree-twig {
+  position: absolute; pointer-events: none; background: color-mix(in srgb, var(--flow-accent, #6850ed) 30%, transparent);
+}
+.fk-tree-stem { width: 1px }
+.fk-tree-twig { height: 1px; width: 10px; top: 50% }
 .fk-branch {
   position: relative;
   box-sizing: border-box;
@@ -257,8 +262,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   gap: 8px;
   align-items: center;
   border-radius: 10px;
-  background: var(--flow-surface, white);
 }
+.fk-branch[data-lifted=true], .fk-branch:has(button:active) { background: var(--flow-surface, white) }
 .fk-branch[data-target=true] { background: var(--flow-soft, #f1efff) }
 .fk-branch[data-lifted=true] { box-shadow: 0 6px 16px #1416381f; outline: 1px solid var(--flow-border, #dedee9) }
 .fk-branch > span:last-of-type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
@@ -268,8 +273,15 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   opacity: 1; padding-right: 10px; color: var(--flow-accent, #6850ed);
 }
-.fk-branch .fk-branch-toggle { width: 28px; cursor: pointer; touch-action: auto; color: var(--flow-accent, #6850ed) }
+.fk-branch .fk-branch-toggle {
+  width: 28px; cursor: pointer; touch-action: auto; color: var(--flow-accent, #6850ed);
+  border-radius: 8px; transition: background-color .12s, transform .12s;
+}
 .fk-branch-toggle span { display: inline-block }
+.fk-branch-toggle:enabled:hover { background: var(--flow-soft, #f1efff) }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-branch-toggle:enabled:active { transform: scale(.88) }
+}
 .fk-branch button {
   border: none; background: none; cursor: grab; color: inherit;
   width: 36px; height: 42px; font-size: 18px; touch-action: none;
@@ -333,13 +345,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   position: absolute; inset: 0 0 auto; border-radius: 9px;
   background: var(--flow-soft, #f1efff); pointer-events: none;
 }
-.fk-multi-list label {
-  display: flex; gap: 9px; align-items: center; padding: 10px; border-radius: 9px;
-  cursor: pointer; position: relative; z-index: 1;
+.fk-multi-list .fk-checkbox {
+  display: grid; gap: 9px; padding: 10px; border-radius: 9px;
+  position: relative; z-index: 1;
 }
 .fk-multi-list label:has(:checked) { background: var(--flow-soft, #f1efff) }
-.fk-multi-list input { width: 16px; height: 16px; margin: 0; accent-color: var(--flow-accent, #6850ed) }
-.fk-multi-list label:has(:disabled), .fk-multi-trigger:disabled, .fk-multi-tools button:disabled,
+.fk-multi-list .fk-checkbox :is(input, svg) { width: 16px; height: 16px; margin: 0 }
+.fk-multi-trigger:disabled, .fk-multi-tools button:disabled,
 .fk-filters button:disabled, .fk-pagination button:disabled, .fk-select > button:disabled,
 .fk-options [aria-disabled=true], .fk-context button:disabled, .fk-command [aria-disabled=true],
 .fk-number:has(input:disabled), .fk-number:not(:has(input:disabled)) button:disabled,
@@ -412,25 +424,32 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-table-sort:active, .fk-detail-toggle button:active { transform: scale(.95) }
 .fk-table :is(button, input):focus-visible { outline: 2px solid var(--fk-color); outline-offset: 1px }
 .fk-table-sort svg { display: block }
-.fk-table .fk-table-check {
-  appearance: none; display: inline-grid; place-items: center; box-sizing: border-box;
-  width: 17px; height: 17px; margin: 2px; vertical-align: middle; cursor: pointer;
-  border: 1.5px solid color-mix(in srgb, currentColor 36%, var(--fk-paper)); border-radius: 5px;
-  background: var(--fk-paper); color: inherit; transition: background-color .13s, border-color .13s, transform .13s;
+.fk-checkbox {
+  display: inline-grid; grid-template-columns: max-content; align-items: center; vertical-align: middle; column-gap: 8px;
+  cursor: pointer; user-select: none; --fk-check: var(--flow-accent, #6850ed);
 }
-.fk-table-check:enabled:hover { border-color: var(--fk-color) }
-.fk-table-check:disabled { cursor: not-allowed; opacity: .55 }
-.fk-table-check:enabled:active { transform: scale(.88) }
-.fk-table .fk-table-check:is(:checked, :indeterminate) { background: var(--fk-color); border-color: var(--fk-color) }
-.fk-table-check::before {
-  content: ""; width: 8px; height: 4px; border: solid white; border-width: 0 0 2px 2px;
-  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .17s cubic-bezier(.2,.8,.35,1.5);
+.fk-checkbox[data-disabled=true] { opacity: .55; cursor: not-allowed }
+.fk-checkbox > span { grid-column: 2; grid-row: 1 }
+.fk-checkbox input, .fk-checkbox svg {
+  grid-area: 1 / 1; width: 18px; height: 18px; margin: 2px;
+  transition: background-color .13s, border-color .13s, transform .16s cubic-bezier(.2,.8,.35,1.5);
 }
-.fk-table-check:checked::before { transform: translateY(-1px) rotate(-45deg) scale(1) }
-.fk-table-check:indeterminate::before { height: 0; border-left: 0; transform: none }
+.fk-checkbox input {
+  appearance: none; box-sizing: border-box; cursor: inherit; color: inherit;
+  border: 1.5px solid color-mix(in srgb, currentColor 36%, var(--flow-surface, white)); border-radius: 5px;
+  background: var(--flow-surface, white);
+}
+.fk-checkbox svg { pointer-events: none; color: white }
+.fk-checkbox input:focus-visible { outline: 2px solid var(--fk-check); outline-offset: 2px }
+.fk-checkbox:hover input:enabled { border-color: var(--fk-check) }
+.fk-checkbox:active:not([data-disabled=true]) :is(input, svg) { transform: scale(.86) }
+.fk-checkbox input:is(:checked, :indeterminate) { background: var(--fk-check); border-color: var(--fk-check) }
+@media (prefers-reduced-motion: reduce) {
+  .fk-checkbox :is(input, svg) { transition: none; transform: none !important }
+}
 @media (forced-colors: active) {
-  .fk-table .fk-table-check { appearance: auto }
-  .fk-table-check::before { content: none }
+  .fk-checkbox input { appearance: auto }
+  .fk-checkbox svg { display: none }
 }
 .fk-table [data-number=true] { text-align: right; font-variant-numeric: tabular-nums }
 .fk-row-preview {
@@ -709,10 +728,22 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-context > .fk-menu-highlight { inset-inline: 6px; border-radius: 11px }
 .fk-tip-anchor { display: inline-flex; vertical-align: middle }
-.fk-tooltip {
+.fk-tip-measure, .fk-tooltip {
   width: max-content; max-width: min(260px, 100vw - 16px);
-  background: #23232e; color: white; padding: 8px 12px;
-  font-size: 13px; line-height: 1.5; border-radius: 10px;
+  font-size: 13px; line-height: 1.5; box-sizing: border-box;
+}
+.fk-popover.fk-tip-measure {
+  background: transparent; box-shadow: none; overflow: visible; padding: 8px 12px; pointer-events: none;
+}
+.fk-tip-measure::before { content: attr(data-text); visibility: hidden }
+.fk-tooltip {
+  position: fixed; top: 0; left: 0; pointer-events: auto; border-radius: 10px;
+  background: #23232e; color: white; box-shadow: 0 8px 22px #17153324;
+}
+.fk-tooltip i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; background: inherit }
+.fk-tooltip span {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  box-sizing: border-box; padding: 8px 12px; pointer-events: none;
 }
 .fk-toasts { position: relative; isolation: isolate; display: grid; gap: 10px }
 .fk-toasts > .fk-toast:has(.fk-toast-content[inert]) { z-index: 0 !important; pointer-events: none }

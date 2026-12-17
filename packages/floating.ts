@@ -2,9 +2,11 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 
 export type Point = { x: number; y: number };
+export type FloatingBox = { left: number; top: number; width: number; height: number; above: boolean; arrow: number };
 
 /** Manual popovers keep the host's theme while escaping clipping ancestors. */
-export function useFloating(anchor: RefObject<HTMLElement | null>, placement: "top" | "bottom" | Point) {
+export function useFloating(anchor: RefObject<HTMLElement | null>, placement: "top" | "bottom" | Point,
+  onPlace?: (box: FloatingBox) => void) {
   const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = panel.current!;
@@ -21,9 +23,11 @@ export function useFloating(anchor: RefObject<HTMLElement | null>, placement: "t
       const up = placement === "top" ? above >= height + 8 || above > innerHeight - below
         : below + height > innerHeight - 8 && above > innerHeight - below;
       const left = Math.max(8, Math.min(innerWidth - width - 8, x));
+      const top = Math.max(8, Math.min(innerHeight - height - 8, up ? above - height : below));
       node.style.left = `${left}px`;
-      node.style.top = `${Math.max(8, Math.min(innerHeight - height - 8, up ? above - height : below))}px`;
+      node.style.top = `${top}px`;
       node.style.transformOrigin = `${point ? placement.x - left : width / 2}px ${up ? "bottom" : "top"}`;
+      onPlace?.({ left, top, width, height, above: up, arrow: Math.max(12, Math.min(width - 12, box.left + box.width / 2 - left)) });
     };
     place();
     const observer = new ResizeObserver(place);
@@ -37,6 +41,6 @@ export function useFloating(anchor: RefObject<HTMLElement | null>, placement: "t
       window.removeEventListener("scroll", place, true);
       if (node.isConnected) node.hidePopover?.();
     };
-  }, [anchor, placement]);
+  }, [anchor, placement, onPlace]);
   return panel;
 }

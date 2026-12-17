@@ -4,6 +4,7 @@ import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTran
 import { useFlow } from "./provider.js";
 import { changeSubset, toggleChoice, type Choices } from "./filters.js";
 import { useFloating } from "./floating.js";
+import { FlowCheckbox } from "./checkbox.js";
 
 function Options({ anchor, id, options, value, label, onChange, close }: Choices & {
   anchor: RefObject<HTMLButtonElement | null>;
@@ -45,7 +46,8 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
     if (reduced || first.current) {
       highlight.jump(top);
       height.jump(size);
-      drift.jump(0);
+      // The first pointer move has already supplied its in-row offset.
+      if (reduced) drift.jump(0);
       first.current = false;
     } else {
       animate(highlight, top, transition);
@@ -98,19 +100,17 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
       if (!reduced) animate(drift, 0, transition);
     }}>
       <motion.div className="fk-multi-highlight" aria-hidden initial={false} style={{ y, height }} />
-      {visible.map(option => <label key={option.id} ref={active === option.id ? activeRow : null}
+      {visible.map(option => <FlowCheckbox key={option.id} ref={active === option.id ? activeRow : null}
+        label={option.label} disabled={option.disabled} checked={selected.has(option.id)}
+        onFocus={() => { setActive(option.id); drift.jump(0); }}
+        onChange={() => onChange(toggleChoice(value, option.id))}
         onPointerMove={e => {
           if (e.pointerType !== "mouse" || option.disabled) return;
           setActive(option.id);
           if (reduced) return;
           const box = e.currentTarget.getBoundingClientRect();
           drift.jump((e.clientY - box.top - box.height / 2) * .2);
-        }}>
-        <input type="checkbox" disabled={option.disabled} checked={selected.has(option.id)}
-          onFocus={() => { setActive(option.id); drift.jump(0); }}
-          onChange={() => onChange(toggleChoice(value, option.id))} />
-        {option.label}
-      </label>)}
+        }} />)}
       {!visible.length && <small>没有匹配项</small>}
     </div>
   </motion.div>;

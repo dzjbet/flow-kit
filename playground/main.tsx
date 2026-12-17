@@ -61,7 +61,7 @@ function entry(id: string, alternate?: string, primary = "基础") {
 const channels = [
   { name: "基础组件", home: "sort", groups: [
     { title: "基础控件", items: [
-      entry("press"), entry("input", "search"), entry("switch"), entry("nav", "tabs", "纵向导航"),
+      entry("press"), entry("input", "search"), entry("switch"), entry("checkbox"), entry("nav", "tabs", "纵向导航"),
       entry("select", "multi", "单选"), entry("number"), entry("slider"), entry("range"), entry("wheel"),
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("skeleton")] },

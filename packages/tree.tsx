@@ -1,23 +1,33 @@
 "use client";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFlow } from "./provider.js";
 
 export type TreeItem = { id: string; label: string; children?: TreeItem[] };
-type Entry = { item: TreeItem; depth: number; parent: TreeItem | null; index: number };
+type Entry = { item: TreeItem; depth: number; parent: TreeItem | null; index: number; span: number };
 type Target = { parent: TreeItem | null; index: number };
 const pitch = 50;
 
 function flatten(items: TreeItem[], collapsed: Set<string>) {
   const rows: Entry[] = [];
   function visit(nodes: TreeItem[], parent: TreeItem | null, depth: number) {
+    let last = rows.length;
     nodes.forEach((item, index) => {
-      rows.push({ item, parent, depth, index });
-      if (item.children && !collapsed.has(item.id)) visit(item.children, item, depth + 1);
+      const start = last = rows.length;
+      const entry = { item, parent, depth, index, span: 0 };
+      rows.push(entry);
+      if (item.children?.length && !collapsed.has(item.id))
+        entry.span = visit(item.children, item, depth + 1) - start;
     });
+    return last;
   }
   visit(items, null, 0);
   return rows;
+}
+
+function Branch(props: ComponentProps<typeof motion.div>) {
+  const present = useIsPresent();
+  return <motion.div {...props} inert={!present} aria-hidden={!present} />;
 }
 
 export function SortableTree({ items, onChange, collapse, magnetic = false }: {
@@ -140,10 +150,12 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   const destination = active?.destination;
   const level = destination?.parent ? rows.find(r => r.item === destination.parent)!.depth + 1 : 0;
   const tactile = magnetic && !reduced;
-  return <div className="fk-tree" ref={root} role="list">
+  return <motion.div className="fk-tree" ref={root} role="list" initial={false}
+    animate={{ height: rows.length * pitch }} transition={active ? { duration: 0 } : transition}>
     <span role="status" className="fk-sr">{message}</span>
     {active?.destination && <motion.div className="fk-tree-line" initial={false} transition={tactile ? transition : { duration: 0 }}
       animate={{ left: magnetic ? level * 18 : 0, top: active.slot * pitch }} />}
+    <AnimatePresence initial={false} mode="popLayout">
     {rows.map((row, i) => {
       const { item, depth, parent, index } = row;
       const held = active && source === i;
@@ -153,17 +165,25 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
       const gap = active?.destination && !reduced ? (i < active.slot ? -1 : 1) *
         (magnetic ? Math.max(0, 13 - 6 * Math.abs(i + .5 - active.slot)) : 4) : 0;
       const lifted = moving && tactile;
-      return <motion.div key={item.id} role="listitem" layout={reduced ? false : "position"}
+      return <Branch key={item.id} role="listitem" layout={reduced ? false : "position"}
         className="fk-branch" data-target={destination?.parent === item} data-lifted={!!lifted}
         style={{ paddingLeft: depth * 18, height: pitch, zIndex: moving ? 2 : 0,
           originX: lifted ? active.anchor : .5, originY: lifted ? .5 + source - i : .5 }}
-        initial={false} animate={{
+        initial={reduced || active ? false : { y: -14, opacity: 0 }}
+        exit={{ opacity: 0, y: reduced ? 0 : -12, transition: { duration: reduced ? 0 : .14 } }}
+        animate={{
           y: moving ? active.offset + active.shift : gap,
           x: lifted && destination ? (level - rows[source].depth) * 18 : 0,
           rotate: lifted ? (.5 - active.anchor) * 2.4 : 0,
           scale: lifted ? 1.02 : 1, opacity: moving ? magnetic ? .92 : .78 : 1,
         }}
         transition={moving ? { ...transition, y: { duration: 0 }, layout: { duration: 0 } } : transition}>
+        {item.children && <motion.i aria-hidden className="fk-tree-stem"
+          style={{ left: depth * 18 + 10, top: pitch - 5 }}
+          initial={false} animate={{ height: row.span ? (row.span - .5) * pitch + 5 : 0, opacity: active ? 0 : 1 }}
+          transition={transition} />}
+        {!!depth && <motion.i aria-hidden className="fk-tree-twig" style={{ left: depth * 18 - 8 }}
+          initial={false} animate={{ opacity: active ? 0 : 1 }} transition={transition} />}
         <button type="button" aria-label={`移动 ${item.label}`}
           onPointerDown={e => {
             if (!e.isPrimary || e.button !== 0 || active) return;
@@ -214,7 +234,8 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
         {held && magnetic && destination
           ? <small className="fk-tree-drop" aria-hidden>→ {destination.parent?.label ?? "根目录"}</small>
           : collapse && item.children && <small aria-hidden>{item.children.length}</small>}
-      </motion.div>;
+      </Branch>;
     })}
-  </div>;
+    </AnimatePresence>
+  </motion.div>;
 }

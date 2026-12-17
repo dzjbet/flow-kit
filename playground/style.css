@@ -534,7 +534,7 @@ h1 code {
 .icon-demo { display: flex; gap: 10px }
 .icon-demo button { flex: 1 }
 .icon-demo .fk-button-face { flex-direction: column; gap: 12px; padding: 20px 0; border-radius: 16px; font-size: 13px }
-.tree-demo .fk-tree { min-height: 300px }
+.tree-demo { min-height: 350px }
 .split-demo { width: min(100%, 520px); font-size: 14px }
 .split-demo .fk-split { border: 1px solid var(--line) }
 .split-demo .fk-split > div:last-child { overflow: hidden }

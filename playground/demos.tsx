@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Reminders } from "./checkbox";
+import checkboxSource from "./checkbox.tsx?raw";
 import {
   ArrowDownUp,
   AudioLines,
@@ -28,6 +30,7 @@ import {
   FlowButton,
   FlowInput,
   FlowTooltip,
+  FlowTooltipGroup,
   FlowContextMenu,
   FlowDisclosure,
   FlowSelector,
@@ -412,19 +415,28 @@ function Tips() {
   return <div className="demo-card">
     <h3>快捷工具</h3>
     <div className="tip-tools">
+      <FlowTooltipGroup>
       {[Bell, Cloud, Radio].map((Icon, i) => {
         const name = ["新歌提醒", "云端同步", "电台模式"][i];
-        return <FlowTooltip key={name} placement={i === 1 ? "bottom" : "top"}
-          text={`${on[i] ? "关闭" : "开启"}${name}`}>
+        return <FlowTooltip key={name}
+          text={`${on[i] ? "关闭" : "开启"}${name}${i === 2 ? " · 连续播放相似歌曲" : ""}`}>
           <FlowButton variant="secondary" aria-label={name} aria-pressed={on[i]}
             onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}><Icon /></FlowButton>
         </FlowTooltip>;
       })}
+      </FlowTooltipGroup>
     </div>
   </div>;
 }
 
 export const demos = [
+  {
+    id: "checkbox", name: "复选框", api: "FlowCheckbox", icon: Check, example: Reminders,
+    detail: "选择部分提醒时，全选框显示短横线。勾选所有可选项，短横线变为对勾。",
+    hint: "点文字或方框切换 · Tab 聚焦 · 空格勾选 · 必选项不参与全选",
+    component: checkboxSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: "return <Reminders />;",
+  },
   {
     id: "sort",
     name: "拖拽排序",
@@ -571,12 +583,16 @@ export const demos = [
   },
   {
     id: "tooltip", name: "气泡提示", api: "FlowTooltip", icon: Bell, example: Tips,
-    detail: "短暂停留后出现，快速划过不打扰。键盘聚焦立即显示，靠近边缘自动换边。",
+    detail: "首次停留后出现，同组工具共用一个气泡。来回划过图标，观察气泡和箭头如何跟随，宽度随文字变化。",
     hint: "悬停图标 · Tab 切换 · Esc 隐藏 · 点击切换工具状态",
-    code: `const [on, set] = useState(false);
-  return <FlowTooltip text={on ? "关闭提醒" : "开启提醒"} delay={320}>
-    <FlowButton variant="secondary" aria-pressed={on} onClick={() => set(!on)}>新歌提醒</FlowButton>
-  </FlowTooltip>;`,
+    code: `const [on, set] = useState([false, false, false]);
+  return <FlowTooltipGroup>
+    {["新歌提醒", "云端同步", "电台模式"].map((name, i) =>
+      <FlowTooltip key={name} text={\`\${on[i] ? "关闭" : "开启"}\${name}\${i === 2 ? " · 连续播放相似歌曲" : ""}\`}>
+        <FlowButton variant="secondary" aria-pressed={on[i]}
+          onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}>{name}</FlowButton>
+      </FlowTooltip>)}
+  </FlowTooltipGroup>;`,
   },
   {
     id: "context", name: "右键菜单", api: "FlowContextMenu", icon: MousePointerClick, example: TrackMenu,

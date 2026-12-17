@@ -136,3 +136,19 @@ test("a busy button retains width and accessible name and blocks activation", as
   await action.press("Enter");
   await expect(page.getByRole("button", { name: "已收藏" })).toBeVisible();
 });
+test("mixed checkbox selects only eligible reminders and supports keyboard reversal", async ({ page }) => {
+  await page.goto("/#checkbox");
+  const all = page.getByRole("checkbox", { name: "全部提醒" });
+  const required = page.getByRole("checkbox", { name: /系统通知/ });
+  await expect(all).toBeChecked({ indeterminate: true });
+  await all.press("Space");
+  await expect(all).toBeChecked();
+  await expect(page.locator(".fk-checkbox input:enabled:checked")).toHaveCount(4);
+  await page.getByText("歌单更新", { exact: true }).click();
+  await expect(all).toBeChecked({ indeterminate: true });
+  await all.click();
+  await all.click();
+  await expect(page.locator(".fk-checkbox input:enabled:checked")).toHaveCount(0);
+  await expect(required).toBeDisabled();
+  await expect(required).toBeChecked();
+});

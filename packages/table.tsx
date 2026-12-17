@@ -2,6 +2,7 @@
 import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { useTableColumns } from "./table-columns.js";
+import { FlowCheckbox } from "./checkbox.js";
 import { useFlow } from "./provider.js";
 import { FlowPagination, pageWindow, type Pagination } from "./pagination.js";
 import { changeSubset } from "./filters.js";
@@ -82,10 +83,10 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     <table aria-label={label} style={{ width: editor.widths.every(Boolean) ? "auto" : undefined }}>
       <thead><tr>
         {selection && <th scope="col" aria-label="选择">
-          {selection.selectAll && <input className="fk-table-check" type="checkbox" aria-label="全选本页" disabled={!eligible.length}
-            ref={el => { if (el) el.indeterminate = count > 0 && count < eligible.length; }}
+          {selection.selectAll && <FlowCheckbox hideLabel label="全选本页" disabled={!eligible.length}
+            indeterminate={count > 0 && count < eligible.length}
             checked={count > 0 && count === eligible.length}
-            onChange={e => selection.onChange(changeSubset(selection.ids, eligible, e.currentTarget.checked))} />}
+            onChange={next => selection.onChange(changeSubset(selection.ids, eligible, next))} />}
         </th>}
         {detail && <th scope="col" aria-label="详情" className="fk-detail-toggle" />}
         {columns.map((column, i) => {
@@ -135,7 +136,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
             {selection && <td>
               {track && <motion.i className="fk-row-mark" aria-hidden initial={false}
                 animate={{ scaleY: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={lead} />}
-              <input className="fk-table-check" type="checkbox" aria-label={selection.label(row)} checked={checked} disabled={selection.disabled?.(row)}
+              <FlowCheckbox hideLabel label={selection.label(row)} checked={checked} disabled={selection.disabled?.(row)}
                 onChange={() => selection.onChange(checked
                   ? selection.ids.filter(key => key !== id) : [...selection.ids, id])} />
             </td>}

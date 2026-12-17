@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FlowButton, FlowInput, FlowSelect, FlowSlider, FlowSwitch } from "../packages";
+import { FlowButton, FlowCheckbox, FlowInput, FlowSelect, FlowSlider, FlowSwitch } from "../packages";
 
 const initial = { title: "夜间收听", quality: 1, fade: 4, autoplay: true };
 const qualityIds = ["aac", "flac", "wav"];
@@ -49,10 +49,9 @@ export function Preferences() {
         marks={[0, 4, 10, 16, 20]} formatValue={n => `${n} 秒`} disabled={saving}
         value={draft.fade} onChange={fade => edit({ fade })} />
     </div>
-    <label style={{ fontSize: 13 }}>
-      <input type="checkbox" checked={fail} disabled={saving}
-        onChange={e => simulate(e.target.checked)} /> 模拟下一次保存失败
-    </label>
+    <div style={{ fontSize: 13 }}>
+      <FlowCheckbox label="模拟下一次保存失败" checked={fail} disabled={saving} onChange={simulate} />
+    </div>
     <div style={{ display: "flex", gap: 10 }}>
       <FlowButton size="small" variant="secondary" disabled={saving}
         onClick={() => { edit(initial); simulate(false); }}>重置方案</FlowButton>

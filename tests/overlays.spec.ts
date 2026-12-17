@@ -40,6 +40,40 @@ test("tooltip is described before hover, follows focus and escapes a clipping pa
   await expect(tip).toHaveText("关闭云端同步");
 });
 
+test("grouped tooltips reuse the surface through quick reversals and keep actions idle", async ({ page }) => {
+  await page.goto("/#tooltip");
+  const buttons = page.locator(".tip-tools button");
+  const tip = page.getByRole("tooltip");
+  await buttons.first().hover();
+  await expect(tip).toBeVisible();
+  const surface = await tip.elementHandle();
+  const lineCounts = tip.evaluate(node => new Promise<number[]>(resolve => {
+    const samples: number[] = [];
+    const range = document.createRange();
+    const sample = () => {
+      range.selectNodeContents(node.querySelector("span")!);
+      samples.push(range.getClientRects().length);
+      if (samples.length === 24) resolve(samples);
+      else requestAnimationFrame(sample);
+    };
+    sample();
+  }));
+  for (const i of [2, 1, 0, 1, 2]) {
+    await buttons.nth(i).hover();
+    expect(await surface!.textContent()).toContain(["新歌提醒", "云端同步", "电台模式"][i]);
+  }
+  expect(Math.max(...await lineCounts)).toBe(1);
+  await expect(tip.locator("span")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".tip-tools [aria-pressed=true]")).toHaveCount(0);
+  await expect.poll(async () => {
+    const box = (await tip.boundingBox())!;
+    const anchor = (await buttons.last().boundingBox())!;
+    return Math.abs(box.x + box.width / 2 - anchor.x - anchor.width / 2);
+  }).toBeLessThan(1);
+  await page.mouse.move(0, 0);
+  await expect(tip).toHaveCount(0);
+});
+
 test("compact stack keeps the newest card above older and departing cards", async ({ page }) => {
   await page.goto("/#toast");
   await page.getByRole("button", { name: "自动收拢" }).click();
