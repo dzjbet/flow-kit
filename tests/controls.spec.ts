@@ -100,6 +100,7 @@ test("switch drag is provisional, cancels with Escape, and releases exactly once
     await page.mouse.move(box.x + 34, box.y + 14);
     await page.mouse.down();
     await page.mouse.move(box.x + 14, box.y + 14, { steps: 5 });
+    if (cancel) await toggle.press("Enter");
     await expect(toggle).toBeChecked();
     if (cancel) await page.keyboard.press("Escape");
     await page.mouse.up();

@@ -83,13 +83,21 @@ test("project notes follow the task through a batch move", async ({ page }) => {
 test("kanban cancels across columns, drops in an empty column and returns by keyboard", async ({ page }) => {
   await page.goto("/#kanban");
   const card = page.getByRole("button", { name: "主唱" });
+  await card.evaluate(el => el.addEventListener("gotpointercapture", e => {
+    el.setAttribute("data-pointer", String((e as PointerEvent).pointerId));
+  }));
   const box = (await page.locator(".fk-board").boundingBox())!;
   for (const cancel of [true, false]) {
     await card.hover();
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * .85, box.y + 65, { steps: 6 });
     await expect(card).toHaveAccessibleDescription(/待录/);
-    if (cancel) await page.keyboard.press("Escape");
+    if (cancel) {
+      const captured = () => card.evaluate(el => el.hasPointerCapture(Number(el.getAttribute("data-pointer"))));
+      expect(await captured()).toBe(true);
+      await page.keyboard.press("Escape");
+      expect(await captured()).toBe(false);
+    }
     await page.mouse.up();
     await expect(card).toHaveAccessibleDescription(cancel ? /待录/ : /完成/);
   }

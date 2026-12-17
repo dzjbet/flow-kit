@@ -1,16 +1,8 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 
-/** One pointer owns a temporary preview. Only pointerup may request a change. */
-export function usePreview<T>(source: string, commit: (value: T) => void) {
-  const [preview, set] = useState<T | null>(null);
-  const drag = useRef<{ id: number; read: (event: PointerEvent) => T } | null>(null);
-  function cancel() {
-    drag.current = null;
-    set(null);
-  }
-  useLayoutEffect(cancel, [source]);
-  const active = preview !== null;
+// Cancellation reads the current gesture ref, never a captured preview value.
+export function useDragCancel(active: boolean, cancel: () => void) {
   useLayoutEffect(() => {
     if (!active) return;
     const escape = (e: KeyboardEvent) => {
@@ -22,16 +14,33 @@ export function usePreview<T>(source: string, commit: (value: T) => void) {
     window.addEventListener("keydown", escape, true);
     window.addEventListener("blur", cancel);
     window.addEventListener("resize", cancel);
+    document.addEventListener("visibilitychange", cancel);
     return () => {
       window.removeEventListener("keydown", escape, true);
       window.removeEventListener("blur", cancel);
       window.removeEventListener("resize", cancel);
+      document.removeEventListener("visibilitychange", cancel);
     };
   }, [active]);
+}
+
+/** One pointer owns a temporary preview. Only pointerup may request a change. */
+export function usePreview<T>(source: string, commit: (value: T) => void) {
+  const [preview, set] = useState<T | null>(null);
+  const drag = useRef<{ id: number; owner: Element; read: (event: PointerEvent) => T } | null>(null);
+  function cancel() {
+    const active = drag.current;
+    if (!active) return;
+    drag.current = null;
+    if (active.owner.hasPointerCapture(active.id)) active.owner.releasePointerCapture(active.id);
+    set(null);
+  }
+  useLayoutEffect(cancel, [source]);
+  useDragCancel(preview !== null, cancel);
   function start(e: PointerEvent, read: (event: PointerEvent) => T) {
     if (drag.current || e.button !== 0 || !e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, read };
+    drag.current = { id: e.pointerId, owner: e.currentTarget, read };
     set(read(e));
   }
   function lost(e: PointerEvent) {

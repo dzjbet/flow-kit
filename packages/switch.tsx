@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
 import { useFlow } from "./provider.js";
+import { useDragCancel } from "./preview.js";
 
 export function FlowSwitch({ checked, onChange, label, disabled, name, value = "on", draggable = false }: {
   checked: boolean;
@@ -13,21 +14,19 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
   draggable?: boolean | "elastic";
 }) {
   const { transition, reduced } = useFlow("FlowSwitch");
-  const gesture = useRef<{ id: number; start: number; moved: boolean } | null>(null);
+  const gesture = useRef<{ id: number; owner: HTMLButtonElement; start: number; moved: boolean } | null>(null);
   const [preview, show] = useState<number | null>(null);
   const skipClick = useRef(false);
   function cancel() {
-    if (!gesture.current) return;
+    const g = gesture.current;
+    if (!g) return;
     gesture.current = null;
+    if (g.owner.hasPointerCapture(g.id)) g.owner.releasePointerCapture(g.id);
     skipClick.current = true;
     show(null);
   }
-  useEffect(() => { cancel(); }, [checked, disabled, draggable]);
-  useEffect(() => {
-    if (preview === null) return;
-    window.addEventListener("blur", cancel);
-    return () => window.removeEventListener("blur", cancel);
-  }, [preview === null]);
+  useLayoutEffect(cancel, [checked, disabled, draggable]);
+  useDragCancel(preview !== null, cancel);
   const offset = (delta: number) => Math.max(0, Math.min(1, Number(checked) + delta / 20));
   const elastic = draggable === "elastic";
   const progress = preview ?? Number(checked);
@@ -44,11 +43,11 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
     <button type="button" className="fk-switch" aria-label={label} role="switch"
       aria-checked={checked} disabled={disabled} data-drag={!!draggable} data-elastic={elastic}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0 || gesture.current) return;
         skipClick.current = false;
         if (!draggable || disabled) return;
         e.currentTarget.setPointerCapture(e.pointerId);
-        gesture.current = { id: e.pointerId, start: e.clientX, moved: false };
+        gesture.current = { id: e.pointerId, owner: e.currentTarget, start: e.clientX, moved: false };
         if (elastic && !reduced) cursor.jump(Number(checked) * 20);
         show(Number(checked));
       }}
@@ -82,12 +81,9 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
       onLostPointerCapture={e => { if (gesture.current?.id === e.pointerId) cancel(); }}
       onPointerCancel={e => { if (gesture.current?.id === e.pointerId) cancel(); }}
       onBlur={cancel}
-      onKeyDown={e => {
-        if (gesture.current && e.key === "Escape") { e.stopPropagation(); cancel(); }
-      }}
       onClick={e => {
         // A drag can also generate a native click. Keyboard activation has detail 0.
-        if (e.detail && skipClick.current) return;
+        if (gesture.current || (e.detail && skipClick.current)) return;
         onChange(!checked);
       }}>
       {elastic && <motion.span className="fk-switch-fill" initial={false}
