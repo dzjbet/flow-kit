@@ -107,8 +107,21 @@ function validDate(value: string) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
 }
 
-export function FlowDatePicker({ label, value, onChange, min = "0001-01-01", max = "9999-12-31" }:
-  PickerProps & { min?: string; max?: string }) {
+type Bounds = { min?: string; max?: string };
+type RangeProps = Bounds & { label: string; value: readonly [string, string]; onChange: (dates: [string, string]) => void };
+
+export function FlowDatePicker(props: PickerProps & Bounds) {
+  return <Calendar {...props} range={false} />;
+}
+
+export function FlowDateRangePicker(props: RangeProps) {
+  return <Calendar {...props} range />;
+}
+
+function Calendar(props: (PickerProps & Bounds & { range: false }) | (RangeProps & { range: true })) {
+  const { label, min = "0001-01-01", max = "9999-12-31" } = props;
+  const [value, end] = props.range ? props.value : [props.value, props.value];
+  const [start, begin] = useState<string | null>(null);
   const [cursor, move] = useState<string | null>(null);
   const [hover, preview] = useState<number | null>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -119,8 +132,8 @@ export function FlowDatePicker({ label, value, onChange, min = "0001-01-01", max
         focus === grid.current.parentElement))
       grid.current.querySelector<HTMLButtonElement>("button[tabindex='0']")?.focus();
   }, [cursor, min, max]);
-  if (![value, min, max].every(validDate) || value < min || value > max)
-    throw new RangeError("FlowDatePicker requires YYYY-MM-DD dates with min <= value <= max.");
+  if (![value, end, min, max].every(validDate) || value < min || value > end || end > max)
+    throw new RangeError("Expected ordered YYYY-MM-DD dates within min and max.");
 
   const clamp = (date: string) => date < min ? min : date > max ? max : date;
   const active = clamp(cursor ?? value);
@@ -129,6 +142,9 @@ export function FlowDatePicker({ label, value, onChange, min = "0001-01-01", max
   const offset = (first.getUTCDay() + 6) % 7;
   const day = Number(active.slice(-2));
   const index = hover ?? offset + day - 1;
+  const target = `${month}-${String(index - offset + 1).padStart(2, "0")}`;
+  const anchor = start && clamp(start) === start ? start : null;
+  const [low, high] = anchor ? [anchor, target].sort() : [value, end];
   const last = new Date(first);
   last.setUTCMonth(last.getUTCMonth() + 1, 0);
   function navigate(days: number, months = 0) {
@@ -141,10 +157,21 @@ export function FlowDatePicker({ label, value, onChange, min = "0001-01-01", max
     move(next.getUTCFullYear() > 9999 ? max : clamp(next.toISOString().slice(0, 10)));
   }
   function toggle(open: boolean) {
+    begin(null);
     preview(null);
     move(open ? value : null);
   }
-  return <FlowPopover label={label} trigger={`${label} · ${value}`} open={cursor !== null} onChange={toggle}>
+  function choose(date: string) {
+    if (props.range) {
+      if (!anchor) { begin(date); move(date); return; }
+      const pair: [string, string] = anchor < date ? [anchor, date] : [date, anchor];
+      if (pair[0] !== value || pair[1] !== end) props.onChange(pair);
+    } else if (date !== value) props.onChange(date);
+    toggle(false);
+  }
+  const trigger = props.range ? `${label} · ${value} – ${end}` : `${label} · ${value}`;
+  return <FlowPopover label={label} trigger={trigger} open={cursor !== null} onChange={toggle}>
+    {props.range && <div className="fk-date-status" role="status">{anchor ? `起点 ${anchor} · 请选择终点` : "请选择起点"}</div>}
     <div className="fk-calendar-head">
       <FlowButton size="small" variant="ghost" aria-label="上个月" disabled={month === min.slice(0, 7)}
         onClick={() => navigate(0, -1)}>‹</FlowButton>
@@ -166,13 +193,14 @@ export function FlowDatePicker({ label, value, onChange, min = "0001-01-01", max
         animate={{ x: `${index % 7 * 100}%`, y: `${Math.floor(index / 7) * 100}%` }} />
       {Array.from({ length: last.getUTCDate() }, (_, i) => {
         const date = `${month}-${String(i + 1).padStart(2, "0")}`;
-        return <button key={i} type="button" aria-label={date} aria-pressed={date === value}
+        return <button key={i} type="button" aria-label={date} aria-pressed={date === value || date === end}
+          data-band={props.range && date >= low && date <= high} data-anchor={date === anchor}
           style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
           tabIndex={date === active ? 0 : -1} disabled={date < min || date > max}
           onPointerEnter={e => {
             if (e.pointerType === "mouse") preview(e.currentTarget.disabled ? null : offset + i);
           }}
-          onClick={() => { toggle(false); if (date !== value) onChange(date); }}>{i + 1}</button>;
+          onClick={() => choose(date)}>{i + 1}</button>;
       })}
     </div>
   </FlowPopover>;

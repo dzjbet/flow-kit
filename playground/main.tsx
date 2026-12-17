@@ -45,6 +45,7 @@ import { common } from "./common";
 import { advanced } from "./advanced";
 import { feedback } from "./feedback";
 import { workspace } from "./workspace";
+import { extensions } from "./extensions";
 import { physics } from "./physics";
 import { data } from "./data";
 import { Appearance } from "./appearance";
@@ -54,7 +55,7 @@ import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
 import "./style.css";
 
-const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace];
+const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace, ...extensions];
 function entry(id: string, alternate?: string, primary = "基础") {
   const modes = (alternate ? [id, alternate] : [id]).map(key => {
     const demo = demos.find(d => d.id === key);
@@ -69,7 +70,7 @@ const channels = [
     { title: "基础控件", items: [
       entry("press"), entry("input", "search"), entry("switch"), entry("checkbox"), entry("nav", "tabs", "纵向导航"),
       entry("select", "multi", "单选"), entry("number"), entry("slider"), entry("range"), entry("wheel"),
-      entry("date"), entry("time"), entry("color"),
+      entry("date", "date-range", "单日"), entry("time"), entry("color"),
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("skeleton")] },
     { title: "布局与交互", items: [

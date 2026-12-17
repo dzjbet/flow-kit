@@ -462,7 +462,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
       }
     }
   }
-  expect(seen.size).toBe(44);
+  expect(seen.size).toBe(45);
 });
 
 test("small screens and both themes", async ({ page }, info) => {

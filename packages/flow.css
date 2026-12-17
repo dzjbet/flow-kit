@@ -761,6 +761,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   color: var(--fk-color); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
   background: var(--fk-sheen), var(--fk-soft); box-shadow: var(--fk-raised);
 }
+.fk-date-status { text-align: center; font-size: 13px; margin-bottom: 8px }
+.fk-calendar button[data-band=true] { background-color: var(--fk-soft); color: var(--fk-color) }
+.fk-calendar button[data-anchor=true] { outline: 1px dashed var(--fk-color); outline-offset: -3px }
 .fk-calendar button:disabled { opacity: .35; cursor: default }
 .fk-calendar button:enabled:active { box-shadow: var(--fk-recessed) }
 .fk-calendar button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
