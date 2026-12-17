@@ -28,6 +28,8 @@ Try `#form` for a complete controlled form. Capture `FormData` before disabling 
 
 Explore Flow Physics: `FlowGallery` expands a grid tile in place, `FlowIsland` reveals host-owned tasks, and `FlowDock` previews tools before activation. Try horizontal stretch indicators, `FlowButton magnetic` and nested disclosures.
 
+`FlowDatePicker` (`#date`) takes `label`, `value`, `onChange` and optional inclusive `min`/`max` as YYYY-MM-DD (years 0001–9999). Arrows and Page Up/Down preview; click or Enter selects. Escape cancels.
+
 Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList magnetic` with optional `visibleRows`, and `WheelPicker kinetic`. Use `onTick` for decorative feedback only.
 
 Use the palette button for eight color schemes, a custom accent, transition choices and desktop sidebar modes. Apply `themeStyle({ palette: "forest", dark: true })` to a container to scope colors. Add `adaptive: false` to the motion config for uniform springs. Try the dashboard, icon morphs and skeleton loading in the feedback section.

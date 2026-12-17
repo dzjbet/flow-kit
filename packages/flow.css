@@ -718,6 +718,28 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-calendar-head { display: flex; align-items: center; justify-content: space-between }
+.fk-week, .fk-calendar {
+  display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+  font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.fk-week { margin: 10px 0 6px; opacity: .7; font-size: 12px }
+.fk-calendar { position: relative; grid-template-rows: repeat(6, 36px); isolation: isolate }
+.fk-calendar > span {
+  position: absolute; width: calc(100% / 7); height: 36px; border-radius: 11px;
+  background: var(--fk-soft); pointer-events: none; z-index: -1;
+}
+.fk-calendar button {
+  background: none; color: inherit; border: 0; padding: 0; border-radius: 11px;
+  font: inherit; cursor: pointer;
+}
+.fk-calendar button[aria-pressed=true] {
+  color: var(--fk-color); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+  background: var(--fk-sheen), var(--fk-soft); box-shadow: var(--fk-raised);
+}
+.fk-calendar button:disabled { opacity: .35; cursor: default }
+.fk-calendar button:enabled:active { box-shadow: var(--fk-recessed) }
+.fk-calendar button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
 .fk-command input {
   width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px;
   border: 1px solid var(--fk-edge); font: inherit; color: inherit; background: var(--fk-paper);

@@ -5,6 +5,7 @@ import {
   ArrowDownUp,
   AudioLines,
   Bell,
+  Calendar,
   Check,
   Cloud,
   Disc3,
@@ -28,6 +29,7 @@ import {
 } from "lucide-react";
 import {
   FlowButton,
+  FlowDatePicker,
   FlowInput,
   FlowTooltip,
   FlowTooltipGroup,
@@ -45,6 +47,11 @@ import {
   FlowDialog,
   FlowSelect,
 } from "../packages";
+
+function ReleaseDate() {
+  const [value, set] = useState("2028-01-31");
+  return <FlowDatePicker label="发行日期" value={value} onChange={set} min="2028-01-15" max="2028-12-31" />;
+}
 
 const songs = [
   ["Afterglow", "Mira Lane", "03:42"],
@@ -521,6 +528,13 @@ export const demos = [
       {loading ? "结束等待" : "模拟等待"}
     </FlowButton>
   </>;`,
+  },
+  {
+    id: "date", name: "日期选择器", api: "FlowDatePicker", icon: Calendar, example: ReleaseDate,
+    detail: "选择发行日。翻月保留日期，遇到短月自动停在月末，已选日保留下划线。",
+    hint: "方向键移动 · PageUp / PageDown 翻月 · Enter 选择 · Esc 取消",
+    code: `const [value, set] = useState("2028-01-31");
+  return <FlowDatePicker label="发行日期" value={value} onChange={set} min="2028-01-15" max="2028-12-31" />;`,
   },
   {
     id: "wheel", name: "滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,
