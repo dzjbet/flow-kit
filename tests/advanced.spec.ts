@@ -114,6 +114,39 @@ test("reversing the separator and losing focus restores the accepted width", asy
   await expect.poll(async () => (await bar.boundingBox())!.x + 9).toBeCloseTo(x + width / 2, 0);
 });
 
+test("board reversals track the pointer, reject outside drops and let a returning card be caught", async ({ page }) => {
+  await page.goto("/#kanban");
+  const card = page.getByRole("button", { name: "主唱" });
+  await card.hover();
+  const board = (await page.locator(".fk-board").boundingBox())!;
+  const origin = (await card.boundingBox())!;
+  const x = origin.x + origin.width / 2, y = origin.y + origin.height / 2;
+  const center = async () => {
+    const box = (await card.boundingBox())!;
+    return box.x + box.width / 2;
+  };
+  await page.mouse.down();
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.move(x + (i % 2 ? 1 : 2) * board.width / 3, y);
+  }
+  await expect.poll(center).toBeCloseTo(x + board.width / 3, 0);
+  await page.mouse.move(board.x + board.width + 12, y);
+  await page.mouse.up();
+  await expect(card).toHaveAccessibleDescription(/待录/);
+  await expect.poll(center).toBeCloseTo(x, 0);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + board.width * 2 / 3, y);
+  await expect.poll(center).toBeCloseTo(x + board.width * 2 / 3, 0);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.mouse.down();
+  await expect(card).toHaveAttribute("data-held", "true");
+  await page.mouse.up();
+  await expect(card).toHaveAccessibleDescription(/待录/);
+  await expect.poll(center).toBeCloseTo(x, 0);
+});
+
 test("touch cancellation leaves the original lane and permits a second grip", async ({ page, context }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.emulateMedia({ reducedMotion: "reduce" });

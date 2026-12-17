@@ -48,6 +48,25 @@ try {
     }
   }
   console.log(`Checking ${routes.size} examples`);
+  // Instrument the consumer, without adding profiling code to the package.
+  write("board-probe.tsx", `import { useState } from "react";
+    import { FlowKanban, FlowProvider, presets } from "@flow-kit/react";
+    import "@flow-kit/react/style.css";
+    let renders = 0, commits = 0;
+    Object.assign(window, { readRenders: () => renders, readCommits: () => commits });
+    export default function Probe() {
+      const [lanes, set] = useState([
+        { id: "a", label: "A", cards: Array.from({length: 30}, (_, i) => "card-" + i) },
+        { id: "b", label: "B", cards: [] as string[] },
+      ]);
+      return <FlowProvider config={presets.B}>
+        <button onClick={() => set(lanes.slice(0, 1))}>Refresh</button>
+        <FlowKanban label="Probe" lanes={lanes} onChange={next => { commits++; set(next); }} renderCard={id => {
+          renders++;
+          return id;
+        }} />
+      </FlowProvider>;
+    }`);
   write("tsconfig.json", JSON.stringify({ compilerOptions: { jsx: "react-jsx", strict: true, skipLibCheck: true,
     target: "ES2022", module: "ESNext", moduleResolution: "Bundler", noEmit: true } }));
   execFileSync(join(process.cwd(), "node_modules/.bin/tsc"), [], { cwd: root, stdio: "inherit" });
@@ -64,6 +83,32 @@ try {
       .catch(error => { throw Error(`${route}: ${errors.join("\n") || error.message}`); });
     if (errors.length) throw Error(`${route}: ${errors.join("\n")}`);
   }
+  await page.goto(`${server.resolvedUrls.local[0]}#board-probe`);
+  const card = button("card-0");
+  await card.hover();
+  const box = await card.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.down();
+  await expect(card).toHaveAttribute("data-held", "true");
+  const renders = () => page.evaluate(() => window.readRenders());
+  const before = await renders();
+  await page.mouse.move(x + 120, y, { steps: 60 });
+  await expect.poll(async () => (await card.boundingBox()).x - box.x).toBeCloseTo(120, 0);
+  const extra = await renders() - before;
+  console.log("30 cards, 60 moves within one slot, extra renderCard calls:", extra);
+  expect(extra).toBe(0);
+  await page.mouse.move(x + box.width, y);
+  await expect.poll(async () => (await card.boundingBox()).x - box.x).toBeCloseTo(box.width, 0);
+  // Simulate an external snapshot removing the previewed lane while captured.
+  await button("Refresh").evaluate(el => el.click());
+  await expect(card).toHaveAttribute("data-held", "false");
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.readCommits())).toBe(0);
+  await expect(card).toHaveAccessibleDescription(/^A，/);
+  await card.press("ArrowDown");
+  await expect(card).toHaveAccessibleDescription(/^A，第 2 项/);
+  expect(await page.evaluate(() => window.readCommits())).toBe(1);
+  if (errors.length) throw Error(errors.join("\n"));
   await server.close();
   server = undefined;
   for (const component of ["FlowButton", "FlowNumberField", "FlowKanban", "FlowVirtualList", "FlowTimeline"]) {

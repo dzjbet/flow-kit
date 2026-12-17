@@ -86,9 +86,10 @@ test("kanban cancels across columns, drops in an empty column and returns by key
   await card.evaluate(el => el.addEventListener("gotpointercapture", e => {
     el.setAttribute("data-pointer", String((e as PointerEvent).pointerId));
   }));
-  const box = (await page.locator(".fk-board").boundingBox())!;
   for (const cancel of [true, false]) {
     await card.hover();
+    // Bringing a returning card into view can scroll the page in WebKit.
+    const box = (await page.locator(".fk-board").boundingBox())!;
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * .85, box.y + 65, { steps: 6 });
     await expect(card).toHaveAccessibleDescription(/待录/);
