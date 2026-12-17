@@ -1,5 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+test("autocomplete keeps typed text on Escape and skips disabled songs", async ({ page }) => {
+  await page.goto("/#autocomplete");
+  const input = page.getByRole("combobox", { name: "曲名" });
+  await input.fill("blu");
+  await input.press("ArrowDown");
+  await input.press("Escape");
+  await expect(input).toHaveValue("blu");
+  await input.press("ArrowDown");
+  await input.press("ArrowDown");
+  await input.press("Enter");
+  await expect(input).toHaveValue("Blue Moon");
+  await input.fill("Hour");
+  await page.getByRole("option", { name: "Blue Hour" }).click();
+  await expect(input).toHaveValue("Blue Hour");
+});
+
 test("cascader visits branches without selecting them", async ({ page }) => {
   await page.goto("/#cascader");
   const trigger = page.getByRole("button", { name: "风格 · 流行 / 独立流行" });

@@ -1,0 +1,73 @@
+"use client";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { FlowInput } from "./input.js";
+import { useFloating } from "./floating.js";
+import { useFlow } from "./provider.js";
+import type { FlowOption } from "./filters.js";
+import type { RefObject } from "react";
+
+function Suggestions({ anchor, id, rows, index, point, choose }: {
+  anchor: RefObject<HTMLInputElement | null>; id: string; rows: readonly FlowOption[];
+  index: number; point: (id: string) => void; choose: (option: FlowOption) => void;
+}) {
+  const panel = useFloating(anchor, "bottom");
+  const { transition, reduced } = useFlow("FlowSelect");
+  const present = useIsPresent();
+  useLayoutEffect(() => {
+    panel.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: "nearest" });
+  }, [index, panel]);
+  const closed = { opacity: 0, scaleY: reduced ? 1 : .9 };
+  return <motion.div ref={panel} popover="manual" className="fk-popover fk-panel" inert={!present}
+    initial={closed} animate={{ opacity: 1, scaleY: 1 }} exit={closed} transition={transition}
+    onMouseDown={e => e.preventDefault()}>
+    <div role="listbox" id={id} className="fk-options">
+      {index >= 0 && <motion.span aria-hidden initial={false} animate={{ y: `${index * 100}%` }} transition={transition} />}
+      {rows.map((row, i) => <button key={row.id} type="button" tabIndex={-1} id={`${id}-${i}`}
+        role="option" aria-selected={index === i} disabled={row.disabled}
+        onPointerMove={e => { if (e.pointerType === "mouse" && !row.disabled) point(row.id); }}
+        onClick={() => choose(row)}>{row.label}</button>)}
+    </div>
+  </motion.div>;
+}
+
+export function FlowAutoComplete({ label, value, onChange, options, onSelect }: {
+  label: string; value: string; onChange: (text: string) => void;
+  options: readonly FlowOption[]; onSelect?: (id: string) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const [open, show] = useState(false);
+  const [cursor, point] = useState<string | null>(null);
+  const rows = options.filter(row => row.label.toLowerCase().includes(value.trim().toLowerCase()));
+  const visible = open && rows.length > 0;
+  const index = rows.findIndex(row => !row.disabled && row.id === cursor);
+  function reset(next: boolean) { show(next); point(null); }
+  function choose(row: FlowOption) {
+    reset(false);
+    onChange(row.label);
+    onSelect?.(row.id);
+  }
+  return <>
+    <FlowInput ref={input} label={label} role="combobox" autoComplete="off" aria-autocomplete="list"
+      aria-expanded={visible} aria-controls={visible ? id : undefined}
+      aria-activedescendant={visible && index >= 0 ? `${id}-${index}` : undefined}
+      value={value} onChange={text => { onChange(text); reset(true); }}
+      onFocus={() => reset(true)} onClick={() => reset(true)} onBlur={() => reset(false)}
+      onKeyDown={e => {
+        if (e.nativeEvent.isComposing) return;
+        if (visible && e.key === "Escape") { reset(false); e.stopPropagation(); }
+        else if (visible && e.key === "Enter" && index >= 0) choose(rows[index]);
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          show(true);
+          const step = e.key === "ArrowDown" ? 1 : -1;
+          let i = index < 0 && step < 0 ? rows.length - 1 : index + step;
+          while (rows[i]?.disabled) i += step;
+          if (rows[i]) point(rows[i].id);
+        } else return;
+        e.preventDefault();
+      }} />
+    <AnimatePresence>{visible && <Suggestions anchor={input} id={id} rows={rows}
+      index={index} point={point} choose={choose} />}</AnimatePresence>
+  </>;
+}

@@ -1,6 +1,12 @@
 import { useState } from "react";
-import { Calendar, ListTree } from "lucide-react";
-import { FlowCascader, FlowDateRangePicker } from "../packages";
+import { Calendar, ListTree, Search } from "lucide-react";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker } from "../packages";
+
+const songs = [{ id: "1", label: "Blue Hour" }, { id: "2", label: "Blue Sky", disabled: true }, { id: "3", label: "Blue Moon" }];
+function Complete() {
+  const [value, set] = useState("");
+  return <FlowAutoComplete label="曲名" value={value} onChange={set} options={songs} />;
+}
 
 const genres = [
   { id: "pop", label: "流行", children: [{ id: "indie", label: "独立流行" }, { id: "synth", label: "合成流行" }] },
@@ -18,6 +24,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "autocomplete", name: "自动补全", api: "FlowAutoComplete", icon: Search, example: Complete,
+    detail: "输入部分曲名过滤候选，方向键跳过不可用曲目。", hint: "输入 Blue · Enter 补全 · Esc 保留输入",
+    code: `const [value, set] = useState("");
+  return <FlowAutoComplete label="曲名" value={value} onChange={set} options={${JSON.stringify(songs)}} />;`,
+  },
   {
     id: "cascader", name: "级联选择器", api: "FlowCascader", icon: ListTree, example: Genre,
     detail: "逐层浏览音乐分类，选择最后一级才更改风格。", hint: "↑ ↓ 浏览 · → 进入 · ← 返回 · Esc 取消",
