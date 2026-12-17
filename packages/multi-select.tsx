@@ -1,13 +1,16 @@
 "use client";
 import { FlowScrollbar } from "./scrollbar.js";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 import { changeSubset, toggleChoice, type Choices } from "./filters.js";
 import { useFloating } from "./floating.js";
 import { FlowCheckbox } from "./checkbox.js";
 
-function Options({ anchor, id, options, value, label, onChange, close }: Choices & {
+type MultiOptions = Choices & { maxSelected?: number; searchable?: boolean; selectAll?: boolean };
+
+function Options({ anchor, id, options, value, label, onChange, close, maxSelected,
+  searchable = true, selectAll = true }: MultiOptions & {
   anchor: RefObject<HTMLButtonElement | null>;
   id: string;
   close: () => void;
@@ -24,15 +27,19 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   const height = useMotionValue(0);
   const drift = useMotionValue(0);
   const y = useTransform(() => highlight.get() + drift.get());
-  const term = query.trim().toLowerCase();
+  const term = searchable ? query.trim().toLowerCase() : "";
   const visible = options.filter(option => option.label.toLowerCase().includes(term));
   const visibleKey = visible.map(option => option.id).join("\0");
   const enabled = visible.filter(item => !item.disabled).map(item => item.id);
   const selected = new Set(value);
   const all = enabled.length > 0 && enabled.every(id => selected.has(id));
+  const full = maxSelected !== undefined && selected.size >= maxSelected;
+  const blocked = (id: string) => full && !selected.has(id);
+  const batch = changeSubset(value, enabled, !all);
   useLayoutEffect(() => {
-    if (present) search.current?.focus({ preventScroll: true });
-  }, [present]);
+    if (present) (search.current ?? panel.current?.querySelector<HTMLInputElement>("input:enabled") ??
+      panel.current)?.focus({ preventScroll: true });
+  }, [present, searchable, panel]);
   useLayoutEffect(() => {
     const row = activeRow.current;
     if (!row) {
@@ -72,7 +79,7 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   }, [present, close, panel, anchor]);
   const hidden = { opacity: 0, scale: reduced ? 1 : .96 };
   return <motion.div className="fk-popover fk-multi-panel" ref={panel} popover="manual"
-    id={id} role="group" aria-label={label} inert={!present} aria-hidden={!present}
+    id={id} role="group" tabIndex={-1} aria-label={label} inert={!present} aria-hidden={!present}
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
     onKeyDown={e => {
       if (e.nativeEvent.isComposing) return;
@@ -86,27 +93,28 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
       e.preventDefault();
       const inputs = Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>("input:enabled"));
       const index = inputs.indexOf(e.target as HTMLInputElement);
-      inputs[(index + (e.key === "ArrowDown" ? 1 : -1) + inputs.length) % inputs.length].focus();
+      if (inputs.length) inputs[(index + (e.key === "ArrowDown" ? 1 : -1) + inputs.length) % inputs.length].focus();
     }}>
-    <input ref={search} placeholder={`搜索${label}`} aria-label={`搜索${label}`} value={query}
+    {searchable && <input ref={search} placeholder={`搜索${label}`} aria-label={`搜索${label}`} value={query}
       onChange={e => { setQuery(e.currentTarget.value); setActive(null); }}
-      onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }} />
+      onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault(); }} />}
     <div className="fk-multi-tools">
-      <small aria-live="polite">已选 {value.length} 项</small>
-      <button type="button" disabled={!enabled.length} onClick={() => onChange(changeSubset(value, enabled, !all))}>
+      <small aria-live="polite">已选 {selected.size}{maxSelected !== undefined && ` / ${maxSelected}`} 项</small>
+      {selectAll && <button type="button" disabled={!enabled.length || (!all && maxSelected !== undefined && batch.length > maxSelected)}
+        onClick={() => onChange(batch)}>
         {all ? "取消全选匹配项" : "全选匹配项"}
-      </button>
+      </button>}
     </div>
     <FlowScrollbar><div className="fk-multi-list" onPointerLeave={() => {
       if (!reduced) animate(drift, 0, transition);
     }}>
       <motion.div className="fk-multi-highlight" aria-hidden initial={false} style={{ y, height }} />
       {visible.map(option => <FlowCheckbox key={option.id} ref={active === option.id ? activeRow : null}
-        label={option.label} disabled={option.disabled} checked={selected.has(option.id)}
+        label={option.label} disabled={option.disabled || blocked(option.id)} checked={selected.has(option.id)}
         onFocus={() => { setActive(option.id); drift.jump(0); }}
         onChange={() => onChange(toggleChoice(value, option.id))}
         onPointerMove={e => {
-          if (e.pointerType !== "mouse" || option.disabled) return;
+          if (e.pointerType !== "mouse" || option.disabled || blocked(option.id)) return;
           setActive(option.id);
           if (reduced) return;
           const box = e.currentTarget.getBoundingClientRect();
@@ -117,7 +125,11 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
   </motion.div>;
 }
 
-export function FlowMultiSelect({ name, tags = false, ...props }: Choices & { name?: string; tags?: boolean }) {
+export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, ...props }: MultiOptions & {
+  name?: string; tags?: boolean; renderTag?: (item: Choices["options"][number]) => ReactNode;
+}) {
+  if (props.maxSelected !== undefined && (!Number.isSafeInteger(props.maxSelected) || props.maxSelected < 0))
+    throw new RangeError("maxSelected must be a nonnegative integer.");
   const { label, value, options, disabled } = props;
   const { transition, reduced } = useFlow("FlowMultiSelect");
   const [expanded, expand] = useState(false);
@@ -144,7 +156,7 @@ export function FlowMultiSelect({ name, tags = false, ...props }: Choices & { na
               initial={reduced ? false : { y: 6, scale: .84, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: reduced ? 0 : -5, scale: reduced ? 1 : .84, opacity: 0 }}>
-              {item.label}
+              {renderTag ? renderTag(item) : item.label}
             </motion.span>)}
         </AnimatePresence>
         {selected.length > 2 && <small>+{selected.length - 2}</small>}

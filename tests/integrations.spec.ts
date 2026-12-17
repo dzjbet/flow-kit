@@ -5,6 +5,20 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("multi limit counts hidden selections and never silently truncates a batch", async ({ page }) => {
+  await integration(page, "multi");
+  const trigger = page.getByRole("button", { name: /收件人/ });
+  await trigger.click();
+  await expect(page.getByRole("button", { name: "全选匹配项" })).toBeDisabled();
+  const search = page.getByRole("textbox", { name: "搜索收件人" });
+  await search.fill("白");
+  await page.getByRole("button", { name: "全选匹配项" }).click();
+  await search.fill("");
+  await expect(page.getByRole("checkbox", { name: "陈" })).toBeDisabled();
+  await search.press("Escape");
+  await expect(trigger).toContainText("@白");
+});
+
 test("ID select retains identity on reorder and filters without changing the form value", async ({ page }) => {
   await integration(page, "select");
   const city = page.getByRole("combobox", { name: "站点" });
