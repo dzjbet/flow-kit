@@ -485,6 +485,23 @@ test("small screens and both themes", async ({ page }, info) => {
   }
 });
 
+test("immersive preview preserves the draft, toolbar focus and reading position", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#input");
+  const input = page.getByRole("textbox");
+  await input.fill("未完成的歌单");
+  await page.evaluate(() => window.scrollTo(0, 150));
+  const before = await page.evaluate(() => scrollY);
+  const enter = page.getByRole("button", { name: "沉浸预览", exact: true });
+  await enter.click();
+  await expect(page.getByRole("navigation", { name: "组件" })).toBeHidden();
+  await expect(input).toHaveValue("未完成的歌单");
+  await page.keyboard.press("Escape");
+  await expect(enter).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+  await expect(input).toHaveValue("未完成的歌单");
+});
+
 test("component search previews without navigating and opens alternate demos across channels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/#dock");

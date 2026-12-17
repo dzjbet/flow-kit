@@ -329,6 +329,29 @@ h1 code {
 .stage header .fk-selector { flex: 0 1 312px; min-width: 0; font-size: 13px; color: var(--muted) }
 .stage header .fk-selector button { min-height: 36px; gap: 7px; white-space: nowrap }
 .stage header .fk-button { flex: none }
+.stage header .immerse .fk-button-face { padding: 9px }
+.stage header .immerse { margin-left: -12px }
+.app:has(.workspace[data-immersive=true]) > .top { display: contents }
+.app:has(.workspace[data-immersive=true]) > .top > :not(.component-search),
+.app:has(.workspace[data-immersive=true]) .component-search > button,
+.workspace[data-immersive=true] > .fk-sidebar,
+.workspace[data-immersive=true] main > :not(.stage),
+.workspace[data-immersive=true] .stage > footer { display: none !important }
+.workspace[data-immersive=true] { display: block }
+.workspace[data-immersive=true] main { padding: 0; max-width: none }
+.workspace[data-immersive=true] .stage {
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.workspace[data-immersive=true] .stage > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--paper);
+}
+.stage > header > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .stage header :is(.copy, .restart),
 .tuner h2 button {
   margin-left: auto;
@@ -990,9 +1013,10 @@ pre {
     padding-inline: 12px;
     gap: 12px;
   }
-  .stage header button svg { display: none }
+  .stage header button:not(.immerse) svg { display: none }
+  .stage header .immerse { margin-left: -6px }
   .stage header .fk-selector { font-size: 12px }
-  .stage header .fk-button .fk-button-face { padding-inline: 5px }
+  .stage header .fk-button:not(.immerse) .fk-button-face { padding-inline: 5px }
   .comparison { padding: 12px }
   .canvas {
     min-height: 395px;

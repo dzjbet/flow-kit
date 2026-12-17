@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
+import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
@@ -10,6 +11,8 @@ import {
   Copy,
   Eye,
   Info,
+  Maximize2,
+  Minimize2,
   Moon,
   Pin,
   PinOff,
@@ -22,6 +25,7 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  useReducedMotion,
   FlowButton,
   FlowCommand,
   FlowDisclosure,
@@ -363,6 +367,28 @@ function Laboratory({
   const profile = demoProfiles[demo.api] ?? demo.api;
   const catalog = useRef<HTMLElement>(null);
   const [view, setView] = useState<typeof views[number]>("preview");
+  const [immersive, setImmersive] = useState(false);
+  const immersiveLabel = immersive ? "退出沉浸预览" : "沉浸预览";
+  const reduced = useReducedMotion();
+  const previousScroll = useRef(0);
+  useLayoutEffect(() => {
+    if (!immersive) return;
+    window.scrollTo(0, 0);
+    const exit = () => setImmersive(false);
+    function escape(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || e.repeat) return;
+      // Let the example own cancellation while it has focus or an active gesture.
+      if (document.querySelector("dialog[open], .canvas :active, .canvas :focus")) return;
+      exit();
+    }
+    window.addEventListener("keydown", escape);
+    window.addEventListener("hashchange", exit);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      window.removeEventListener("hashchange", exit);
+      window.scrollTo(0, previousScroll.current);
+    };
+  }, [immersive]);
   const code = view === "code";
   const [version, reset] = useState(0);
   const [variants, setVariants] = useState<Record<string, number>>({});
@@ -410,7 +436,7 @@ export default function Demo() {
   );
 }`;
   return (
-    <div className="workspace">
+    <div className="workspace" data-immersive={immersive}>
       <FlowSidebar mode={mode} compact={compact}>
       <FlowButton variant="ghost" size="small" className="pin" title={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
         aria-label={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
@@ -467,9 +493,9 @@ export default function Demo() {
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
           <section className="panel stage">
             <header>
-              <FlowSelector label="示例视图" indicator="stretch" value={views.indexOf(view)}
+              {immersive ? <strong>{demo.api}</strong> : <FlowSelector label="示例视图" indicator="stretch" value={views.indexOf(view)}
                 items={[<><Eye />预览</>, <><Waves />手感对比</>, <><CodeXml />代码</>]}
-                onChange={i => setView(views[i])} />
+                onChange={i => setView(views[i])} />}
               {code ? (
                 <CopyButton text={source} label="复制代码" />
               ) : view === "preview" && (
@@ -482,10 +508,20 @@ export default function Demo() {
                   重置
                 </FlowButton>
               )}
+              {view === "preview" && <FlowButton size="small" variant="ghost" className="immerse"
+                aria-label={immersiveLabel} title={immersiveLabel}
+                onClick={() => {
+                  if (!immersive) previousScroll.current = window.scrollY;
+                  setImmersive(!immersive);
+                }}>
+                {immersive ? <Minimize2 /> : <Maximize2 />}
+              </FlowButton>}
             </header>
-            <div className="canvas" hidden={view !== "preview"}>
+            <motion.div className="canvas" hidden={view !== "preview"}
+              layout={reduced ? false : "position"} layoutDependency={immersive}
+              transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
               <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
-            </div>
+            </motion.div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
               <pre>
                 <code>{source}</code>
