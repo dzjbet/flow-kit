@@ -57,6 +57,7 @@ export { FlowGallery } from "./gallery.js";
 export { FlowIsland } from "./island.js";
 export { FlowDock } from "./dock.js";
 export { FlowVirtualList } from "./virtual.js";
+export { FlowTimeline } from "./timeline.js";
 export * from "./motion.js";
 export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";

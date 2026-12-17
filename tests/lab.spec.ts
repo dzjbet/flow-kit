@@ -441,7 +441,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
   await page.goto("/");
   const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
   const seen = new Set<string>();
-  for (const [channel, count] of [["基础组件", 35], ["交互实验室", 8], ["组合案例", 4]] as const) {
+  for (const [channel, count] of [["基础组件", 35], ["交互实验室", 9], ["组合案例", 4]] as const) {
     await page.getByRole("button", { name: channel }).click();
     await expect(catalog).toHaveCount(count);
     for (let i = 0; i < count; i++) {
@@ -462,7 +462,7 @@ test("new demos fit a narrow screen and expose matching code", async ({ page }) 
       }
     }
   }
-  expect(seen.size).toBe(54);
+  expect(seen.size).toBe(55);
 });
 
 test("small screens and both themes", async ({ page }, info) => {

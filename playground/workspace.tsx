@@ -1,4 +1,11 @@
 import { useState } from "react";
+import { FlowTimeline } from "../packages";
+
+function Timeline() {
+  const [cursor, seek] = useState(30);
+  const [range, set] = useState<[number, number]>([20, 80]);
+  return <FlowTimeline duration={120} cursor={cursor} onSeek={seek} range={range} onChange={set} />;
+}
 import { AudioLines, CodeXml, PanelsTopLeft, SlidersHorizontal, Timer } from "lucide-react";
 import { FlowCommand, FlowNumberField, FlowPopover, FlowRangeSlider, FlowSelector, FlowTabs } from "../packages";
 
@@ -76,6 +83,13 @@ function Options() {
 }
 
 export const workspace = [
+  {
+    id: "timeline", name: "时间轴", api: "FlowTimeline", icon: Timer, example: Timeline,
+    detail: "围绕游标放大时间轴，横向滚动浏览全曲。", hint: "上轨定位 · 下轨移动选段或调整端点",
+    code: `const [cursor, seek] = useState(30);
+  const [range, set] = useState<[number, number]>([20, 80]);
+  return <FlowTimeline duration={120} cursor={cursor} onSeek={seek} range={range} onChange={set} />;`,
+  },
   {
     id: "number", name: "数字输入", api: "FlowNumberField", icon: AudioLines, example: Tempo,
     detail: "横拖倍速标签预览，松手后更新播放速度。直接输入时，超出范围或不符合步长的值会还原。",
