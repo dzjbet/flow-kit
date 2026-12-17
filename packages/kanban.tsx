@@ -20,7 +20,7 @@ export function FlowKanban({ lanes, label, onChange, renderCard }: {
   renderCard: (id: string) => ReactNode;
 }) {
   const board = useRef<HTMLDivElement>(null);
-  const { reduced, transition } = useFlow();
+  const { reduced, transition } = useFlow("FlowKanban");
   const slots = useMemo(() => positions(lanes), [lanes]);
   const source = useMemo(() => JSON.stringify(lanes), [lanes]);
   function move(id: string, to: Slot) {

@@ -36,7 +36,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   collapse?: { ids: readonly string[]; onChange: (ids: string[]) => void };
   magnetic?: boolean;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("SortableTree");
   const root = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapse?.ids), [collapse?.ids]);
   const base = useMemo(() => flatten(items, collapsed), [items, collapsed]);

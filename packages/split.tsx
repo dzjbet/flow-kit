@@ -20,7 +20,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
   onChange: (percent: number) => void;
   label: string;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced } = useFlow("SplitPane");
   const root = useRef<HTMLDivElement>(null);
   const percent = useMotionValue(value);
   const strain = useMotionValue(0);

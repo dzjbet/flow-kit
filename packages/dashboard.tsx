@@ -23,7 +23,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
   onChange: (items: T[]) => void;
   render: (item: T) => ReactNode;
 }) {
-  const { reduced, transition } = useFlow();
+  const { reduced, transition } = useFlow("FlowDashboard");
   const root = useRef<HTMLDivElement>(null);
   const [gesture, setDrag] = useState<Drag | null>(null);
   const drag = editing && gesture?.source === items ? gesture : null;
