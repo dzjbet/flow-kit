@@ -1566,3 +1566,9 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
     transition: none;
   }
 }
+.fk-virtual { overflow: auto; border-radius: 12px; padding-inline: 5px; box-shadow: var(--fk-recessed); overflow-anchor: none }
+.fk-virtual [role=option] { position: absolute; inset-inline: 0; display: flex; align-items: center;
+  justify-content: space-between; padding-inline: 12px; cursor: pointer; overflow: hidden }
+.fk-virtual [aria-selected=true] { color: var(--flow-accent, #6850ed); font-weight: 600 }
+.fk-virtual .fk-selection { position: absolute; inset: 0 0 auto; width: 100%; border-radius: 9px;
+  background: var(--flow-soft, #8070ff22); pointer-events: none }

@@ -3,6 +3,14 @@ import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lu
 import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect } from "../packages";
 import { UploadDemo } from "./upload";
 import uploadSource from "./upload.tsx?raw";
+import { FlowVirtualList } from "../packages";
+
+function Virtual() {
+  const [tracks] = useState(() => Array.from({ length: 10000 }, (_, i) => `录音 ${i + 1}`));
+  const [value, set] = useState("录音 1");
+  return <><p>已选：{value}</p><FlowVirtualList label="录音库" items={tracks} itemKey={s => s}
+    renderItem={s => s} value={value} onChange={set} /></>;
+}
 
 const cover = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640">
   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#382579"/><stop offset="1" stop-color="#fa939b"/></linearGradient></defs>
@@ -57,6 +65,14 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "virtual", name: "虚拟列表", api: "FlowVirtualList", icon: ListTree, example: Virtual,
+    detail: "一万条录音，仅挂载视口和缓冲行。", hint: "方向键浏览 · Enter 确认 · Esc 返回已选",
+    code: `const [value, set] = useState("录音 1");
+  const [tracks] = useState(() => Array.from({ length: 10000 }, (_, i) => "录音 " + (i + 1)));
+  return <><p>已选：{value}</p><FlowVirtualList label="录音库" items={tracks}
+    itemKey={s => s} renderItem={s => s} value={value} onChange={set} /></>;`,
+  },
   {
     id: "image", name: "图片预览", api: "FlowImagePreview", icon: Image, example: ImageDemo,
     detail: "从封面展开，双击或双指缩放，放大后拖动查看细节。", hint: "聚焦图片后 + / − 缩放 · 方向键平移 · 0 还原",
