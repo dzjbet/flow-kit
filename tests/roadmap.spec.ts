@@ -1,5 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+test("frame sampling stops on request and keeps the measured trace", async ({ page }) => {
+  await page.goto("/#number");
+  await page.getByText("实测帧间隔").click();
+  await page.getByRole("button", { name: "增加倍速" }).click();
+  const probe = page.locator(".fk-probe");
+  await expect(probe).toContainText("P95");
+  await page.getByText("停止采样").click();
+  await expect(probe.getByRole("img")).toBeVisible();
+  await expect(page.getByRole("spinbutton")).toHaveValue("1.05");
+});
+
 test("shared route restores tuning without overwriting local preferences", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", {
     value: { writeText: (text: string) => sessionStorage.setItem("copy", text) },

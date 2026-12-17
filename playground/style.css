@@ -1087,3 +1087,5 @@ pre {
     transition: none !important;
   }
 }
+.fk-probe { margin-top: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.7 }
+.canvas > :is(.fk-board, .fk-virtual, .fk-timeline) { width: min(100%, 560px); box-sizing: border-box }

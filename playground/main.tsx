@@ -56,6 +56,7 @@ import "../packages/flow.css";
 import "./style.css";
 
 import { cases } from "./cases";
+import { Probe } from "./probe";
 const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace, ...extensions, ...cases];
 function entry(id: string, alternate?: string, primary = "基础") {
   const modes = (alternate ? [id, alternate] : [id]).map(key => {
@@ -586,6 +587,7 @@ export default function Demo() {
               </footer>
             )}
           </section>
+        {view === "preview" && !immersive && <Probe key={id} config={config} api={profile} />}
         <p className="explain">
           <Info />
           {view === "comparison" ? "调整参数可加入自定义曲线。拖动时间轴逐帧比较，示例数据保持不变。" :
