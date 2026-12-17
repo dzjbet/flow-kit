@@ -5,6 +5,21 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("external popover anchor restores focus and fits a narrow viewport", async ({ page }) => {
+  await integration(page, "popover");
+  const anchor = page.getByRole("button", { name: "站点说明" });
+  await anchor.click();
+  const panel = page.getByRole("dialog", { name: "站点说明" });
+  await expect(panel).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect.poll(async () => {
+    const box = (await panel.boundingBox())!;
+    return box.x >= 0 && box.x + box.width <= 320;
+  }).toBe(true);
+  await panel.press("Escape");
+  await expect(anchor).toBeFocused();
+});
+
 test("inline calendar skips disabled weekends and applies the same rule to shortcuts", async ({ page }) => {
   await integration(page, "date");
   const calendar = page.getByRole("group", { name: "预约" });

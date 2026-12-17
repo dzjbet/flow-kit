@@ -8,6 +8,8 @@ import { Integration as number } from "./number";
 import numberCode from "./number.tsx?raw";
 import { Integration as date } from "./date";
 import dateCode from "./date.tsx?raw";
+import { Integration as popover } from "./popover";
+import popoverCode from "./popover.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -17,6 +19,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  popover: { Example: popover, source: popoverCode, parameter: "右侧",
+    api: "anchor 接收已挂载元素的 ref，与 trigger 二选一。placement 默认 bottom，可用 top、left、right。外部锚点自行控制打开和可访问属性。" },
   date: { Example: date, source: dateCode, parameter: "禁用周末",
     api: "FlowCalendar 默认单日，range 使用日期对。disabledDate(date) 禁用单日或区间端点，shortcuts 提供快捷日期；与弹层选择器共用规则。" },
   number: { Example: number, source: numberCode, parameter: "两位显示",
