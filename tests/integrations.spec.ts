@@ -5,6 +5,20 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("server table never slices the fetched page twice and resets page through the host", async ({ page }) => {
+  await integration(page, "basic-table");
+  const table = page.getByRole("table", { name: "模拟远端站点" });
+  await page.getByRole("button", { name: "下一页" }).click();
+  await expect(table).toHaveAttribute("aria-busy", "true");
+  await expect(table.getByText("站点 3")).toBeVisible();
+  const sort = table.getByRole("button", { name: "编号" });
+  await sort.click();
+  await expect(table.getByText("站点 1")).toBeVisible();
+  await sort.click();
+  await expect(table.getByText("站点 5")).toBeVisible();
+  await expect(table.getByRole("columnheader")).toHaveAttribute("aria-sort", "descending");
+});
+
 test("sheet keyboard moves one custom stop at a time without dismissing", async ({ page }) => {
   await integration(page, "sheet");
   await page.getByRole("button", { name: "打开分档抽屉" }).click();

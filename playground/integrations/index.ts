@@ -14,6 +14,8 @@ import { Integration as dialog } from "./dialog";
 import dialogCode from "./dialog.tsx?raw";
 import { Integration as sheet } from "./sheet";
 import sheetCode from "./sheet.tsx?raw";
+import { Integration as table } from "./table";
+import tableCode from "./table.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -23,6 +25,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  "basic-table": { Example: table, source: tableCode, parameter: "模拟延迟",
+    api: "pagination.total 启用服务端分页，不再排序或切片。sort / onSortChange 控制排序；由宿主统一重置页码。loading 默认关闭，等待时隐藏旧行。" },
   sheet: { Example: sheet, source: sheetCode, parameter: "三档",
     api: "snapPoints?: readonly number[] 至少两档，正比例递增且以 1 结束。snap=0 关闭，1 开始计档。未传时沿用半高和全高。" },
   dialog: { Example: dialog, source: dialogCode, parameter: "宽版",

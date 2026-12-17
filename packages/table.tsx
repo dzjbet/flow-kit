@@ -7,17 +7,22 @@ import { FlowCheckbox } from "./checkbox.js";
 import { useFlow } from "./provider.js";
 import { FlowPagination, pageWindow, type Pagination } from "./pagination.js";
 import { changeSubset } from "./filters.js";
+import { FlowSkeleton } from "./skeleton.js";
+
+export type FlowSort = { id: string; descending: boolean };
 
 export type FlowColumn<T> = {
   id: string;
   title: string;
   cell: (row: T) => ReactNode;
   compare?: (a: T, b: T) => number;
+  sortable?: boolean;
   numeric?: boolean;
   width?: number;
 };
 
-export function FlowTable<T>({ label, rows, rowKey, columns, selection, pagination,
+export function FlowTable<T>({ label, rows, rowKey, columns, selection, pagination, loading = false,
+  sort: controlled, onSortChange,
   compact = false, empty = "暂无数据", flowing = true, onColumnsChange, detail }: {
   label: string;
   rows: readonly T[];
@@ -31,7 +36,11 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     label: (row: T) => string;
     render: (row: T) => ReactNode;
   };
-  pagination?: Pagination;
+  /** When total is supplied, rows already contain the requested page. */
+  pagination?: Pagination & { total?: number };
+  loading?: boolean;
+  sort?: FlowSort | null;
+  onSortChange?: (sort: FlowSort) => void;
   compact?: boolean;
   selection?: {
     ids: readonly string[];
@@ -55,13 +64,15 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     preview.current?.style.removeProperty("width");
     animate(opacity, 0, { duration: reduced ? 0 : .12 });
   }
-  const [sort, setSort] = useState<{ id: string; descending: boolean } | null>(null);
-  const compare = columns.find(c => c.id === sort?.id)?.compare;
+  const [localSort, setSort] = useState<FlowSort | null>(null);
+  const remote = pagination?.total !== undefined;
+  const sort = controlled === undefined ? localSort : controlled;
+  const compare = remote ? undefined : columns.find(c => c.id === sort?.id)?.compare;
   const ordered = useMemo(() => compare
     ? [...rows].sort((a, b) => sort?.descending ? compare(b, a) : compare(a, b))
     : rows, [rows, compare, sort]);
-  const start = pagination ? pageWindow(ordered.length, pagination.page, pagination.pageSize).start : 0;
-  const visible = pagination ? ordered.slice(start, start + pagination.pageSize) : ordered;
+  const start = pagination && !remote ? pageWindow(ordered.length, pagination.page, pagination.pageSize).start : 0;
+  const visible = loading ? [] : pagination && !remote ? ordered.slice(start, start + pagination.pageSize) : ordered;
   const selected = new Set(selection?.ids);
   const eligible = selection?.selectAll ? visible.filter(row => !selection.disabled?.(row)).map(rowKey) : [];
   const count = eligible.filter(id => selected.has(id)).length;
@@ -81,7 +92,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
       }
     }} onPointerCancel={clearPreview}>
     {flowing && <motion.div ref={preview} className="fk-row-preview" aria-hidden style={{ y, height, opacity }} />}
-    <table aria-label={label} style={{ width: editor.widths.every(Boolean) ? "auto" : undefined }}>
+    <table aria-label={label} aria-busy={loading} style={{ width: editor.widths.every(Boolean) ? "auto" : undefined }}>
       <thead><tr>
         {selection && <th scope="col" aria-label="选择">
           {selection.selectAll && <FlowCheckbox hideLabel label="全选本页" disabled={!eligible.length}
@@ -91,16 +102,21 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
         </th>}
         {detail && <th scope="col" aria-label="详情" className="fk-detail-toggle" />}
         {columns.map((column, i) => {
-          const active = sort?.id === column.id && column.compare;
+          const sortable = remote ? !!onSortChange && (column.sortable ?? !!column.compare) :
+            !!column.compare || (!!column.sortable && !!onSortChange);
+          const active = sort?.id === column.id && sortable;
           const width = editor.widths[i];
           return <th scope="col" key={column.id} data-number={column.numeric}
             style={{ ...editor.style(i), width, minWidth: width }}
             aria-sort={active ? sort.descending ? "descending" : "ascending" : undefined}>
             {onColumnsChange && editor.handle(i, false)}
-            {column.compare ? (
-              <button type="button" className="fk-table-sort" onClick={() => {
-                setSort({ id: column.id, descending: sort?.id === column.id && !sort.descending });
-                if (pagination && pagination.page !== 1) pagination.onChange(1);
+            {sortable ? (
+              <button type="button" className="fk-table-sort" disabled={loading || (controlled !== undefined && !onSortChange)} onClick={() => {
+                const next = { id: column.id, descending: sort?.id === column.id && !sort.descending };
+                if (controlled === undefined) setSort(next);
+                onSortChange?.(next);
+                // Remote hosts issue one request with both sort and page.
+                if (!remote && pagination && pagination.page !== 1) pagination.onChange(1);
               }}>
                 {column.title}
                 <motion.span aria-hidden initial={false} transition={transition}
@@ -161,12 +177,12 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
           </motion.tr>}
           </Fragment>;
         })}
-        {!ordered.length && <tr>
-          <td colSpan={span}>{empty}</td>
+        {!visible.length && <tr>
+          <td colSpan={span}>{loading ? <FlowSkeleton loading delay={0}>{null}</FlowSkeleton> : empty}</td>
         </tr>}
       </tbody>
     </table>
   </div></FlowScrollbar>
-  {pagination && <FlowPagination {...pagination} total={ordered.length} label={`${label}分页`} />}
+  {pagination && <FlowPagination {...pagination} disabled={loading} total={pagination.total ?? ordered.length} label={`${label}分页`} />}
   </>;
 }

@@ -43,7 +43,7 @@ export { FlowAutoComplete } from "./autocomplete.js";
 export { FlowSearch } from "./search.js";
 export { FlowFilters, type FlowOption } from "./filters.js";
 export { FlowMultiSelect } from "./multi-select.js";
-export { FlowTable, type FlowColumn } from "./table.js";
+export { FlowTable, type FlowColumn, type FlowSort } from "./table.js";
 export { FlowPagination, type Pagination } from "./pagination.js";
 export { FlowCard } from "./card.js";
 export { SortableTree, type TreeItem } from "./tree.js";
