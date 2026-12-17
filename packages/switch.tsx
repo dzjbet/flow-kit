@@ -82,7 +82,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
       }}>
       {elastic && <motion.span className="fk-switch-fill" initial={false}
         animate={{ opacity: travel }} transition={preview === null ? transition : { duration: 0 }} />}
-      <motion.span className="fk-knob" initial={false}
+      <motion.span className="fk-knob" data-held={preview !== null} initial={false}
         style={{ originX: elastic ? travel : .5 }}
         animate={{ x: `${100 * travel}%`, scaleX: held ? 1 + stretch : 1, scaleY: held && elastic ? .96 : 1 }}
         transition={preview === null ? transition : { ...transition, x: { duration: 0 } }} />

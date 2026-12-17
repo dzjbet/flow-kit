@@ -926,6 +926,15 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-slider:has(:focus-visible) { outline: 2px solid var(--fk-color); outline-offset: 8px }
 .fk-slider[data-disabled=true] { opacity: .55 }
 .fk-slider input[type=range]:disabled { cursor: not-allowed }
+.fk-rail, .fk-fill, .fk-switch, .fk-switch-fill {
+  box-shadow: inset 0 1px 2px #14102e38, inset 0 -1px 0 #ffffff30;
+}
+.fk-knob, .fk-thumb {
+  --fk-bevel: inset 0 1px 0 #ffffffa6, inset 0 -1px 1px #14102e26;
+  background-image: linear-gradient(#ffffff24, transparent 45%, #14102e12);
+  box-shadow: var(--fk-bevel), 0 1px 2px #14102e40, 0 3px 5px #14102e24;
+  transition: box-shadow 130ms ease-out;
+}
 .fk-rail {
   position: absolute;
   inset: 19px 0;
@@ -940,7 +949,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   top: 50%;
   margin: -2px;
   border-radius: 50%;
-  background: var(--fk-paper);
+  background-color: var(--fk-paper);
 }
 .fk-rail [data-filled=true] { background: white }
 .fk-thumb {
@@ -949,7 +958,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   height: 20px;
   margin: -10px;
   border: 3px solid var(--fk-color);
-  box-shadow: 0 2px 8px #15104833;
+  border-top-color: color-mix(in srgb, var(--fk-color), white 16%);
+  border-bottom-color: color-mix(in srgb, var(--fk-color), black 18%);
+}
+.fk-thumb[data-held=true] {
+  box-shadow: var(--fk-bevel), 0 2px 3px #14102e33, 0 6px 10px #14102e38;
 }
 .fk-thumb span {
   white-space: nowrap;
@@ -1142,8 +1155,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: white;
-  box-shadow: 0 1px 4px #18162835;
+  background-color: white;
+}
+.fk-knob[data-held=true], .fk-switch[data-drag=false]:enabled:active .fk-knob {
+  box-shadow: var(--fk-bevel), 0 1px 1px #14102e40, 0 1px 2px #14102e24;
+  transition-duration: 65ms;
 }
 .fk-disclosure {
   border-radius: 14px;
@@ -1268,6 +1284,8 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 @media (prefers-reduced-motion: reduce) {
   .fk-input,
   .fk-switch,
+  .fk-knob,
+  .fk-thumb,
   .fk-item {
     transition: none;
   }

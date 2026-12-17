@@ -70,12 +70,12 @@ export function FlowSlider({ value, label, onChange, name, disabled,
             animate={{ scale: progressive && magnetic
               ? 1 + 1.7 * Math.max(0, 1 - Math.abs(percent(n) - position) / 30) ** 2
               : n === tick ? 1 + proximity * 1.5 : 1 }} />)}
-        <motion.div className="fk-thumb" initial={false}
+        <motion.div className="fk-thumb" data-held={dragging} initial={false}
           style={{ scaleX: stretch }}
           animate={{
             left: `${position}%`,
             x: tension * 1.4 + distance * pull,
-            scale: dragging && !reduced ? 1.15 + proximity * .1 : 1,
+            scale: tactile ? 1.15 + proximity * .1 : 1,
           }}
           transition={{ ...transition, left: follow }}>
           <motion.span initial={false} transition={transition} style={{ rotate: tilt }}
