@@ -31,7 +31,7 @@ import {
   FlowDisclosure,
   FlowPopover,
   FlowSelector,
-  FlowSidebar, type SidebarMode,
+  FlowSidebar, FlowScrollbar, type SidebarMode,
   presets,
   defaults,
   componentPhysics,
@@ -78,7 +78,7 @@ const channels = [
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("steps"), entry("skeleton")] },
     { title: "布局与交互", items: [
-      entry("expand", "card", "嵌套展开"), entry("split"), entry("workspace"), entry("sort", "tree", "列表排序"), entry("actions"),
+      entry("expand", "card", "嵌套展开"), entry("split"), entry("scrollbar"), entry("workspace"), entry("sort", "tree", "列表排序"), entry("actions"),
     ] },
     { title: "浮层与反馈", items: [entry("dialog", "sheet", "居中弹窗"), entry("toast"), entry("tooltip"), entry("context"), entry("popover"), entry("command")] },
   ] },
@@ -492,7 +492,7 @@ export default function Demo() {
         {mode === "fixed" ? <PinOff /> : <Pin />}
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
       </FlowButton>
-      <nav className="catalog" ref={catalog} aria-label="组件">
+      <FlowScrollbar><nav className="catalog" ref={catalog} aria-label="组件">
         <FlowIndicator key={String(compact)} className="nav-light" value={item.id} vertical={!compact} variant={indicator} />
         {channel.groups.map(({ title, items }) => (
           <section key={title}>
@@ -512,7 +512,7 @@ export default function Demo() {
             ))}
           </section>
         ))}
-      </nav>
+      </nav></FlowScrollbar>
       </FlowSidebar>
       <main>
         <div className="heading">
@@ -577,9 +577,9 @@ export default function Demo() {
               </motion.div>
             </div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
-              <pre>
+              <FlowScrollbar><pre tabIndex={0} aria-label="示例代码">
                 <code>{source}</code>
-              </pre>
+              </pre></FlowScrollbar>
             ) : (
               <footer>
                 <MousePointer2 />

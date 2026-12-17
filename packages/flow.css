@@ -193,6 +193,57 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   color: white; background: #15152680; width: 32px; line-height: 32px; text-align: center;
 }
 .fk-record-body { padding: 0 16px 16px; overflow: auto }
+/* Keep positioned menus and native popovers in their own coordinate systems. */
+@media (forced-colors: none) {
+  .fk-scroll[data-ready] > :first-child { scrollbar-width: none }
+  .fk-scroll[data-ready] > :first-child::-webkit-scrollbar { display: none }
+  :where(.fk-record-body, .fk-split > div:last-child, .fk-pages > div,
+    .fk-popover, .fk-steps, .fk-tabs [role=tablist], .fk-dialog) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, currentColor 34%, transparent) transparent;
+  }
+}
+.fk-scroll { min-height: 0; min-width: 0; max-width: 100%; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) }
+:where(.fk-scroll > :first-child) { overflow: auto; min-width: 0; min-height: 0 }
+.fk-scroll > :is(.fk-scroll-x, .fk-scroll-y) {
+  position: absolute; z-index: 3; pointer-events: none;
+  opacity: .28; border-radius: 12px; --fk-grip-size: 4px;
+}
+.fk-scroll-y { inset: 3px 0 3px auto; width: 14px }
+.fk-scroll-x { inset: auto 3px 0; height: 14px }
+.fk-scroll:has(> .fk-scroll-x:not([hidden])) > .fk-scroll-y { bottom: 14px }
+.fk-scroll:has(> .fk-scroll-y:not([hidden])) > .fk-scroll-x { right: 14px }
+.fk-scroll-y > span, .fk-scroll-x > span {
+  display: grid; place-items: center; touch-action: none; pointer-events: auto;
+  user-select: none; cursor: grab; width: 100%; height: 100%;
+}
+.fk-scroll-y > span::before, .fk-scroll-x > span::before {
+  content: ""; border-radius: 12px;
+  background: var(--fk-sheen), color-mix(in srgb, currentColor 62%, transparent);
+  box-shadow: var(--fk-raised);
+}
+.fk-scroll-y > span::before { height: 100%; width: var(--fk-grip-size) }
+.fk-scroll-x > span::before { width: 100%; height: var(--fk-grip-size) }
+.fk-scroll:is([data-scrolling], :focus-within) > :is(.fk-scroll-x, .fk-scroll-y) { opacity: .76 }
+@media (hover: hover) {
+  .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y):hover {
+    opacity: 1; --fk-grip-size: 7px; background-color: color-mix(in srgb, currentColor 5%, transparent);
+  }
+}
+.fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] {
+  opacity: 1; --fk-grip-size: 9px; background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] > span { cursor: grabbing }
+.fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] > span::before { box-shadow: var(--fk-raised), 0 2px 4px #14102e30 }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y) { transition: opacity 160ms, background-color 140ms }
+  .fk-scroll-y > span::before, .fk-scroll-x > span::before {
+    transition: width 180ms cubic-bezier(.2,.85,.3,1.4), height 180ms cubic-bezier(.2,.85,.3,1.4), box-shadow 120ms;
+  }
+}
+@media (forced-colors: active) {
+  .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y) { display: none }
+}
 .fk-sidebar { position: relative; min-width: 0; z-index: 2; flex: none }
 .fk-sidebar-panel { overflow: hidden; background: var(--flow-surface, white) }
 .fk-sidebar[data-mode=overlay][data-expanded=true][data-compact=false] > .fk-sidebar-panel {
@@ -680,10 +731,15 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-select [role=listbox] { overflow: hidden }
 .fk-select[data-floating=true] { position: relative }
-.fk-select[data-floating=true] [role=listbox] {
+.fk-select[data-floating=true] > .fk-select-scroll {
   position: absolute;
   inset: calc(100% + 7px) 0 auto;
   z-index: 4;
+}
+.fk-select[data-floating=true][data-above=true] > .fk-select-scroll { inset: auto 0 calc(100% + 7px) }
+.fk-select-scroll:has(> [inert]) { pointer-events: none }
+.fk-select-scroll:has(> [inert]) > :is(.fk-scroll-x, .fk-scroll-y) { visibility: hidden }
+.fk-select[data-floating=true] [role=listbox] {
   background: var(--fk-paper);
   border: 1px solid var(--fk-edge);
   border-radius: 14px;
@@ -694,7 +750,6 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   transform-origin: top;
 }
 .fk-select[data-floating=true][data-above=true] [role=listbox] {
-  inset: auto 0 calc(100% + 7px);
   transform-origin: bottom;
 }
 .fk-select[data-reveal=true] [role=listbox] { clip-path: inset(-48px -48px var(--fk-cut) -48px round 14px) }
@@ -787,7 +842,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-calendar button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
 .fk-transfer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 480px); gap: 10px }
 .fk-transfer section { padding: 10px; border-radius: 14px; box-shadow: var(--fk-recessed); overflow-wrap: anywhere }
-.fk-transfer section > div { height: 168px; overflow: auto; margin-block: 8px }
+.fk-transfer section > .fk-scroll { height: 168px; margin-block: 8px }
 .fk-transfer .fk-checkbox { min-height: 40px; font-size: 14px }
 .fk-transfer .fk-button { width: 100% }
 .fk-steps {
@@ -857,9 +912,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border: 1px solid var(--fk-edge); font: inherit; color: inherit; background: var(--fk-paper);
 }
 .fk-command > button { color: var(--fk-color); background: none; border: 0; padding: 0 0 12px; cursor: pointer }
+.fk-command > .fk-scroll { margin-top: 10px }
 .fk-command [role=listbox] {
   position: relative;
-  margin-top: 10px; max-height: 40dvh; overflow: auto; overscroll-behavior: contain; isolation: isolate;
+  max-height: 40dvh; overflow: auto; overscroll-behavior: contain; isolation: isolate;
 }
 .fk-command [role=option] {
   display: flex; justify-content: space-between; position: relative; padding: 12px;
@@ -1045,7 +1101,8 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   font-size: 17px;
 }
 .fk-dialog:has(> .fk-modal-actions) { display: flex; flex-direction: column; overflow: hidden }
-.fk-dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 5px; margin: -5px }
+.fk-dialog > .fk-scroll { margin: -5px; max-width: none }
+.fk-dialog-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 5px }
 .fk-modal-actions {
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
   gap: 10px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--fk-edge);

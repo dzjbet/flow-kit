@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
@@ -96,7 +97,7 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
         {all ? "取消全选匹配项" : "全选匹配项"}
       </button>
     </div>
-    <div className="fk-multi-list" onPointerLeave={() => {
+    <FlowScrollbar><div className="fk-multi-list" onPointerLeave={() => {
       if (!reduced) animate(drift, 0, transition);
     }}>
       <motion.div className="fk-multi-highlight" aria-hidden initial={false} style={{ y, height }} />
@@ -112,7 +113,7 @@ function Options({ anchor, id, options, value, label, onChange, close }: Choices
           drift.jump((e.clientY - box.top - box.height / 2) * .2);
         }} />)}
       {!visible.length && <small>没有匹配项</small>}
-    </div>
+    </div></FlowScrollbar>
   </motion.div>;
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { FlowDialog } from "./overlays.js";
 import { MenuHighlight } from "./menu-highlight.js";
@@ -76,7 +77,7 @@ function CommandList({ items, itemName = "命令", onSelect }: Commands) {
           if (current) setActive(enabled[(enabled.indexOf(current) + (e.key === "ArrowUp" ? -1 : 1) + enabled.length) % enabled.length].id);
         }
       }} />
-    <div role="listbox" aria-label={title || itemName} id={id}>
+    <FlowScrollbar><div role="listbox" aria-label={title || itemName} id={id}>
       {current && <MenuHighlight index={index} />}
       {matches.map((item, i) => <div key={item.id} id={`${id}-${i}`} role="option"
         aria-selected={item === current} aria-disabled={!!item.disabled}
@@ -84,7 +85,7 @@ function CommandList({ items, itemName = "命令", onSelect }: Commands) {
         onMouseDown={e => e.preventDefault()} onClick={() => choose(item)}>
         {item.label}{item.children && <span aria-hidden>›</span>}
       </div>)}
-    </div>
+    </div></FlowScrollbar>
     {!matches.length && <p role="status">没有匹配的{itemName}</p>}
   </div>;
 }

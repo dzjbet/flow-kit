@@ -14,6 +14,8 @@ import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { moveItem } from "./motion.js";
 import { useFlow } from "./provider.js";
 import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
+import { FlowScrollbar } from "./scrollbar.js";
+export { FlowScrollbar };
 export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion } from "./provider.js";
 export { WheelPicker } from "./wheel.js";
@@ -614,6 +616,6 @@ export function SortableList<T>({
     </div>
   );
   return scrollable
-    ? <div ref={viewport} className="fk-scroll-list" style={{ maxHeight: visibleRows * pitch }}>{rows}</div>
+    ? <FlowScrollbar><div ref={viewport} className="fk-scroll-list" style={{ maxHeight: visibleRows * pitch }}>{rows}</div></FlowScrollbar>
     : rows;
 }

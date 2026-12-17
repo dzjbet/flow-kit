@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { FlowInput } from "./input.js";
@@ -20,13 +21,13 @@ function Suggestions({ anchor, id, rows, index, point, choose }: {
   return <motion.div ref={panel} popover="manual" className="fk-popover fk-panel" inert={!present}
     initial={closed} animate={{ opacity: 1, scaleY: 1 }} exit={closed} transition={transition}
     onMouseDown={e => e.preventDefault()}>
-    <div role="listbox" id={id} className="fk-choice-list" onPointerLeave={() => point(null)}>
+    <FlowScrollbar><div role="listbox" id={id} className="fk-choice-list" onPointerLeave={() => point(null)}>
       {index >= 0 && <motion.span aria-hidden initial={false} animate={{ y: `${index * 100}%` }} transition={transition} />}
       {rows.map((row, i) => <button key={row.id} type="button" tabIndex={-1} id={`${id}-${i}`}
         role="option" aria-selected={index === i} disabled={row.disabled}
         onPointerMove={e => { if (e.pointerType === "mouse" && !row.disabled) point(row.id); }}
         onClick={() => choose(row)}>{row.label}</button>)}
-    </div>
+    </div></FlowScrollbar>
   </motion.div>;
 }
 

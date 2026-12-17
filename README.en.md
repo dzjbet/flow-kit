@@ -8,7 +8,9 @@ Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `fl
 
 The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flow-kit/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
-Browse 35 component entries (`#sort`), ten interaction experiments (`#dock`), eight composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 36 component entries (`#sort`), ten interaction experiments (`#dock`), eight composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+
+`FlowScrollbar` (`#scrollbar`) wraps one native scroll container. Keep the size constraint, `ref`, keyboard focus, accessible name and `onScroll` on that child. The overlay follows horizontal and vertical overflow. Escape restores the starting offset during a drag; forced colors retain native scrollbars.
 
 `FlowKanban` moves globally unique card IDs between short fixed-pitch lanes. `FlowVirtualList` windows fixed-height options and separates keyboard navigation from selection. `FlowTimeline` combines integer-second seeking and selection with local zoom. `FloatingPanel resizable` enables width adjustment and minimization. Try `#projects`, `#settings`, `#files` and `#trading` with in-memory sample data only. The tuner exports a share URL or a `FlowRoot` wrapper. The optional five-second frame probe samples browser callbacks and a reference spring, not display latency.
 

@@ -229,7 +229,7 @@ h1 code {
     flex-direction: column;
     border-right: 1px solid var(--line);
   }
-  .workspace .catalog { padding: 10px; overflow: hidden auto; border: 0 }
+  .workspace .catalog { padding: 10px 14px 10px 10px; overflow: hidden auto; border: 0 }
   .workspace .catalog button, .workspace .pin .fk-button-face {
     height: 44px; padding: 0 15px; gap: 18px; white-space: nowrap;
   }
@@ -352,6 +352,12 @@ h1 code {
   background: var(--paper);
 }
 .stage > header > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (forced-colors: none) {
+  html, .preview-frame, .docs pre {
+    scrollbar-width: thin;
+    scrollbar-color: #88889885 transparent;
+  }
+}
 .preview-frame { display: contents }
 .workspace[data-immersive=true] .stage > header .fk-selector { flex-basis: 380px }
 .workspace[data-immersive=true] .preview-frame {
@@ -902,7 +908,10 @@ pre {
   padding: 24px;
   overflow: auto;
 }
+.stage > .fk-scroll { flex: 1 }
 .stage pre {
+  max-height: 70dvh;
+  margin: 0;
   background: var(--bg);
   flex: 1;
 }
@@ -1088,4 +1097,4 @@ pre {
   }
 }
 .fk-probe { margin-top: 14px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.7 }
-.canvas > :is(.fk-board, .fk-virtual, .fk-timeline) { width: min(100%, 560px); box-sizing: border-box }
+.canvas > :is(.fk-board, .fk-scroll, .fk-timeline) { width: min(100%, 560px); box-sizing: border-box }

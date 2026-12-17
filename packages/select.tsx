@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
@@ -157,6 +158,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
         <motion.span className="fk-arrow" aria-hidden initial={false}
           animate={{ rotate: open ? 225 : 45 }} transition={transition} />
       </button>
+      <FlowScrollbar className="fk-select-scroll">
       <motion.div key={String(floating)} ref={menu} role="listbox" id={id} aria-label={label}
         inert={!open} aria-hidden={!open} initial={false}
         animate={floating ? {
@@ -195,6 +197,7 @@ export function FlowSelect({ label, items, value, onChange, floating = false,
           ))}
         </div>
       </motion.div>
+      </FlowScrollbar>
     </div>
   );
 }

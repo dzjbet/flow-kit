@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { FlowButton, FlowDisclosure } from "./index.js";
@@ -44,7 +45,7 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
   return <FlowPopover label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || "请选择"}`}
     open={parent !== null} onChange={open => { point(selected[0]?.id ?? ""); setParent(open ? "" : null); }}>
     {path.length > 0 && <FlowButton variant="ghost" size="small" onClick={back}>‹ 返回 {path.at(-1)?.label}</FlowButton>}
-    <div ref={list} className="fk-choice-list" onKeyDown={e => {
+    <FlowScrollbar><div ref={list} className="fk-choice-list" onKeyDown={e => {
       preview(null);
       const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
       const i = buttons.indexOf(e.target as HTMLButtonElement);
@@ -63,7 +64,7 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
         }}>
         {row.label}<span aria-hidden>{row.children?.length ? "›" : row.id === value ? "✓" : ""}</span>
       </button>)}
-    </div>
+    </div></FlowScrollbar>
   </FlowPopover>;
 }
 

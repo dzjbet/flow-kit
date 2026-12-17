@@ -2,6 +2,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { useFlow } from "./provider.js";
+import { FlowScrollbar } from "./scrollbar.js";
 
 /** Fixed pitch, single selection. Keep the keyboard cursor separate from the accepted key. */
 export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, onChange,
@@ -28,7 +29,7 @@ export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, o
   function reset() {
     if (items.length) reveal(Math.max(0, items.findIndex(item => itemKey(item) === value)));
   }
-  return <div ref={root} className="fk-virtual" role="listbox" aria-label={label} tabIndex={0}
+  return <FlowScrollbar><div ref={root} className="fk-virtual" role="listbox" aria-label={label} tabIndex={0}
     aria-activedescendant={active === null ? undefined : `${id}-${active}`} style={{ height: rows * pitch }}
     onScroll={e => scroll(Math.floor(e.currentTarget.scrollTop / pitch))}
     onFocus={e => { if (e.currentTarget.matches(":focus-visible")) reset(); }}
@@ -56,5 +57,5 @@ export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, o
           onClick={() => { point(i); onChange(key); }}>{renderItem(item)}{key === value && <b aria-hidden>✓</b>}</div>;
       })}
     </div>
-  </div>;
+  </div></FlowScrollbar>;
 }

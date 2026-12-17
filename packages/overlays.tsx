@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
 import { useFlow, useReducedMotion } from "./provider.js";
@@ -135,7 +136,7 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
             {dismissible && <button type="button" className="fk-close" aria-label="关闭"
               onClick={() => onChange(false)}>×</button>}
             {footer == null ? children : <>
-              <div className="fk-dialog-body">{children}</div>
+              <FlowScrollbar><div className="fk-dialog-body">{children}</div></FlowScrollbar>
               <div className="fk-modal-actions">{footer}</div>
             </>}
           </DialogSurface>
@@ -354,7 +355,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
           <strong>{label}</strong>
           {dismissible && <button type="button" className="fk-close" aria-label="关闭" onClick={() => onChange(0)}>×</button>}
         </div>
-        <div className="fk-sheet-body" ref={body}>{children}</div>
+        <FlowScrollbar><div className="fk-sheet-body" ref={body}>{children}</div></FlowScrollbar>
         {footer != null && <div className="fk-modal-actions">{footer}</div>}
       </motion.section>
     </ModalFrame>

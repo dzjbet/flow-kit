@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { useId, useState } from "react";
 import { motion } from "motion/react";
 import { FlowButton } from "./index.js";
@@ -25,13 +26,13 @@ export function FlowTransfer({ label, options, value, onChange, disabled }: Choi
         <FlowCheckbox label={`${title} ${rows.length}`} disabled={disabled || !ids.length}
           checked={!!ids.length && moves.length === ids.length} indeterminate={!!moves.length && moves.length < ids.length}
           onChange={next => mark(changeSubset(checked, ids, next))} />
-        <motion.div layoutScroll>
+        <FlowScrollbar><motion.div layoutScroll>
           {rows.map(row => <motion.div key={row.id} layout={reduced ? false : "position"}
             layoutId={reduced ? undefined : `${group}-${row.id}`} transition={transition}>
             <FlowCheckbox label={row.label} checked={!row.disabled && pending.has(row.id)}
               disabled={disabled || row.disabled} onChange={() => mark(toggleChoice(checked, row.id))} />
           </motion.div>)}
-        </motion.div>
+        </motion.div></FlowScrollbar>
         <FlowButton size="small" variant="secondary" disabled={disabled || !moves.length} onClick={() => {
           mark(changeSubset(checked, moves, false));
           onChange(changeSubset(value, moves, !right));

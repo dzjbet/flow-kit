@@ -2,6 +2,8 @@ import { useState } from "react";
 import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lucide-react";
 import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect } from "../packages";
 import { UploadDemo } from "./upload";
+import { ScrollbarDemo } from "./scrollbar";
+import scrollbarSource from "./scrollbar.tsx?raw";
 import uploadSource from "./upload.tsx?raw";
 import { FlowKanban, FlowVirtualList } from "../packages";
 
@@ -75,6 +77,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "scrollbar", name: "滚动条", api: "FlowScrollbar", icon: ArrowDownUp, example: ScrollbarDemo,
+    detail: "滚动时浮现，抓住滑条快速定位。", hint: "滚轮或触摸滚动 · 聚焦后方向键浏览 · 拖动中 Esc 复原",
+    component: scrollbarSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: "return <ScrollbarDemo />;",
+  },
   {
     id: "kanban", name: "跨列看板", api: "FlowKanban", icon: ArrowDownUp, example: Board,
     detail: "移动录音任务，同列排序或跨列交接。", hint: "拖动或方向键移动 · Esc 或拖到外部取消",

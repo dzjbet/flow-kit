@@ -1,4 +1,5 @@
 "use client";
+import { FlowScrollbar } from "./scrollbar.js";
 import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { useTableColumns } from "./table-columns.js";
@@ -69,7 +70,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     ? { ...transition, stiffness: transition.stiffness * 1.35, damping: transition.damping * 1.16 }
     : transition;
   return <>
-  <div className="fk-table" data-compact={compact} data-selectable={!!selection} data-track={track}
+  <FlowScrollbar><div className="fk-table" data-compact={compact} data-selectable={!!selection} data-track={track}
     data-flowing={flowing} data-editable={!!onColumnsChange} data-moving={editor.moving}
     onKeyDown={e => {
       clearPreview();
@@ -165,7 +166,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
         </tr>}
       </tbody>
     </table>
-  </div>
+  </div></FlowScrollbar>
   {pagination && <FlowPagination {...pagination} total={ordered.length} label={`${label}分页`} />}
   </>;
 }
