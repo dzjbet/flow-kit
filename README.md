@@ -222,8 +222,8 @@ export function Quality() {
 
 - `FlowSearch` 的 `value` / `onChange` 表示正在输入的原文；`onSearch` 只在编辑停顿（`delay` 默认 250ms）、回车或清空时调用。外部设置 `value` 不自动查询。宿主负责规范化、取消旧请求和拒绝过期响应。
 - `FlowFilters` 与 `FlowMultiSelect` 使用唯一稳定的 `FlowOption.id`，受控 `value` 是 ID 数组。宿主定义空选择和多条件的关系。多选弹层的全选只改动可见且可用的选项，传 `name` 后可用 `FormData.getAll(name)` 读取已选的可用项。
-- `FlowTable` 面向小型本地数据集。先由宿主过滤并重置页码，再由组件按 `column.compare` 对全部传入行排序，最后按 `pagination={{ page, pageSize, onChange }}` 切页；`cell` 仅格式化。排序后请求回到第一页。`compact` 缩小行距。`selection.selectAll` 启用三态本页全选，跳过 `selection.disabled(row)`，保留其他页和筛选外的 ID。删除数据时由宿主清理失效 ID。
-- 服务端分页请单独使用 `FlowPagination`，传 `total`、`page`、正整数 `pageSize` 和 `onChange`。总数变化只约束显示页码，组件不请求数据。不要对单页结果再做本地分页或把单页排序当作全局排序。
+- `FlowTable` 默认本地模式。先由宿主过滤并重置页码，再由组件按 `column.compare` 对全部传入行排序，最后按 `pagination={{ page, pageSize, onChange }}` 切页；`cell` 仅格式化。排序后请求回到第一页。`compact` 缩小行距。`selection.selectAll` 启用三态本页全选，跳过 `selection.disabled(row)`，保留其他页和筛选外的 ID。删除数据时由宿主清理失效 ID。
+- 服务端模式给 `pagination` 增加 `total`，`rows` 只传当前页，组件不再排序或切片。给可排序列传 `sortable: true`，用 `sort: FlowSort | null` 和 `onSortChange({ id, descending })` 控制排序。由宿主一次更新排序和页码，处理过期请求。`loading` 时隐藏旧行、禁用排序和分页。独立 `FlowPagination` 仍可直接使用，页码从 1 开始。
 - `SortableTree` 可传 `collapse={{ ids, onChange }}` 控制折叠分组。拖动以可见行定位，提交时移动完整子树。预览展开仅在本轮拖动内生效；松手只请求展开目标所在路径，取消不改变宿主状态。曲库的「生成歌单」复制跨页选中的曲目，后续整理独立于表格，只在当前示例内有效。
 
 ### 浮层与提示
@@ -243,7 +243,12 @@ export function Quality() {
 - `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`，`size` 有 `small / regular / large`。
 - `FlowInput` 的 `ref` 指向原生输入框，`showCount` 按 `maxLength` 的 UTF-16 单位计数。业务校验与组合输入仍交给宿主。
 - [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，`draggable` 跟手拖动，`draggable="elastic"` 增加圆点拉伸、两端吸附感和底色渐变。拖动只预览，松手按原始位移是否过半请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
-- `FlowSelect` 仍以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
+- `FlowSelect items` 以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
+- 动态单选用 `options: FlowOption[]` 或为业务对象提供 `getValue`、`getLabel`，可选 `isDisabled`、`getGroup`、`renderOption`。字符串 ID 唯一、稳定，未选择用 `null`；`clearable` 清空回传 `null`。表单默认提交 ID，`formValue` 可覆盖。`searchable` 按文本搜索，分组按连续同名项显示，插槽不嵌套交互控件。
+- `FlowMultiSelect` 默认开启 `searchable`、`selectAll`。`maxSelected` 统计全部已选 ID，包括筛选外和禁用项；全选会超限时禁用，不截断。`renderTag` 自定义标签，不替换朗读文本。
+- `FlowAutoComplete` 默认按文本包含匹配。`filter(option, query)` 自定义，远程查询用 `filter={false}`。`onSearch` 只接收输入，选中同时触发 `onChange(label)` 和 `onSelect(id)`。宿主管理 `loading`、`error`、`empty` 与请求取消，等待和失败时不能选旧结果。
+- `FlowNumberField` 的 `prefix` / `suffix` 放单位。`format(value)` 优先于 `precision`（0–100），只改变失焦显示，编辑与提交保留原值。开启 `allowEmpty` 后空白确认回传 `null`，从空值增加时取 `min`。步长、范围、校验约束不变。
+- `FlowCalendar` 内嵌单日或 `range` 区间，和 `FlowDatePicker`、`FlowDateRangePicker` 共用 `min`、`max`、`disabledDate(date)`、`shortcuts=[{ label, date }]`。日期是 `YYYY-MM-DD`；禁用检查针对端点，区间内部是否允许跨越由宿主校验。快捷日期按单次选日处理。
 - `FlowSlider` 的 `min / max / step` 默认 `0 / 100 / 1`，要求递增整数范围且正步长可整除跨度，宿主值应落在有效步点上。`marks` 只保留有效步点，指针在跨度 2% 内吸附；`snap="progressive"` 在宿主接受刻度后将脱离半径放宽到 3.5%，最近刻度改变时重新判断。`snap={false}` 关闭吸附。键盘始终按步长精调。`formatValue` 只变更读数与朗读，提交值始终为原始整数。
 
 行内按钮、链接、表单控件等保留自身操作。自定义交互区可标记 `data-no-drag` 排除拖拽。
@@ -253,6 +258,26 @@ export function Quality() {
 ### 跨系统接入标准
 
 普通场景优先成品；已有菜单或统一提交时用受控编辑器。动态列表按稳定 ID 选择，展示文字与提交值分离。组件处理交互和预览，宿主管理草稿、权限、精度、请求、过期结果及最终确认。新增能力按需启用，保留旧接口与默认值。新增、修改和评审时一律按 `AGENTS.md` 检查组合用法、国际化、键盘、取消、异常、示例和兼容性。
+
+实验室中切换「进阶组合」或「容器组合」，实时参数会同步到「代码」。展开「API 与接入参数」查看公开属性、事件、可提取的默认表达式和相关案例。API 数据仅在实验室加载，宿主包不依赖文档生成器。
+
+```tsx
+<FlowProvider config={presets.B} locale="zh-CN" size="medium" material="glass"
+  defaults={{
+    select: { searchable: true, floating: "reveal" },
+    multiSelect: { selectAll: false },
+    numberField: { wheel: false },
+    timePicker: { precision: "second", loop: true },
+  }}>
+  <App />
+</FlowProvider>
+```
+
+- 显式属性优先，嵌套 Provider 逐项继承。根默认 `presets.B`、`zh-CN`、`medium`。`en-US` 切换内置文案和读屏标签；业务文字、日期格式、时区与数值精度归宿主。修改时间精度时同步传匹配的时间字符串。`useFlowSettings()` 可读取当前语言、尺寸、默认项和物理配置。
+- `size` 的 `small / medium / large` 调整按钮、选择框、输入框及弹层触发器，固定刻度和拖动行距不受影响。传 `size` 或 `material` 会创建 `display: contents` 样式边界；动态切换时始终保留该边界，或在宿主现有元素上切换 `data-flow-material`。
+- `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。
+- `BottomSheet` 默认 `0 / 1 / 2`；传 `snapPoints={[0.4, 0.7, 1]}` 后 0 关闭、1 起按档位对应最大高度的比例。至少两档、正数严格递增、末项 1，与 `halfRatio` 互斥。最小档位需为标题和底部操作留足空间。
+- `FlowContextMenu` 用 `group`、非交互 `content` 和 `shortcut`。仅菜单打开且焦点在其中时响应快捷键，修饰键依次为 `Control+Alt+Shift+Meta`，例 `Control+Shift+K`；保留方向键、Home、End、Tab 和 Esc。
 
 以下交互由宿主按需开启：
 

@@ -38,13 +38,15 @@
 时间表单用 `FlowTimePicker`，确定才回传；已有菜单、抽屉或统一提交时用 `FlowTimeWheel` 直接编辑宿主草稿。
 默认 `HH:mm`，`precision="second"` 对应 `HH:mm:ss`。`loop` 让各列独立循环，不进位。时刻与时长不可混用。
 
-`WheelPicker` 与 `FlowSelect` 适合短选项列表，值为选中索引。`FlowSlider` 只处理整数，默认百分比，
+`WheelPicker` 与 `FlowSelect items` 适合短选项列表，值为选中索引。动态单选首选 `FlowSelect options`，稳定字符串 ID 与显示文字分离；`clearable` 清空回传 null。多选 `maxSelected` 计入不可见已选项，全选不得截断。远端补全用 `onSearch` 与 `filter={false}`，由宿主处理取消、过期响应和加载失败。
+`FlowSlider` 只处理整数，默认百分比，
 `snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
 `FlowNumberField` 和 `FlowRangeSlider` 可用小数步长，要求正步长整除区间，受控值在刻度上，缩放后为安全整数。拖动只预览，松手提交，Esc 取消。数字输入的 `wheel` 需显式开启；双端滑块传有序二元组。
+`FlowNumberField` 的 `format`、`precision` 只改变失焦显示。开启 `allowEmpty` 时区分 null 与 0。`FlowCalendar` 可内嵌，`disabledDate` 只约束端点，区间内部由宿主校验。
 `FlowTabs` 以稳定 ID 选择，`onReorder` 请求新顺序，`onClose` 后由宿主决定后继项。`FlowCommand` 的 `shortcut` 仅在需要全局快捷键时开启，`onSelect` 只接收叶子 ID。
 `FlowPopover` 使用非模态浮层，`open` 和 `onChange` 由宿主提供，关闭不等于提交。
-`BottomSheet` 的 `snap` 为 0/1/2（关/半/全）。`depth` 只缩放显式传入的 `background`，
-全高时从列表顶部下拉最多退到半高，不直接关闭。
+已有锚点用 `FlowPopover anchor`，四向定位自动避让。弹窗 `title` 可自定义，`label` 保持读屏名称。菜单项的 `shortcut` 仅在菜单内生效。
+`BottomSheet` 的 `snap` 默认 0/1/2（关/半/全）。自定义 `snapPoints` 传严格递增的正比例、以 1 结束，0 关闭，其余从 1 计档。`depth` 只缩放显式传入的 `background`，从列表顶部下拉最多退一档，不直接关闭。
 `FlowDialog` 由 `open` 控制；关闭浮层不代表确认操作。`ToastStack` 由宿主管理消息与移除时机。
 弹窗和抽屉用 `footer` 固定操作，禁用 `dismissible` 时必须提供明确退出路径。通知的 `duration`
 只触发移除请求，`action` 单独处理撤销。`FlowTooltip` 给可聚焦元素补充文本，关键操作不可仅靠悬停。
@@ -61,7 +63,7 @@
 导航与分段默认先试 `stretch`；多级 `FlowDisclosure spatial` 各层独立受控，Esc 由内向外收起。
 `FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；短表可用 `selection.track` 跟踪已选行，悬停不移动行。
 `FlowFilters ink` 固定条件位置，`FlowMultiSelect tags` 只折叠显示，`FlowPagination sliding` 只移动数字。
-先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端分页单独接 `FlowPagination`，
+先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端用独立 `FlowPagination`，或传 `pagination.total` 仅展示当前页，`sort` 和 `onSortChange` 一次请求排序及页码，`loading` 隔离旧行。
 不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`
 使用稳定选项 ID；筛选不丢失不可见项。`SortableTree` 折叠仅改变可见行，移动要保留整个子树。
 `SortableTree magnetic` 横向改变一级，悬停临时展开，松手后才请求展开目标路径。
@@ -69,5 +71,6 @@
 `FloatingPanel` 需要有高度的定位容器。`SplitPane` 左栏由百分比控制。`FlowCard` 与 `FlowPages`
 使用非交互封面，分别用于就地展开和两视图切换；后者保持两页挂载，宿主负责暂停隐藏页的业务订阅。
 
-可运行用例：启动仓库的 `npm run dev`，在实验室选择组件和参数，切换到「代码」。
+`FlowProvider` 支持 `locale`（zh-CN / en-US）、`size`、`material` 和 `defaults`（select、multiSelect、numberField、timePicker）。显式属性优先，嵌套逐项继承。动态切换材质时保持容器稳定，不重挂载控件。
+可运行用例：启动仓库的 `npm run dev`，在实验室选择组件和参数，展开「API 与接入参数」，切换到「代码」。
 复制后先验证减少动态效果、主题、键盘、数据刷新与取消路径，再逐个页面推广。

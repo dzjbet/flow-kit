@@ -54,6 +54,20 @@ Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList 
 
 Use the palette button for eight color schemes, a custom accent, transition choices and desktop sidebar modes. Apply `themeStyle({ palette: "forest", dark: true })` to a container to scope colors. Add `adaptive: false` to the motion config for uniform springs. Try the dashboard, icon morphs and skeleton loading in the feedback section.
 
+### Cross-application integration
+
+Choose the standard example or a composition in the lab. The code tab reflects live parameters. Expand **API 与接入参数** for public prop types, events, extracted defaults and examples. These docs are generated on the build side. For future changes follow the compatibility and composition rules in `AGENTS.md`.
+
+- `FlowProvider` defaults to `presets.B`, `locale="zh-CN"` and `size="medium"`. Use `en-US` for built-in labels including accessible names. `small` and `large` change common control sizes. Providing `size` or `material` adds a `display: contents` boundary; keep it mounted when switching. Nested providers inherit each default, and explicit component props win. `useFlowSettings()` reads the effective settings.
+- `defaults` accepts `select: { searchable, floating }`, `multiSelect: { searchable, selectAll }`, `numberField: { wheel }` and `timePicker: { precision, loop }`. Match time values to the effective precision. The host owns business copy, time zones, validation, requests and persistence.
+- `FlowSelect` keeps the original `items`/index contract. Pass `options` with stable string IDs and labels or supply `getValue` and `getLabel`. `searchable`, `clearable`, `isDisabled`, `getGroup` (contiguous groups) and `renderOption` are optional. Clearing emits `null`. Form submission uses the ID unless `formValue` overrides it.
+- `FlowMultiSelect` counts hidden and disabled selections towards `maxSelected`. A batch exceeding the limit is disabled rather than truncated. Use `renderTag` to customize tags. Search and select-all default to enabled.
+- `FlowAutoComplete` accepts a predicate or `filter={false}` for remote matching. `onSearch` fires on input only. Provide `loading`, `error`, `empty` and discard stale responses in the host.
+- `FlowNumberField` supports `prefix`, `suffix`, `allowEmpty` (`null` on clear) and display-only `format` or `precision` (0–100). Editing uses the raw number; step and range checks still apply.
+- `FlowCalendar` embeds single-day or `range` selection. The inline and popup versions share `disabledDate` and `shortcuts` (`{ label, date }[]`). Only endpoints are checked; validate interior dates in the host.
+- `FlowPopover` accepts an external `anchor` ref instead of `trigger`, with `top`, `bottom`, `left` and `right` collision-aware placement. `FlowDialog` supports a visual `title` and `size` (`small`, `regular`, `large` or pixels). `BottomSheet snapPoints` takes at least two increasing positive ratios ending at 1, with 0 closed and 1 the first stop. Reserve room for the header and footer.
+- `FlowTable` treats `pagination.total` as remote mode. Supply the current page only; use `sortable`, `sort`, `onSortChange` and `loading`. Update page and sort in one host request. `FlowContextMenu` supports `group`, non-interactive `content` and menu-scoped shortcuts like `Control+Shift+K`.
+
 ### Materials
 
 Use **材质** in the lab header to compare `solid` (default), `glass`, `ceramic`, `metal` and `matte`. The lab remembers the selection and includes it in copied examples. In your app, load `@flowkit-ui/react/style.css` and set `data-flow-material={material}` on an existing container. Change the attribute in place to preserve component state. A nested `data-flow-material="solid"` restores the default locally. Portals outside the container need the attribute on their mount point too.
