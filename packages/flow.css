@@ -1057,16 +1057,6 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-button[data-tilt=true] { perspective: 360px }
 .fk-button[data-size=small] .fk-button-face { padding: 8px 14px; font-size: .875em; border-radius: 9px }
 .fk-button[data-size=large] .fk-button-face { padding: 17px 34px; font-size: 1.0625em }
-.fk-button[data-variant=secondary] .fk-button-face,
-.fk-button[data-variant=ghost] .fk-button-face {
-  background: var(--fk-soft); color: var(--fk-color); box-shadow: none;
-}
-.fk-button[data-variant=ghost]:not(:hover) .fk-button-face { background: transparent }
-.fk-button[data-variant=danger] .fk-button-face {
-  background: var(--flow-danger, #bd2443); color: var(--flow-on-danger, white); box-shadow: none;
-}
-.fk-button:has(> .fk-spinner) .fk-button-face { color: transparent }
-.fk-button:has(> .fk-spinner) .fk-button-face > * { opacity: 0 }
 .fk-button[data-variant=primary] .fk-spinner { color: var(--flow-on-primary, white) }
 .fk-button[data-variant=danger] .fk-spinner { color: var(--flow-on-danger, white) }
 .fk-spinner {
@@ -1074,16 +1064,57 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
 }
 .fk-button-face {
+  --fk-fill: var(--flow-primary, var(--fk-color));
+  --fk-shadow: color-mix(in srgb, var(--fk-fill) 23%, transparent);
+  --fk-rim: color-mix(in srgb, var(--fk-fill), black 23%);
+  --fk-depth: 2px;
+  --fk-bevel: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #00000014;
+  pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: var(--flow-primary, var(--fk-color));
+  background:
+    radial-gradient(ellipse 75% 110% at calc(50% + var(--fk-light-x, 0) * 7%) calc(var(--fk-light-y, 0) * 10%), #ffffff20, transparent),
+    linear-gradient(transparent 35%, #0000000d), var(--fk-fill);
   color: var(--flow-on-primary, white);
   border-radius: 11px;
   padding: 14px 28px;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--fk-color) 22%, transparent);
+  box-shadow: var(--fk-bevel), 0 var(--fk-depth) var(--fk-rim), 0 4px 9px var(--fk-shadow);
+  transition: translate 140ms ease-out, box-shadow 140ms ease-out;
 }
+.fk-button[data-variant=danger] .fk-button-face {
+  --fk-fill: var(--flow-danger, #bd2443);
+  color: var(--flow-on-danger, white);
+}
+.fk-button:is([data-variant=secondary], [data-variant=ghost]) .fk-button-face {
+  --fk-fill: var(--fk-soft);
+  --fk-depth: 1px;
+  --fk-rim: color-mix(in srgb, var(--fk-soft), var(--fk-color) 16%);
+  --fk-shadow: color-mix(in srgb, var(--fk-color) 9%, transparent);
+  color: var(--fk-color);
+}
+@media (hover: hover) {
+  .fk-button:enabled:hover .fk-button-face {
+    translate: 0 -1px;
+    box-shadow: var(--fk-bevel), 0 var(--fk-depth) var(--fk-rim), 0 6px 13px var(--fk-shadow);
+  }
+}
+.fk-button[data-pressed=true]:enabled .fk-button-face {
+  translate: 0 var(--fk-depth);
+  box-shadow: inset 0 2px 4px #00000024, inset 0 -1px 0 #ffffff1a, 0 0 transparent, 0 1px 2px var(--fk-shadow);
+  transition-duration: 65ms;
+}
+.fk-button[data-variant=ghost]:where([data-pressed=false]:not(:hover), :disabled) .fk-button-face {
+  background: transparent;
+  box-shadow: none;
+}
+.fk-button[data-reduced=true][data-variant] .fk-button-face {
+  translate: none;
+  transition: none;
+}
+.fk-button:has(> .fk-spinner) .fk-button-face { color: transparent }
+.fk-button:has(> .fk-spinner) .fk-button-face > * { opacity: 0 }
 .fk-button:disabled {
   cursor: default;
   opacity: 0.65;

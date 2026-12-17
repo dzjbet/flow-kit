@@ -175,11 +175,13 @@ export function FlowButton({
   const [press, setPress] = useState<{ x: number; y: number } | null>(null);
   const { reduced, transition } = useFlow("FlowButton");
   const blocked = disabled || loading;
+  const pressed = !!press && !blocked;
   const enabled = magnetic && !reduced && !blocked;
   const tilt = enabled && magnetic === "tilt";
   const options = "mass" in transition ? transition : {};
   const x = useSpring(0, options);
   const y = useSpring(0, options);
+  const magneticStyle = enabled ? { x, y, "--fk-light-x": x, "--fk-light-y": y } : undefined;
   function reset() {
     x.set(0);
     y.set(0);
@@ -196,6 +198,8 @@ export function FlowButton({
       className={className ? `fk-button ${className}` : "fk-button"}
       data-variant={variant}
       data-tilt={tilt}
+      data-pressed={pressed}
+      data-reduced={reduced}
       data-size={size}
       aria-busy={loading || button["aria-busy"]}
       disabled={blocked}
@@ -226,10 +230,10 @@ export function FlowButton({
     >
       <motion.span
         className="fk-button-face"
-        style={enabled ? { x, y, pointerEvents: "none" } : undefined}
+        style={magneticStyle}
         initial={false}
         animate={{
-          scale: press && !blocked && !reduced ? .95 : 1,
+          scale: pressed && !reduced ? .95 : 1,
           rotateX: tilt && press ? -press.y * 18 : 0,
           rotateY: tilt && press ? press.x * 12 : 0,
         }}
