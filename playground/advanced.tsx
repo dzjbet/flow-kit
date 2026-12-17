@@ -100,7 +100,7 @@ export const advanced = [
     id: "tree", name: "嵌套拖拽", api: "SortableTree", icon: ListTree, example: Playlists,
     detail: "展开和收起「通勤」，观察连线和相邻分组如何移动。拖一首歌停在折叠组上，可临时展开。",
     hint: "向右移入上组 · 向左移出 · 方向键调整 · Esc 取消并还原折叠状态",
-    code: `const [items, set] = useState<import("@flow-kit/react").TreeItem[]>([
+    code: `const [items, set] = useState<import("@flowkit-ui/react").TreeItem[]>([
     { id: "a", label: "通勤", children: [{ id: "1", label: "Afterglow" }, { id: "2", label: "Blue Hour" }] },
     { id: "b", label: "夜晚", children: [{ id: "3", label: "Night Drive" }] },
     { id: "4", label: "Soft Focus" }

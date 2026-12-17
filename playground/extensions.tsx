@@ -80,7 +80,7 @@ export const extensions = [
   {
     id: "scrollbar", name: "滚动条", api: "FlowScrollbar", icon: ArrowDownUp, example: ScrollbarDemo,
     detail: "滚动时浮现，抓住滑条快速定位。", hint: "滚轮或触摸滚动 · 聚焦后方向键浏览 · 拖动中 Esc 复原",
-    component: scrollbarSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: scrollbarSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <ScrollbarDemo />;",
   },
   {
@@ -129,7 +129,7 @@ export const extensions = [
   {
     id: "upload", name: "文件上传", api: "FlowUpload", icon: Upload, example: UploadDemo,
     detail: "拖入或选择单个文件，点击上传后模拟等待，不发送文件。", hint: "上限 10 MiB · 等待中可取消",
-    component: uploadSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: uploadSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <UploadDemo />;",
   },
   {

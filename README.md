@@ -2,6 +2,29 @@
 
 [English](README.en.md) · 交互动效实验室、React 组件和可独立使用的 OpenCode Skill。
 
+采用 [MIT 许可证](https://gitee.com/Mdzj/flow-kit/blob/master/LICENSE)，允许商用、修改和再分发，请保留版权及许可声明。
+
+## 在 React 19 项目中使用
+
+npm 首次公开发布后，可直接安装。发布前可按下方「本地安装」使用安装包。
+
+```sh
+npm install @flowkit-ui/react motion@12
+```
+
+```tsx
+import { FlowButton, FlowProvider, presets } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
+
+export default function App() {
+  return (
+    <FlowProvider config={presets.B}>
+      <FlowButton onClick={() => alert("你好，FlowKit！")}>试一下</FlowButton>
+    </FlowProvider>
+  );
+}
+```
+
 体验 Motion 物理弹簧：先试 A 克制、B 丝滑（默认）、C 弹性，再调刚度、阻尼和质量。点「代码」复制带当前参数的最小可运行示例，点「复制配置」只取 JSON。
 
 ## 跑起来
@@ -130,8 +153,8 @@ npm run dev
 
 ```tsx
 import { useState } from "react";
-import { FlowButton, FlowSelect, materials, type FlowMaterial } from "@flow-kit/react";
-import "@flow-kit/react/style.css";
+import { FlowButton, FlowSelect, materials, type FlowMaterial } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
 
 function MaterialDemo() {
   const [material, setMaterial] = useState<FlowMaterial>("solid");
@@ -154,14 +177,14 @@ function MaterialDemo() {
 
 ### 本地安装
 
-React 19、React DOM 19、Motion 12，ESM。当前是本地包，不需要发布到 npm。
+React 19、React DOM 19、Motion 12，ESM。可用本地安装包验证尚未发布的版本。
 
 ```sh
 # 在 FlowKit 根目录
 npm pack
 
 # 在目标项目中，将本地文件路径替换成实际位置
-npm install motion@12 /path/to/flow-kit/flow-kit-react-0.11.0.tgz
+npm install motion@12 /path/to/flow-kit/flowkit-ui-react-0.11.0.tgz
 ```
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
@@ -169,7 +192,7 @@ npm install motion@12 /path/to/flow-kit/flow-kit-react-0.11.0.tgz
 **让 Agent 默认使用 FlowKit 交互。** 本仓库的 [AGENTS.md](AGENTS.md) 覆盖组件库、实验室和示例，并随安装包分发。外部项目安装依赖后，需将下面这段合并到宿主根目录的 `AGENTS.md`，或所用 Agent 自动读取的项目规则文件中：
 
 ```md
-新增、修改或审查 UI（含测试页面和示例）前，先读取并遵守 `node_modules/@flow-kit/react/AGENTS.md`。
+新增、修改或审查 UI（含测试页面和示例）前，先读取并遵守 `node_modules/@flowkit-ui/react/AGENTS.md`。
 优先复用已有组件，再组合或扩展。确需自研时参考最相近的组件，遵循「响应快、过程连续、收尾稳定」。
 默认使用 FlowKit 的弹窗进退场、下拉与列表跟随高亮、按钮按压反馈，无需用户逐次指定。
 ```
@@ -179,8 +202,8 @@ npm install motion@12 /path/to/flow-kit/flow-kit-react-0.11.0.tgz
 ```tsx
 "use client";
 import { useState } from "react";
-import { FlowProvider, FlowSelector, presets } from "@flow-kit/react";
-import "@flow-kit/react/style.css";
+import { FlowProvider, FlowSelector, presets } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
 
 export function Quality() {
   const [value, setValue] = useState(1);

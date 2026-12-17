@@ -1,7 +1,16 @@
 {
-  "name": "@flow-kit/react",
+  "name": "@flowkit-ui/react",
   "version": "0.11.0",
-  "private": true,
+  "description": "React interaction components with spring motion, tactile materials and customizable themes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitee.com/Mdzj/flow-kit.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "files": ["lib", "packages/flow.css", "AGENTS.md"],
   "exports": {

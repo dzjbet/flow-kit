@@ -455,7 +455,7 @@ export const demos = [
     id: "checkbox", name: "复选框", api: "FlowCheckbox", icon: Check, example: Reminders,
     detail: "选择部分提醒时，全选框显示短横线。勾选所有可选项，短横线变为对勾。",
     hint: "点文字或方框切换 · Tab 聚焦 · 空格勾选 · 必选项不参与全选",
-    component: checkboxSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: checkboxSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <Reminders />;",
   },
   {

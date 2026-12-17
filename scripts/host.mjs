@@ -17,7 +17,7 @@ try {
   const tarball = readdirSync(root).find(n => n.endsWith(".tgz"));
   const deps = Object.fromEntries(["react", "react-dom", "motion", "@types/react", "@types/react-dom"].map(name =>
     [name, JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")).version]));
-  write("package.json", JSON.stringify({ private: true, type: "module", dependencies: { ...deps, "@flow-kit/react": `file:${tarball}` } }));
+  write("package.json", JSON.stringify({ private: true, type: "module", dependencies: { ...deps, "@flowkit-ui/react": `file:${tarball}` } }));
   execFileSync("npm", ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"], { cwd: root, stdio: "inherit" });
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
@@ -50,8 +50,8 @@ try {
   console.log(`Checking ${routes.size} examples`);
   // Instrument the consumer, without adding profiling code to the package.
   write("board-probe.tsx", `import { useState } from "react";
-    import { FlowKanban, FlowProvider, presets } from "@flow-kit/react";
-    import "@flow-kit/react/style.css";
+    import { FlowKanban, FlowProvider, presets } from "@flowkit-ui/react";
+    import "@flowkit-ui/react/style.css";
     let renders = 0, commits = 0;
     Object.assign(window, { readRenders: () => renders, readCommits: () => commits });
     export default function Probe() {
@@ -112,8 +112,8 @@ try {
   await server.close();
   server = undefined;
   for (const component of ["FlowButton", "FlowNumberField", "FlowKanban", "FlowVirtualList", "FlowTimeline"]) {
-    write("main.jsx", `import { FlowProvider, ${component} } from "@flow-kit/react";
-      import "@flow-kit/react/style.css"; window.example = [FlowProvider, ${component}];`);
+    write("main.jsx", `import { FlowProvider, ${component} } from "@flowkit-ui/react";
+      import "@flowkit-ui/react/style.css"; window.example = [FlowProvider, ${component}];`);
     const result = await build({ ...options, build: { write: false, rollupOptions: {
       external: id => /^(react|react-dom|motion)(\/|$)/.test(id),
     } } });

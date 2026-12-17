@@ -304,8 +304,8 @@ function Tuner({
   link.searchParams.set("flow", JSON.stringify({ config, ...theme, effect, material }));
   const wrapper = `"use client";
 import type { ReactNode } from "react";
-import { FlowProvider, themeStyle } from "@flow-kit/react";
-import "@flow-kit/react/style.css";
+import { FlowProvider, themeStyle } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
 
 export function FlowRoot({ children }: { children: ReactNode }) {
   return <FlowProvider config={${JSON.stringify(config)}}>
@@ -469,8 +469,8 @@ function Laboratory({
   const body = typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code;
   const imports = new Set([demo.api, ...Array.from(body.matchAll(/<(Flow[A-Z]\w*)\b/g), match => match[1])]);
   const source = `"use client";
-import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`} } from "@flow-kit/react";
-import "@flow-kit/react/style.css";
+import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`} } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
 ${composite ?? `import { useState } from "react";`}
 
 function Example() {
@@ -601,7 +601,7 @@ export default function Demo() {
 }
 
 const install = `npm install motion
-npm install /path/to/flow-kit/flow-kit-react-${version}.tgz`;
+npm install /path/to/flow-kit/flowkit-ui-react-${version}.tgz`;
 function Docs({ page, config }: { page: number; config: FlowConfig }) {
   return (
     <article className="docs">

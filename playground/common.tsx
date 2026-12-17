@@ -41,7 +41,7 @@ export const common = [
     example: () => <div className="demo-card"><Preferences /></div>,
     detail: "五个控件组成一份播放方案。提交时读取原生表单值，失败后保留草稿。",
     hint: "勾选失败模拟 → 保存 → 重试 · 在下拉框输入 A 或 F 定位",
-    component: preferencesSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: preferencesSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <Preferences />;",
   },
   {
@@ -70,7 +70,7 @@ export const common = [
     example: BasicTable,
     detail: "流动模式下体验行高亮和选中跟踪，切到高级模式可展开详情、拖动列和调整列宽。切换时保留选择和排序。",
     hint: "高级模式：聚焦列手柄后按左右键移动或调宽 · Esc 取消拖动",
-    component: tableSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: tableSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <BasicTable />;",
   },
   {
@@ -78,7 +78,7 @@ export const common = [
     example: ClipStudio,
     detail: "模拟音频剪辑。打开多首曲目，分别设置选段和倍速，再调整页签顺序。每首歌独立保留本次草稿。",
     hint: "拖动分隔线或收起曲目栏 · 关闭后重开可找回草稿 · 重置示例清空全部",
-    component: studioSource.replace('"../packages"', '"@flow-kit/react"'),
+    component: studioSource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: "return <ClipStudio />;",
   },
   {
@@ -87,7 +87,7 @@ export const common = [
     example: ({ enhanced }: { enhanced: boolean }) => <div className="library-demo"><Library compact={enhanced} /></div>,
     detail: "按艺人、风格和关键词筛选，跨页勾选歌曲，生成一份可以拖动整理的歌单。",
     hint: "全选仅作用于本页 · 已选项跨筛选保留 · 歌单只在本次演示中有效",
-    component: librarySource.replace('"../packages"', '"@flow-kit/react"'),
+    component: librarySource.replace('"../packages"', '"@flowkit-ui/react"'),
     code: (enhanced: boolean) => `return <Library compact={${enhanced}} />;`,
   },
 ];

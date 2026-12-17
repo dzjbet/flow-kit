@@ -2,11 +2,15 @@
 
 [中文](README.md) · An interaction lab, controlled React components and a portable OpenCode skill.
 
+Released under the [MIT License](LICENSE). Commercial use, modification and redistribution are allowed with the copyright and permission notices retained.
+
+After the first public npm release, run `npm install @flowkit-ui/react motion@12` in a React 19 app. Until then, use the local tarball below.
+
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.11.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flowkit-ui-react-0.11.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flowkit-ui/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
-The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flow-kit/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
+The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flowkit-ui/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
 Browse 36 component entries (`#sort`), ten interaction experiments (`#dock`), eight composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
@@ -52,9 +56,9 @@ Use the palette button for eight color schemes, a custom accent, transition choi
 
 ### Materials
 
-Use **材质** in the lab header to compare `solid` (default), `glass`, `ceramic`, `metal` and `matte`. The lab remembers the selection and includes it in copied examples. In your app, load `@flow-kit/react/style.css` and set `data-flow-material={material}` on an existing container. Change the attribute in place to preserve component state. A nested `data-flow-material="solid"` restores the default locally. Portals outside the container need the attribute on their mount point too.
+Use **材质** in the lab header to compare `solid` (default), `glass`, `ceramic`, `metal` and `matte`. The lab remembers the selection and includes it in copied examples. In your app, load `@flowkit-ui/react/style.css` and set `data-flow-material={material}` on an existing container. Change the attribute in place to preserve component state. A nested `data-flow-material="solid"` restores the default locally. Portals outside the container need the attribute on their mount point too.
 
-Import `materials` and `type FlowMaterial` from `@flow-kit/react` for your own picker. Each entry is `[id, Chinese label, English label]`. Persistence is up to the host. See the [working example](README.md#切换控件材质).
+Import `materials` and `type FlowMaterial` from `@flowkit-ui/react` for your own picker. Each entry is `[id, Chinese label, English label]`. Persistence is up to the host. See the [working example](README.md#切换控件材质).
 
 Buttons, sliders, switches, checkboxes, tabs and other controls use the selected finish. Inputs and search fields use recessed shading. Cards, dialogs, menus, sheets and notifications pick up edge lighting without texturing their content.
 

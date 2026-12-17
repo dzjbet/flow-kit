@@ -14,7 +14,7 @@
 
 先核对宿主的 React、Motion、样式和包管理器。优先使用项目现有能力。
 仓库根目录执行 `npm ci`、`npm pack`，将 tarball 安装到宿主项目，保持 React 单实例。
-在应用入口引入 `@flow-kit/react/style.css`。使用 `FlowProvider` 注入 `config`；
+在应用入口引入 `@flowkit-ui/react/style.css`。使用 `FlowProvider` 注入 `config`；
 通过 `--flow-accent`、`--flow-soft`、`--flow-surface` 和 `--flow-border` 覆盖颜色。
 
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
