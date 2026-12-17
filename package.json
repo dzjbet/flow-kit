@@ -3,7 +3,7 @@
   "version": "0.10.0",
   "private": true,
   "type": "module",
-  "files": ["lib", "packages/flow.css"],
+  "files": ["lib", "packages/flow.css", "AGENTS.md"],
   "exports": {
     ".": { "types": "./lib/index.d.ts", "import": "./lib/index.js" },
     "./style.css": "./packages/flow.css"

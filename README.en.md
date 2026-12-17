@@ -6,6 +6,8 @@ With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:431
 
 Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flow-kit-react-0.10.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flow-kit/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
+The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flow-kit/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
+
 Browse 24 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
 Open 手感对比 to replay A/B/C and custom springs at 0.25×, 0.5× or 1×. Scrub a shared 1,200 ms timeline for displacement, estimated speed and overshoot on a simulated 100 px move. Reduced motion uses manual scrubbing. 手感收藏 saves named base settings and the adaptive toggle locally. Try `#studio` for a simulated multi-tab clip editor with per-track draft ranges and playback speeds.

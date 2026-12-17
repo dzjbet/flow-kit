@@ -1,5 +1,17 @@
 # 在 React 项目中使用 FlowKit
 
+## 默认交互
+
+实验室、测试页面、可复制示例与宿主共用以下默认值：
+
+- 模态弹窗用 `FlowDialog`，就地设置用 `FlowPopover`。让组件接收 `open` 完成进退场，避免关闭时直接卸载。
+- 单选用 `FlowSelect floating="reveal"`，多选用 `FlowMultiSelect`，面板内常驻列表用 `FlowSelector vertical`。
+  复用同一块跟随鼠标滑动的高亮，悬停不提交。操作菜单用 `FlowContextMenu`，搜索命令用 `FlowCommand`。
+- 操作按钮用 `FlowButton`，保留按压和释放反馈。组件自带触发按钮时只传内容，避免嵌套按钮。
+- 沿用宿主配置，减少动态效果时保留焦点和状态反馈。完整规则见 FlowKit 源码或安装包根目录的 `AGENTS.md`。
+
+## 接入与组件契约
+
 先核对宿主的 React、Motion、样式和包管理器。优先使用项目现有能力。
 仓库根目录执行 `npm ci`、`npm pack`，将 tarball 安装到宿主项目，保持 React 单实例。
 在应用入口引入 `@flow-kit/react/style.css`。使用 `FlowProvider` 注入 `config`；

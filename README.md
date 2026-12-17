@@ -104,6 +104,16 @@ npm install motion@12 /path/to/flow-kit/flow-kit-react-0.10.0.tgz
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
 
+**让 Agent 默认使用 FlowKit 交互。** 本仓库的 [AGENTS.md](AGENTS.md) 覆盖组件库、实验室和示例，并随安装包分发。外部项目安装依赖后，需将下面这段合并到宿主根目录的 `AGENTS.md`，或所用 Agent 自动读取的项目规则文件中：
+
+```md
+新增、修改或审查 UI（含测试页面和示例）前，先读取并遵守 `node_modules/@flow-kit/react/AGENTS.md`。
+优先复用已有组件，再组合或扩展。确需自研时参考最相近的组件，遵循「响应快、过程连续、收尾稳定」。
+默认使用 FlowKit 的弹窗进退场、下拉与列表跟随高亮、按钮按压反馈，无需用户逐次指定。
+```
+
+若 Agent 无法访问依赖目录，将规则正文合并到宿主规则中，升级 FlowKit 时同步更新。保留宿主原有规则。
+
 ```tsx
 "use client";
 import { useState } from "react";
