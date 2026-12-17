@@ -10,6 +10,7 @@ function ModalFrame({ label, dismiss, children }: {
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
   const backdrop = useRef(false);
   const present = useIsPresent();
   useLayoutEffect(() => {
@@ -25,8 +26,19 @@ function ModalFrame({ label, dismiss, children }: {
       });
     };
   }, []);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    // Reversing an inert exit reuses the open dialog, so showModal won't refocus it.
+    if (!present || document.activeElement !== document.body) return;
+    const target = lastFocus.current;
+    if (target && el.contains(target)) target.focus({ preventScroll: true });
+    if (document.activeElement === document.body) el.focus({ preventScroll: true });
+  }, [present]);
   return (
     <dialog className="fk-modal" ref={ref} aria-label={label} inert={!present}
+      onFocusCapture={e => {
+        if (e.target.closest("dialog") === e.currentTarget) lastFocus.current = e.target;
+      }}
       onCancel={e => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();

@@ -198,6 +198,29 @@ test("locked sheet stays open while its list scrolls, with explicit exit", async
   await expect(button("查看队列")).toBeFocused();
 });
 
+test("reopening a dialog during exit keeps the same focused editor", async ({ page }) => {
+  await page.goto("/#dialog");
+  const trigger = page.getByRole("button", { name: "详情" });
+  await trigger.click();
+  const field = page.getByRole("textbox", { name: "曲目名称" });
+  await field.focus();
+  const reused = await field.evaluate(async input => {
+    const dialog = input.closest("dialog")!;
+    const button = dialog.parentElement!.querySelector<HTMLButtonElement>(".fk-dialog-trigger")!;
+    // Simulate a controlled host reversing open before the exiting layer is removed.
+    dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
+    await new Promise(requestAnimationFrame);
+    const exiting = dialog.inert;
+    button.click();
+    await new Promise(requestAnimationFrame);
+    return exiting && dialog.open && !dialog.inert && input.isConnected;
+  });
+  expect(reused).toBe(true);
+  await expect(field).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
 test("dirty dialog keeps draft and only the top layer handles Escape", async ({ page }) => {
   await page.goto("/#dialog");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
