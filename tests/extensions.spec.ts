@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("tree select reopens only the selected path", async ({ page }) => {
+  await page.goto("/#tree-select");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("分类 · 独立流行").click();
+  await button("爵士").click();
+  await expect(button("独立流行")).toHaveAttribute("aria-pressed", "true");
+  await button("摇摆乐").click();
+  await button("分类 · 摇摆乐").click();
+  await expect(button("流行")).toHaveAttribute("aria-expanded", "false");
+  await expect(button("摇摆乐")).toHaveAttribute("aria-pressed", "true");
+});
+
 test("upload waits for explicit action and can restart after cancellation", async ({ page }) => {
   await page.goto("/#upload");
   const zone = page.getByRole("group", { name: "模拟上传" });

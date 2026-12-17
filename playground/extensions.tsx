@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Calendar, ListTree, Search, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowUpload } from "../packages";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowTreeSelect, FlowUpload } from "../packages";
 
 function UploadDemo() {
   return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise(resolve => {
@@ -25,12 +25,23 @@ function Genre() {
   return <FlowCascader label="风格" value={value} onChange={set} options={genres} />;
 }
 
+function GenreTree() {
+  const [value, set] = useState("indie");
+  return <FlowTreeSelect label="分类" value={value} onChange={set} options={genres} />;
+}
+
 function Dates() {
   const [value, set] = useState<[string, string]>(["2028-02-24", "2028-03-01"]);
   return <FlowDateRangePicker label="巡演" value={value} onChange={set} />;
 }
 
 export const extensions = [
+  {
+    id: "tree-select", name: "树形选择器", api: "FlowTreeSelect", icon: ListTree, example: GenreTree,
+    detail: "并排查看多个展开分支，重开时定位到已选分类。", hint: "点分组展开 · 点末级选择 · Esc 逐层收起",
+    code: `const [value, set] = useState("indie");
+  return <FlowTreeSelect label="分类" value={value} onChange={set} options={${JSON.stringify(genres)}} />;`,
+  },
   {
     id: "upload", name: "文件上传", api: "FlowUpload", icon: Upload, example: UploadDemo,
     detail: "拖入或选择单个文件，点击上传后模拟等待，不发送文件。", hint: "上限 10 MiB · 等待中可取消",

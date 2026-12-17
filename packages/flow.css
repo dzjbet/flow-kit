@@ -777,6 +777,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 @media (prefers-reduced-motion: no-preference) {
   .fk-upload { transition: background-color 120ms, border-color 120ms }
 }
+.fk-tree-select .fk-button { width: 100% }
+.fk-tree-select .fk-button-face { justify-content: flex-start }
+.fk-tree-select .fk-content { display: grid; padding: 4px 4px 6px 14px }
 .fk-options { position: relative; max-height: 264px; overflow: auto; isolation: isolate }
 .fk-options > span {
   position: absolute; inset: 0 0 auto; height: 44px; border-radius: 10px;

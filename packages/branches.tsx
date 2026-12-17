@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { FlowButton } from "./index.js";
+import { FlowButton, FlowDisclosure } from "./index.js";
 import { FlowPopover } from "./popover.js";
 import { useFlow } from "./provider.js";
 import type { FlowOption } from "./filters.js";
@@ -64,5 +64,29 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
         {row.label}<span aria-hidden>{row.children?.length ? "›" : row.id === value ? "✓" : ""}</span>
       </button>)}
     </div>
+  </FlowPopover>;
+}
+
+export function FlowTreeSelect({ label, options, value, onChange }: BranchProps) {
+  const [expanded, expand] = useState<string[] | null>(null);
+  const selected = pathTo(options, value);
+  function render(nodes: readonly FlowBranch[]): React.ReactNode {
+    return nodes.map(node => {
+      const open = expanded?.includes(node.id) ?? false;
+      if (node.disabled) return <FlowButton key={node.id} variant="ghost" disabled>{node.label}</FlowButton>;
+      if (node.children?.length) return <FlowDisclosure key={node.id} title={node.label} spatial open={open}
+        onChange={next => expand(ids => !ids ? null : next ? [...ids, node.id] : ids.filter(id => id !== node.id))}>
+        {render(node.children)}
+      </FlowDisclosure>;
+      return <FlowButton key={node.id} variant={node.id === value ? "secondary" : "ghost"}
+        aria-pressed={node.id === value} onClick={() => {
+          expand(null);
+          if (node.id !== value) onChange(node.id);
+        }}>{node.label}{node.id === value && <span aria-hidden> ✓</span>}</FlowButton>;
+    });
+  }
+  return <FlowPopover label={label} trigger={`${label} · ${selected.at(-1)?.label ?? "请选择"}`}
+    open={expanded !== null} onChange={next => expand(next ? selected.slice(0, -1).map(n => n.id) : null)}>
+    <div className="fk-tree-select">{render(options)}</div>
   </FlowPopover>;
 }
