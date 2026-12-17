@@ -819,6 +819,17 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-theme-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.fk-theme-picker > label { display: flex; align-items: center; justify-content: space-between }
+.fk-theme-picker > label input { background: none; border: 0; cursor: pointer }
+.fk-theme-picker .fk-selector { font-size: 12px }
+.fk-theme-picker .fk-selector button { padding-inline: 2px }
+.fk-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px }
+.fk-swatches button { border-radius: 10px; border: 1px solid var(--flow-border, #dedee9) }
+.fk-swatches .fk-button .fk-button-face { justify-content: start; color: inherit; padding: 9px }
+.fk-swatches i { width: 17px; height: 17px; border-radius: 50%; flex: none }
+.fk-swatches button[aria-pressed=true] { background: var(--flow-soft, #f1efff); border-color: var(--flow-accent, #6850ed) }
+.fk-swatches button[aria-pressed=true] i { outline: 1px solid currentColor; outline-offset: 2px }
 .fk-color-chip {
   display: inline-block; width: 16px; height: 16px; margin-right: 8px;
   vertical-align: middle; border-radius: 50%; box-shadow: var(--fk-raised); outline: 1px solid #8886;

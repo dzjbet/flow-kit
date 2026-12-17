@@ -17,6 +17,7 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  Palette,
   Pin,
   PinOff,
   MousePointer2,
@@ -27,7 +28,7 @@ import {
   Waves,
 } from "lucide-react";
 import {
-  FlowProvider, FlowThemeToggle,
+  FlowProvider, FlowThemeToggle, FlowThemePicker,
   useReducedMotion,
   FlowButton,
   FlowCommand,
@@ -41,7 +42,7 @@ import {
   componentPhysics,
   FlowIndicator, type IndicatorStyle,
   materials, type FlowMaterial, palettes, themeStyle, type FlowTheme,
-  changeTheme, type ThemeEffect,
+  type ThemeEffect,
   type FlowConfig,
 } from "../packages";
 import { demos as original } from "./demos";
@@ -52,7 +53,6 @@ import { workspace } from "./workspace";
 import { extensions } from "./extensions";
 import { physics } from "./physics";
 import { data } from "./data";
-import { Appearance } from "./appearance";
 import { Comparison } from "./comparison";
 import mark from "../mark.svg";
 import skill from "../skills/flow-interaction/SKILL.md?raw";
@@ -699,10 +699,7 @@ function App() {
   }, [mode]);
   const [{ config, theme, effect, material }, set] = useState(initial);
   const { dark } = theme;
-  function paint(next: FlowTheme, event?: React.MouseEvent) {
-    const point = event?.detail ? { x: event.clientX, y: event.clientY } : undefined;
-    changeTheme(() => set(prev => ({ ...prev, theme: next })), event ? effect : "instant", point);
-  }
+  const [open, setOpen] = useState(false);
   const [page, go] = useState(currentPage);
   useEffect(() => {
     const sync = () => go(currentPage());
@@ -745,8 +742,16 @@ function App() {
         <MaterialPicker value={material} change={material => set(prev => ({ ...prev, material }))} />
         <Tuner config={config} theme={theme} material={material} effect={effect} change={config => set(prev => ({ ...prev, config }))}
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
-        <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
-          setEffect={effect => set(prev => ({ ...prev, effect }))} />
+        <div className="appearance">
+          <FlowPopover label="外观" open={open} onChange={setOpen}
+            trigger={<span title="主题设置"><Palette aria-label="主题设置" /></span>}>
+            <FlowThemePicker>
+              <strong>桌面侧栏</strong>
+              <FlowSelector label="桌面侧栏" indicator="stretch" items={["固定", "推移", "悬浮"]}
+                value={["fixed", "push", "overlay"].indexOf(mode)} onChange={i => setMode((["fixed", "push", "overlay"] as const)[i])} />
+            </FlowThemePicker>
+          </FlowPopover>
+        </div>
         <div className="theme"><FlowThemeToggle>{dark ? <Sun /> : <Moon />}</FlowThemeToggle></div>
         <a
           href="https://gitee.com/Mdzj/flow-kit"
