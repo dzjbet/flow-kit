@@ -10,6 +10,8 @@ import { Integration as date } from "./date";
 import dateCode from "./date.tsx?raw";
 import { Integration as popover } from "./popover";
 import popoverCode from "./popover.tsx?raw";
+import { Integration as dialog } from "./dialog";
+import dialogCode from "./dialog.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -19,6 +21,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  dialog: { Example: dialog, source: dialogCode, parameter: "宽版",
+    api: "size 可传 small、regular（默认）、large 或像素宽度。title 替换标题内容，label 保留读屏名称。关闭丢弃草稿，确认才保存。" },
   popover: { Example: popover, source: popoverCode, parameter: "右侧",
     api: "anchor 接收已挂载元素的 ref，与 trigger 二选一。placement 默认 bottom，可用 top、left、right。外部锚点自行控制打开和可访问属性。" },
   date: { Example: date, source: dateCode, parameter: "禁用周末",

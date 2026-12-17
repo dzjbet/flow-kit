@@ -55,7 +55,10 @@ function ModalFrame({ label, dismiss, children }: {
   );
 }
 
-function DialogSurface({ origin, children }: {
+type DialogSize = "small" | "regular" | "large" | number;
+
+function DialogSurface({ origin, children, size }: {
+  size?: DialogSize;
   origin: { x: number; y: number; width: number; height: number } | null;
   children: ReactNode;
 }) {
@@ -82,16 +85,19 @@ function DialogSurface({ origin, children }: {
     `inset(calc(50% - ${(origin?.height ?? 0) / 2}px) calc(50% - ${(origin?.width ?? 0) / 2}px) round 12px)`,
     "inset(calc(0% - 0px) calc(0% - 0px) round 22px)",
   ]);
+  const width = typeof size === "string" ? { small: 320, regular: 420, large: 680 }[size] : size;
   return <>
     {!reduced && <motion.div className="fk-shade" aria-hidden style={{ opacity: shade }} />}
     <motion.section className="fk-dialog"
-      style={{ opacity: progress, x, y, scale, clipPath: origin ? clipPath : "none" }}>
+      style={{ width, opacity: progress, x, y, scale, clipPath: origin ? clipPath : "none" }}>
       {children}
     </motion.section>
   </>;
 }
 
-export function FlowDialog({ trigger, label, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
+export function FlowDialog({ trigger, label, title, size, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
+  title?: ReactNode;
+  size?: DialogSize;
   trigger?: ReactNode;
   fromTrigger?: boolean;
   footer?: ReactNode;
@@ -131,8 +137,8 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
     <AnimatePresence>
       {open && (
         <ModalFrame key="dialog" label={label} dismiss={dismissible ? () => onChange(false) : undefined}>
-          <DialogSurface origin={anchored && origin.width > 0 ? origin : null}>
-            <strong>{label}</strong>
+          <DialogSurface size={size} origin={anchored && origin.width > 0 ? origin : null}>
+            <strong>{title ?? label}</strong>
             {dismissible && <button type="button" className="fk-close" aria-label="关闭"
               onClick={() => onChange(false)}>×</button>}
             {footer == null ? children : <>

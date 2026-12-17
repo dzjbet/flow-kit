@@ -1104,7 +1104,8 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-dialog {
   position: relative;
   box-sizing: border-box;
-  width: min(420px, 92vw);
+  width: 420px;
+  max-width: 92vw;
   max-height: 86dvh;
   overflow: auto;
   background: var(--fk-paper);

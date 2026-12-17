@@ -5,6 +5,18 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("dialog custom title preserves accessible name and preview is not a submission", async ({ page }) => {
+  await integration(page, "dialog");
+  const trigger = page.getByRole("button", { name: "提醒 08:00:00" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "编辑提醒" });
+  await expect(dialog.locator(".fk-dialog")).toHaveCSS("width", "680px");
+  await dialog.getByRole("spinbutton", { name: "秒" }).press("ArrowUp");
+  await expect(dialog.getByText("提醒时间 · 08:00:59")).toBeVisible();
+  await dialog.getByRole("button", { name: "关闭" }).click();
+  await expect(trigger).toBeFocused();
+});
+
 test("external popover anchor restores focus and fits a narrow viewport", async ({ page }) => {
   await integration(page, "popover");
   const anchor = page.getByRole("button", { name: "站点说明" });
