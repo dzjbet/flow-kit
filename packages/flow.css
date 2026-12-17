@@ -1572,3 +1572,14 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-virtual [aria-selected=true] { color: var(--flow-accent, #6850ed); font-weight: 600 }
 .fk-virtual .fk-selection { position: absolute; inset: 0 0 auto; width: 100%; border-radius: 9px;
   background: var(--flow-soft, #8070ff22); pointer-events: none }
+.fk-board { position: relative; isolation: isolate; display: flex; overflow: clip; border-radius: 14px }
+.fk-lane { text-align: center; line-height: 36px; background: var(--flow-soft, #8070ff14);
+  box-shadow: var(--fk-recessed); border-radius: 12px; font-weight: 600; font-size: 13px }
+.fk-board > button {
+  position: absolute; margin-left: 4px; height: 50px; border: 1px solid var(--flow-border, #dedee9);
+  border-radius: 10px; font: inherit; color: inherit; font-size: 13px; padding: 3px;
+  background: var(--fk-sheen), var(--flow-surface, white); box-shadow: var(--fk-raised);
+  touch-action: none; user-select: none; cursor: grab; overflow: hidden; overflow-wrap: anywhere;
+}
+.fk-board > button[data-held=true] { cursor: grabbing; box-shadow: var(--fk-raised), 0 8px 18px #18153533 }
+.fk-board > button:focus-visible { outline: 2px solid var(--flow-accent, #6850ed); outline-offset: -2px }

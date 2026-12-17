@@ -82,7 +82,7 @@ const channels = [
   ] },
   { name: "交互实验室", home: "dock", groups: [
     { title: "创意交互", items: [entry("dock"), entry("island"), entry("gallery"), entry("panel"), entry("image")] },
-    { title: "动效能力", items: [entry("pages"), entry("icon"), entry("virtual"), entry("timeline")] },
+    { title: "动效能力", items: [entry("pages"), entry("icon"), entry("virtual"), entry("timeline"), entry("kanban")] },
   ] },
   { name: "组合案例", home: "form", groups: [
     { title: "组合案例", items: [entry("form"), entry("table"), entry("dashboard"), entry("studio")] },

@@ -3,7 +3,17 @@ import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lu
 import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect } from "../packages";
 import { UploadDemo } from "./upload";
 import uploadSource from "./upload.tsx?raw";
-import { FlowVirtualList } from "../packages";
+import { FlowKanban, FlowVirtualList } from "../packages";
+
+const board = [
+  { id: "a", label: "待录", cards: ["主唱", "吉他"] },
+  { id: "b", label: "混音", cards: ["鼓组"] },
+  { id: "c", label: "完成", cards: [] },
+];
+function Board() {
+  const [lanes, set] = useState(board);
+  return <FlowKanban label="制作进度" lanes={lanes} renderCard={id => id} onChange={set} />;
+}
 
 function Virtual() {
   const [tracks] = useState(() => Array.from({ length: 10000 }, (_, i) => `录音 ${i + 1}`));
@@ -65,6 +75,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "kanban", name: "跨列看板", api: "FlowKanban", icon: ArrowDownUp, example: Board,
+    detail: "移动录音任务，同列排序或跨列交接。", hint: "拖动或方向键移动 · Esc 或拖到外部取消",
+    code: `const [lanes, set] = useState(${JSON.stringify(board)});
+  return <FlowKanban label="制作进度" lanes={lanes} renderCard={id => id} onChange={set} />;`,
+  },
   {
     id: "virtual", name: "虚拟列表", api: "FlowVirtualList", icon: ListTree, example: Virtual,
     detail: "一万条录音，仅挂载视口和缓冲行。", hint: "方向键浏览 · Enter 确认 · Esc 返回已选",
