@@ -1,5 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+test("switching from a deep catalog entry hides the bar only when the new list fits", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/#sort");
+  const nav = page.getByRole("navigation", { name: "组件" });
+  const bar = page.locator(".fk-sidebar .fk-scroll-y");
+  await expect(bar).toBeVisible();
+  await expect.poll(() => nav.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "交互实验室", exact: true }).click();
+  await expect(nav.getByRole("button", { name: "跨列看板" })).toBeVisible();
+  await expect.poll(() => nav.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0);
+  await expect(bar).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 540 });
+  await expect(bar).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await expect(bar).toBeHidden();
+  await page.getByRole("button", { name: "基础组件", exact: true }).click();
+  await expect(bar).toBeVisible();
+});
+
 test("catalog keeps its selection and width through drag, Escape and a second grip", async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 760 });
   await page.goto("/#press");

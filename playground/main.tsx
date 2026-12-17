@@ -493,7 +493,8 @@ export default function Demo() {
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
       </FlowButton>
       <FlowScrollbar><nav className="catalog" ref={catalog} aria-label="组件">
-        <FlowIndicator key={String(compact)} className="nav-light" value={item.id} vertical={!compact} variant={indicator} />
+        {/* A previous catalog's highlight can extend the new scroll range during its return. */}
+        <FlowIndicator key={`${channel.home}:${compact}`} className="nav-light" value={item.id} vertical={!compact} variant={indicator} />
         {channel.groups.map(({ title, items }) => (
           <section key={title}>
             <h3 data-rail-label>{title}</h3>
