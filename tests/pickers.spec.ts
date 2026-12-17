@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test("color validates HEX, previews RGB and confirms only the final draft", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#color");
+  const trigger = page.getByRole("button", { name: "封面颜色 · #6850ED" });
+  const field = page.getByRole("textbox", { name: "HEX" });
+  const confirm = page.getByRole("button", { name: "确定", exact: true });
+  await trigger.click();
+  await field.fill("#ff01gg");
+  await expect(confirm).toBeDisabled();
+  await field.fill("#ff0100");
+  const blue = page.getByRole("slider", { name: "蓝" });
+  await blue.press("ArrowRight");
+  await expect(field).toHaveValue("#FF0101");
+  await blue.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(field).toHaveValue("#6850ED");
+  await field.fill("#abc123");
+  await expect(blue).toHaveValue("35");
+  await confirm.click();
+  await expect(page.getByRole("button", { name: "封面颜色 · #ABC123" })).toBeFocused();
+});
+
 test("time wheels discard edits on Escape and commit both columns together", async ({ page }) => {
   await page.goto("/#time");
   const trigger = page.getByRole("button", { name: "首播时间 · 19:30" });

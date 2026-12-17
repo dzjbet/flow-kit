@@ -8,7 +8,7 @@ Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `fl
 
 The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flow-kit/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
-Browse 25 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 28 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
 Click the search icon or press Ctrl/⌘ + K to find a demo by Chinese name, API name or channel. Use the arrow keys to preview, Enter to open and Escape to cancel. On `#command` the demo owns the shortcut; the search icon still works. The catalog uses `FlowCommand` with `itemName="组件"` to customize its search and empty-state labels.
 
@@ -31,6 +31,8 @@ Explore Flow Physics: `FlowGallery` expands a grid tile in place, `FlowIsland` r
 `FlowDatePicker` (`#date`) takes `label`, `value`, `onChange` and optional inclusive `min`/`max` as YYYY-MM-DD (years 0001–9999). Arrows and Page Up/Down preview; click or Enter selects. Escape cancels.
 
 `FlowTimePicker` (`#time`) takes `label`, `value` (24-hour `HH:mm`) and `onChange`. The hour and minute wheels edit a draft. Confirm to apply; Escape or outside click discards it.
+
+`FlowColorPicker` (`#color`) takes `label`, `value` (`#RRGGBB`) and `onChange`. Edit HEX or RGB, compare the original (left) with the draft (right), and confirm to emit uppercase HEX. Invalid drafts cannot be confirmed.
 
 Compare `FlowSelector` indicators (`slide`, `stretch`, `liquid`), `SortableList magnetic` with optional `visibleRows`, and `WheelPicker kinetic`. Use `onTick` for decorative feedback only.
 

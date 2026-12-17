@@ -718,6 +718,23 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-color-chip {
+  display: inline-block; width: 16px; height: 16px; margin-right: 8px;
+  vertical-align: middle; border-radius: 50%; box-shadow: var(--fk-raised); outline: 1px solid #8886;
+}
+.fk-color-preview {
+  display: grid; grid-template-columns: 1fr 1fr; height: 54px; margin-bottom: 12px;
+  overflow: hidden; border-radius: 12px; border: 1px solid var(--fk-edge);
+}
+.fk-color-channel {
+  display: grid; grid-template-columns: 20px 1fr 30px; align-items: center; gap: 14px;
+  font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.fk-color-channel > div { background-size: 100% 6px; background-position: center; background-repeat: no-repeat }
+.fk-color-channel .fk-slider { margin: 0 }
+.fk-color-channel .fk-slider:has(:focus-visible) { outline-offset: -2px; border-radius: 8px }
+.fk-color-channel .fk-rail { background: transparent }
+.fk-color-channel :is(.fk-fill, .fk-rail i, .fk-thumb span) { display: none }
 .fk-time {
   display: grid; grid-template-columns: 1fr 64px 1fr; align-items: center;
   text-align: center; font-size: 18px; font-variant-numeric: tabular-nums;

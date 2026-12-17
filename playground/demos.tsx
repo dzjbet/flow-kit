@@ -7,6 +7,7 @@ import {
   Bell,
   Calendar,
   Clock,
+  Palette,
   Check,
   Cloud,
   Disc3,
@@ -32,6 +33,7 @@ import {
   FlowButton,
   FlowDatePicker,
   FlowTimePicker,
+  FlowColorPicker,
   FlowInput,
   FlowTooltip,
   FlowTooltipGroup,
@@ -49,6 +51,11 @@ import {
   FlowDialog,
   FlowSelect,
 } from "../packages";
+
+function CoverColor() {
+  const [value, set] = useState("#6850ED");
+  return <FlowColorPicker label="封面颜色" value={value} onChange={set} />;
+}
 
 function ReleaseTime() {
   const [value, set] = useState("19:30");
@@ -549,6 +556,13 @@ export const demos = [
     hint: "滚动或拖动 · ↑ ↓ 微调 · 确定后生效",
     code: `const [value, set] = useState("19:30");
   return <FlowTimePicker label="首播时间" value={value} onChange={set} />;`,
+  },
+  {
+    id: "color", name: "颜色选择器", api: "FlowColorPicker", icon: Palette, example: CoverColor,
+    detail: "拖动 RGB 滑块或输入六位 HEX 色值。左侧是原色，右侧是待确认的颜色。",
+    hint: "方向键单步调色 · 确定后生效 · Esc 取消",
+    code: `const [value, set] = useState("#6850ED");
+  return <FlowColorPicker label="封面颜色" value={value} onChange={set} />;`,
   },
   {
     id: "wheel", name: "滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,

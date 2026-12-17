@@ -1,7 +1,9 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { FlowButton } from "./index.js";
+import { FlowInput } from "./input.js";
+import { FlowSlider } from "./slider.js";
 import { FlowPopover } from "./popover.js";
 import { useFlow } from "./provider.js";
 import { WheelPicker } from "./wheel.js";
@@ -20,7 +22,27 @@ function PickerActions({ cancel, confirm, disabled }: {
   </div>;
 }
 
-function TimeDraft({ value, cancel, onChange }: PickerProps & { cancel: () => void }) {
+type DraftProps = { value: string; cancel: () => void; confirm: (draft: string) => void };
+
+function DraftPicker({ label, value, onChange, editor: Editor, swatch }: PickerProps & {
+  editor: (props: DraftProps) => ReactNode; swatch?: ReactNode;
+}) {
+  const [open, toggle] = useState(false);
+  const [session, restart] = useState(0);
+  return <FlowPopover label={label} trigger={<>{swatch}{label} · {value}</>} open={open}
+    onChange={next => {
+      // Reset only the editor when reversing an exit, including pending wheel gestures.
+      if (next) restart(n => n + 1);
+      toggle(next);
+    }}>
+    <Editor key={`${session}:${value}`} value={value} cancel={() => toggle(false)} confirm={draft => {
+      toggle(false);
+      if (draft !== value) onChange(draft);
+    }} />
+  </FlowPopover>;
+}
+
+function TimeDraft({ value, cancel, confirm }: DraftProps) {
   const [hour, setHour] = useState(Number(value.slice(0, 2)));
   const [minute, setMinute] = useState(Number(value.slice(3)));
   const draft = `${hours[hour]}:${minutes[minute]}`;
@@ -34,26 +56,49 @@ function TimeDraft({ value, cancel, onChange }: PickerProps & { cancel: () => vo
       <b aria-hidden>:</b>
       <WheelPicker kinetic label="分钟" items={minutes} value={minute} onChange={setMinute} />
     </div>
-    <PickerActions cancel={cancel} confirm={() => {
-      cancel();
-      if (draft !== value) onChange(draft);
-    }} />
+    <PickerActions cancel={cancel} confirm={() => confirm(draft)} />
   </>;
 }
 
 export function FlowTimePicker(props: PickerProps) {
-  const [open, toggle] = useState(false);
-  const [session, restart] = useState(0);
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(props.value))
     throw new RangeError("FlowTimePicker requires a 24-hour HH:mm value.");
-  return <FlowPopover label={props.label} trigger={`${props.label} · ${props.value}`} open={open}
-    onChange={next => {
-      // Reopening during exit must discard any pending wheel gesture.
-      if (next) restart(n => n + 1);
-      toggle(next);
-    }}>
-    <TimeDraft key={session} {...props} cancel={() => toggle(false)} />
-  </FlowPopover>;
+  return <DraftPicker {...props} editor={TimeDraft} />;
+}
+
+const hex = /^#[0-9a-f]{6}$/i;
+
+function ColorDraft({ value, cancel, confirm }: DraftProps) {
+  const [draft, edit] = useState(value);
+  const valid = hex.test(draft);
+  const color = valid ? draft : value;
+  return <>
+    <div className="fk-color-preview" aria-hidden>
+      <span style={{ backgroundColor: value }} /><span style={{ backgroundColor: color }} />
+    </div>
+    <FlowInput label="HEX" value={draft} onChange={edit} spellCheck={false}
+      error={valid ? undefined : "请输入 # 加六位十六进制数字"} />
+    {["红", "绿", "蓝"].map((label, i) => {
+      const start = 1 + i * 2;
+      const channel = (pair: string) => color.slice(0, start) + pair + color.slice(start + 2);
+      const n = parseInt(color.slice(start, start + 2), 16);
+      return <div className="fk-color-channel" key={label}>
+        <span>{label}</span>
+        <div style={{ backgroundImage: `linear-gradient(to right, ${channel("00")}, ${channel("ff")})` }}>
+          <FlowSlider label={label} value={n} max={255} snap={false} disabled={!valid}
+            onChange={next => edit(channel(next.toString(16).padStart(2, "0")).toUpperCase())} />
+        </div>
+        <span>{n}</span>
+      </div>;
+    })}
+    <PickerActions cancel={cancel} disabled={!valid} confirm={() => confirm(draft.toUpperCase())} />
+  </>;
+}
+
+export function FlowColorPicker(props: PickerProps) {
+  if (!hex.test(props.value)) throw new RangeError("FlowColorPicker requires a #RRGGBB value.");
+  return <DraftPicker {...props} value={props.value.toUpperCase()} editor={ColorDraft}
+    swatch={<span className="fk-color-chip" aria-hidden style={{ backgroundColor: props.value }} />} />;
 }
 
 // Calendar arithmetic uses UTC throughout; values are civil dates, never instants.
