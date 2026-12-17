@@ -1,6 +1,6 @@
 {
   "name": "@flowkit-ui/react",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "React interaction components with spring motion, tactile materials and customizable themes.",
   "license": "MIT",
   "repository": {
