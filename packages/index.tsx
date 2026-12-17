@@ -296,6 +296,7 @@ type Drag = {
   grab: number;
   balance: number;
   tilt: number;
+  scrollSpeed: number;
   time: number;
   clientX: number;
   clientY: number;
@@ -410,8 +411,18 @@ export function SortableList<T>({
         : active.to;
     const edge = Math.max(0, Math.min((items.length - 1) * pitch, offset));
     const extra = offset - edge;
+    // Reuse the hit-test bounds so a stationary drag in the middle needs no frame loop.
+    let scrollSpeed = 0;
+    if (valid && viewport.current && Math.abs(event.clientY - active.start) > 4) {
+      const band = Math.min(56, clip.height / 4);
+      if (box.bottom > clip.bottom && event.clientY > clip.bottom - band)
+        scrollSpeed = (1 - (clip.bottom - event.clientY) / band) ** 2;
+      else if (box.top < clip.top && event.clientY < clip.top + band)
+        scrollSpeed = -((1 - (event.clientY - clip.top) / band) ** 2);
+    }
     return {
       ...active,
+      scrollSpeed,
       clientX: event.clientX,
       clientY: event.clientY,
       time: event.timeStamp,
@@ -432,25 +443,20 @@ export function SortableList<T>({
   }, [drag]);
   const currentDrag = useRef(drag);
   useLayoutEffect(() => { currentDrag.current = drag; });
+  const scrolling = !!drag?.scrollSpeed;
   useEffect(() => {
     const node = viewport.current;
-    if (!node || !drag) return;
+    if (!node || !scrolling) return;
     let last = performance.now();
     let remainder = 0;
     let frame = requestAnimationFrame(scroll);
     function scroll(now: number) {
       const active = currentDrag.current;
-      if (!node || !active) return;
+      if (!node || !active?.scrollSpeed) return;
       frame = requestAnimationFrame(scroll);
       const dt = Math.max(0, Math.min(32, now - last));
       last = now;
-      if (active.outside || Math.abs(active.clientY - active.start) <= 4) return;
-      const rect = node.getBoundingClientRect();
-      const edge = Math.min(56, rect.height / 4);
-      const speed = Math.max(0, 1 - (rect.bottom - active.clientY) / edge) ** 2
-        - Math.max(0, 1 - (active.clientY - rect.top) / edge) ** 2;
-      if (!speed) return;
-      remainder += speed * dt * .65;
+      remainder += active.scrollSpeed * dt * .65;
       const step = Math.trunc(remainder);
       remainder -= step;
       if (!step) return;
@@ -462,7 +468,7 @@ export function SortableList<T>({
       }
     }
     return () => cancelAnimationFrame(frame);
-  }, [drag?.id, magnet, pitch, items.length]);
+  }, [scrolling, drag?.id, magnet, pitch, items.length]);
   const rows = (
     <div
       ref={list}
@@ -540,6 +546,7 @@ export function SortableList<T>({
                   clientY: e.clientY,
                   balance: 1 - 2 * (e.clientX - left) / width,
                   tilt: 0,
+                  scrollSpeed: 0,
                   time: e.timeStamp,
                   pull: 0,
                   outside: false,
