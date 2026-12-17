@@ -570,7 +570,7 @@ export default function Demo() {
               </FlowButton>}
             </header>
             <div className="preview-frame" hidden={view !== "preview"}>
-              <motion.div ref={canvas} className="canvas" style={{ width: immersive ? previewWidths[widthIndex].width : undefined }}
+              <motion.div ref={canvas} className="canvas" data-example={id} style={{ width: immersive ? previewWidths[widthIndex].width : undefined }}
                 layout={reduced ? false : "position"} layoutDependency={immersive}
                 transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
                 <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />

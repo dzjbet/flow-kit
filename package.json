@@ -12,7 +12,8 @@
     "dev": "vite --host 127.0.0.1 --port 4319 --strictPort",
     "build": "tsc --noEmit && tsc -p packages && vite build --base ./",
     "prepack": "tsc -p packages",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:browsers": "playwright test roadmap.spec.ts --browser=all --workers=3"
   },
   "peerDependencies": {
     "react": "^19.0.0",
@@ -23,6 +24,7 @@
     "@playwright/test": "^1.55.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "axe-core": "^4.14.1",
     "lucide-react": "^0.550.0",
     "motion": "^12.23.0",
     "react": "^19.2.0",
