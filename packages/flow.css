@@ -251,6 +251,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   user-select: none; outline-offset: -3px;
 }
 .fk-split > [role=separator]::before {
+  translate: calc(var(--fk-strain, 0) * 1px) 0;
   content: ""; position: absolute; inset: calc(50% - 16px) 7px; border-radius: 6px;
   background: var(--flow-accent, #6850ed);
 }

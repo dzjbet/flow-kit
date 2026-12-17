@@ -34,6 +34,13 @@ try {
   const rest = () => page.evaluate(() => new Promise(resolve =>
     requestAnimationFrame(() => requestAnimationFrame(resolve))));
   console.log({ chromium: browser.version(), baseURL });
+  await page.waitForTimeout(800);
+  const idle = await metrics();
+  await page.waitForTimeout(1000);
+  const end = await metrics();
+  console.log({ idleMs: round((end.Timestamp - idle.Timestamp) * 1000),
+    taskMs: round((end.TaskDuration - idle.TaskDuration) * 1000),
+    layouts: end.LayoutCount - idle.LayoutCount, styles: end.RecalcStyleCount - idle.RecalcStyleCount });
   // Measure event delivery to the first observable DOM displacement, not scanout.
   for (const busy of [false, true]) {
     const latency = [];
@@ -152,6 +159,7 @@ try {
   const routes = { workspace: ".fk-tab-grip", pagination: ".fk-pagination", pages: ".fk-pages",
     context: ".fk-context-trigger", command: ".workspace-demo button" };
   for (const [route, selector] of Object.entries(routes)) {
+    if (process.argv.includes("--drag-only")) break;
     if (route !== "workspace") {
       if (!process.argv.includes("--all-routes")) break;
       await page.reload();

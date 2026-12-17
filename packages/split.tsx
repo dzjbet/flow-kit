@@ -23,6 +23,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
   const { transition, reduced } = useFlow();
   const root = useRef<HTMLDivElement>(null);
   const percent = useMotionValue(value);
+  const strain = useMotionValue(0);
   const width = useTransform(() => {
     const p = Math.max(0, Math.min(80, percent.get()));
     return `calc(${p}% - ${p * handleWidth / 100}px)`;
@@ -34,12 +35,15 @@ export function SplitPane({ first, second, value, onChange, label }: {
   const target = preview ?? value;
   useLayoutEffect(() => {
     if (dragging) return;
+    if (reduced) strain.jump(0);
+    else animate(strain, 0, transition);
     if (reduced) percent.jump(value);
     else animate(percent, value, transition);
-  }, [dragging, value, reduced, transition, percent]);
+  }, [dragging, value, reduced, transition, percent, strain]);
   return <div className="fk-split" ref={root} data-dragging={dragging}>
     <motion.div inert={value === 0} style={{ width }}>{first}</motion.div>
-    <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label} style={{ flexBasis: handleWidth }}
+    <motion.div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label}
+      style={{ flexBasis: handleWidth, "--fk-strain": strain } as import("react").CSSProperties}
       aria-valuemin={0} aria-valuemax={80} aria-valuenow={target}
       aria-valuetext={target ? `${target}%` : dragging ? "松手折叠" : "已折叠"}
       onKeyDown={e => {
@@ -61,11 +65,13 @@ export function SplitPane({ first, second, value, onChange, label }: {
         const origin = root.current!.firstElementChild!.getBoundingClientRect().width * 100 / space;
         const x = e.clientX;
         start(e, p => {
-          const raw = Math.max(0, Math.min(80, origin + (p.clientX - x) * 100 / space));
+          const requested = origin + (p.clientX - x) * 100 / space;
+          const raw = Math.max(0, Math.min(80, requested));
+          strain.jump(reduced ? 0 : 4 * Math.tanh((requested - raw) / 6));
           const next = raw === origin ? value : landing(raw);
           // Track pixels directly; only the rounded landing label needs a render.
           const t = (raw - 50) / snapRadius;
-          percent.jump(Math.abs(t) <= 1 ? 50 + snapRadius * t ** 3 * (2 - t ** 2) : raw);
+          percent.jump(p.clientX !== x && Math.abs(t) <= 1 ? 50 + snapRadius * t ** 3 * (2 - t ** 2) : raw);
           return next;
         });
       }}
@@ -73,7 +79,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
       {dragging && <span aria-hidden data-edge={target === 0}>
         {target === 0 ? "松手折叠" : target === 50 ? "等分" : `${target}%`}
       </span>}
-    </div>
+    </motion.div>
     <div>{second}</div>
   </div>;
 }

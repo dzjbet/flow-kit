@@ -99,6 +99,21 @@ test("split releases to center then collapses and reopens", async ({ page }) => 
   await expect(bar).toHaveAttribute("aria-valuenow", "50");
 });
 
+test("reversing the separator and losing focus restores the accepted width", async ({ page }) => {
+  await page.goto("/#split");
+  const bar = page.getByRole("separator");
+  for (const key of ["End", "Home", "End", "Home", "Enter"]) await bar.press(key);
+  await bar.hover();
+  const { x, y, width } = (await page.locator(".fk-split").boundingBox())!;
+  await page.mouse.down();
+  for (const p of [.95, .1, .97]) await page.mouse.move(x + width * p, y + 20);
+  await expect(bar).toHaveAttribute("aria-valuenow", "80");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.mouse.up();
+  await expect(bar).toHaveAttribute("aria-valuenow", "50");
+  await expect.poll(async () => (await bar.boundingBox())!.x + 9).toBeCloseTo(x + width / 2, 0);
+});
+
 test("floating panel docks and cancels to its last edge", async ({ page }) => {
   await page.goto("/#panel");
   const button = page.getByRole("button", { name: "移动迷你播放器" });
