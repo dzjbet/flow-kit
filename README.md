@@ -12,6 +12,19 @@
 npm install @flowkit-ui/react motion@12
 ```
 
+**让 Agent 按完整任务接入（0.12 起）**：在宿主根目录执行下列命令。先预览，再合并。默认安装 OpenCode 项目规则和 Skill；可换成 `--agent=codex`、`--agent=claude`、`--agent=cursor` 或 `--agent=all`。
+
+```sh
+npx @flowkit-ui/react init --dry-run
+npx @flowkit-ui/react init
+# 把 flowkit/FlowRoot.tsx 接到真实入口，已有 Provider 时只合并需要的选项
+npx @flowkit-ui/react check
+```
+
+`init` 在 `AGENTS.md`（OpenCode / Codex）、`CLAUDE.md` 或 Cursor 规则文件中合并标记区块，复制对应工具的项目 Skill 和入口示例。保留标记以外的宿主规则，跳过已修改的 Skill 和模板；升级时请对照提示手动合并。不改业务源码、不在安装依赖时自动执行。
+
+`check` 只读扫描 JS/TS、JSX/TSX、CSS/SCSS，报告入口、主题、材质、固定色、原生下拉、自制弹层和条件卸载线索。默认提醒，`--strict` 有发现时退出码为 1。文本匹配可能漏掉别名或命中注释；无法证明 Agent 已遵守规则。交付时请演示一条实际操作，包括键盘预览、取消、失败、确认、焦点和窄屏回归。
+
 ```tsx
 import { FlowButton, FlowProvider, presets } from "@flowkit-ui/react";
 import "@flowkit-ui/react/style.css";
@@ -46,7 +59,7 @@ npm run dev
 
 ### 四个频道
 
-- [基础组件](http://127.0.0.1:4319/#sort)：36 个入口。输入框、选择器、下拉选择、日期选择器、折叠面板、拖拽排序和弹窗各有两种用法。页内切换用法，预览与代码同步到实际 API。
+- [基础组件](http://127.0.0.1:4319/#sort)：37 个入口。输入框、选择器、下拉选择、日期选择器、折叠面板、拖拽排序和弹窗各有两种用法。页内切换用法，预览与代码同步到实际 API。
 - [交互实验室](http://127.0.0.1:4319/#dock)：Dock、灵动岛、唱片架、浮动面板、图片预览、共享元素转场、图标变形、虚拟列表、时间轴和跨列看板。
 - [组合案例](http://127.0.0.1:4319/#form)：表单、曲库工作台、可编辑仪表盘和 [多标签工作台](http://127.0.0.1:4319/#studio)。模拟剪辑的选段和倍速按曲目 ID 保留，关闭页签后重新打开仍可继续，重置示例清空草稿。
 - [设计规范](http://127.0.0.1:4319/#design)：主题色、排版、层级、物理参数、[交互规范](http://127.0.0.1:4319/#rules) 和 [接入指南](http://127.0.0.1:4319/#install)。
@@ -145,6 +158,25 @@ npm run dev
 整页换肤时，在点击回调中调用 `changeTheme(() => setTheme(next), "reveal", { x: e.clientX, y: e.clientY })`。
 可选 `fade` 或 `instant`。连续切换以最后一次为准，减少动态或缺少视图过渡时直接应用。实时取色用即时模式。
 
+### [外观设置](http://127.0.0.1:4319/#appearance)（0.12 起）
+
+```tsx
+import { FlowProvider, FlowAppearance } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
+
+export function Settings() {
+  return <FlowProvider storageKey="example.appearance">
+    <FlowAppearance />
+    {/* 需要应用外观的业务页面也放在这里 */}
+  </FlowProvider>;
+}
+```
+
+- `defaultAppearance?: Partial<FlowAppearanceValue>`：传 `{}` 即开启独立容器，初始为极光浅色、实体、B、扩散。省略时也可单独指定 `storageKey` 开启。旧入口不主动换肤。新作用域内 `config`、`material` 只作初值，`defaultAppearance` 优先。
+- `storageKey?: string`：按应用和账号分配唯一非空键。挂载后读取本机偏好，用户操作后保存，存储不可用则仅使用内存。不保存业务数据。浏览器间同步、服务端设置由宿主管理。
+- `appearance: FlowAppearanceValue` 配 `onAppearanceChange(next)`：受控值包含 `theme: FlowTheme`、`material: FlowMaterial`、`config: FlowConfig`、`effect: ThemeEffect`，不与本机记忆或初值混用。用 `useState(defaultAppearance)` 保存草稿，把 `<FlowAppearance inline />` 放入已有容器；确认才保存，取消恢复。`useFlowAppearance()` 读取当前作用域的 `value`，`update(patch)` 按顶层字段请求更新。动态外部设置直接更新受控值。
+- `FlowAppearance` 默认弹出，`trigger?: ReactNode` 仅传文字或图标，`inline` 默认 `false`。关闭弹层不撤销已即时生效的更改。可独立组合 `FlowThemePicker`（配色、强调色、换肤效果，`children` 插入额外设置）、`FlowThemeToggle`（`children` 可替换图标）、`FlowMotionPicker`（`label?: string`）和 `FlowMaterialPicker`（`inline?: boolean`）。都需启用外观作用域，内置文案跟随 `locale`。仅最外层 Provider 播放整页换肤，内嵌预览即时生效。
+
 ### 切换控件材质
 
 在[实验室](http://127.0.0.1:4319/#press)顶部点「材质」可连续比较 `solid` 柔和实体（默认）、`glass` 液态玻璃、`ceramic` 陶瓷、`metal` 缎面金属和 `matte` 哑光。「代码」页会带上当前选择。
@@ -189,7 +221,7 @@ npm install motion@12 /path/to/flow-kit/flowkit-ui-react-0.11.0.tgz
 
 团队项目可将 tarball 放入项目自己的 `vendor/` 再用相对路径安装。升级时打包新版本并更新宿主锁文件。
 
-**让 Agent 默认使用 FlowKit 交互。** 本仓库的 [AGENTS.md](AGENTS.md) 覆盖组件库、实验室和示例，并随安装包分发。外部项目安装依赖后，需将下面这段合并到宿主根目录的 `AGENTS.md`，或所用 Agent 自动读取的项目规则文件中：
+**手动接入 Agent 规则。** [AGENTS.md](AGENTS.md) 随安装包分发。不使用 `init` 时，可把下列内容合并到宿主根目录的 `AGENTS.md` 或工具读取的项目规则文件中：
 
 ```md
 新增、修改或审查 UI（含测试页面和示例）前，先读取并遵守 `node_modules/@flowkit-ui/react/AGENTS.md`。

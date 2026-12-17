@@ -18,6 +18,8 @@
 通过 `--flow-accent`、`--flow-soft`、`--flow-surface` 和 `--flow-border` 覆盖颜色。
 
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
+宿主首次接入运行 `npx @flowkit-ui/react init --dry-run` 预览，`init` 落地规则、Skill 与入口示例，按需选择 `--agent=opencode|codex|claude|cursor|all`。合并到已有入口后用 `check` 定位问题，再按真实任务验收。
+外观设置使用 `<FlowProvider defaultAppearance={{}}>` 和 `<FlowAppearance />`；可选 `storageKey` 本机记忆，按宿主和账号隔离。已有统一确认用 `appearance={draft}` 和 `onAppearanceChange={edit}` 搭配 `<FlowAppearance inline />`，取消丢弃草稿。局部复用 `FlowThemePicker`、`FlowThemeToggle`、`FlowMaterialPicker inline`、`FlowMotionPicker`；既有品牌不要无条件覆盖。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。
 组件默认按用途调校基础参数，`adaptive: false` 可统一；不要将 `componentPhysics` 的输出再次传入基础配置。
 材质通过现有容器的 `data-flow-material` 切换，可嵌套覆盖。使用包导出的 `materials` 和 `FlowMaterial`，默认 `solid`，可选 `glass`、`ceramic`、`metal`、`matte`。沿用当前主题、弹簧与组件实例。

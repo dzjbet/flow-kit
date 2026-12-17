@@ -19,6 +19,29 @@ try {
     [name, JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")).version]));
   write("package.json", JSON.stringify({ private: true, type: "module", dependencies: { ...deps, "@flowkit-ui/react": `file:${tarball}` } }));
   execFileSync("npm", ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"], { cwd: root, stdio: "inherit" });
+  const cli = (...args) => execFileSync("npx", ["--offline", "@flowkit-ui/react", ...args], { cwd: root, encoding: "utf8" });
+  const read = path => readFileSync(join(root, path), "utf8");
+  write("AGENTS.md", "host rules");
+  cli("init", "--agent=all", "--dry-run");
+  expect(read("AGENTS.md")).toBe("host rules");
+  cli("init", "--agent=all");
+  const merged = read("AGENTS.md");
+  expect(merged).toMatch(/^host rules[\s\S]*FlowKit UI/);
+  expect(read(".cursor/rules/flowkit.mdc")).toContain("alwaysApply: true");
+  expect(read("CLAUDE.md")).toContain("FlowKit UI");
+  for (const dir of [".agents", ".claude", ".cursor", ".opencode"])
+    expect(read(`${dir}/skills/flow-interaction/references/react.md`)).toContain("FlowProvider");
+  cli("init", "--agent=all");
+  expect(read("AGENTS.md")).toBe(merged);
+  write("probe.jsx", "const node = open && <FlowDialog><select /></FlowDialog>;");
+  const findings = cli("check");
+  expect(findings).toContain("FlowProvider");
+  expect(findings).toContain("条件卸载");
+  expect(findings).toContain("原生下拉");
+  expect(() => cli("check", "--strict")).toThrow();
+  write("probe.jsx", 'import { FlowRoot } from "./flowkit/FlowRoot"; const node = <FlowRoot />;');
+  cli("check", "--strict");
+  rmSync(join(root, "probe.jsx"));
   const page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
@@ -56,6 +79,10 @@ try {
     }
   }
   console.log(`Checking ${routes.size} examples`);
+  write("root-probe.tsx", `import { FlowRoot } from "./flowkit/FlowRoot";
+    export default function Probe() {
+      return <FlowRoot><input aria-label="draft" /></FlowRoot>;
+    }`);
   // Instrument the consumer, without adding profiling code to the package.
   write("board-probe.tsx", `import { useState } from "react";
     import { FlowKanban, FlowProvider, presets } from "@flowkit-ui/react";
@@ -91,7 +118,15 @@ try {
       .catch(error => { throw Error(`${route}: ${errors.join("\n") || error.message}`); });
     if (errors.length) throw Error(`${route}: ${errors.join("\n")}`);
   }
-  await page.goto(`${server.resolvedUrls.local[0]}#board-probe`);
+  await page.goto(`${server.resolvedUrls.local[0]}?root#root-probe`);
+  await page.getByLabel("draft").fill("keep");
+  await button("外观设置").click();
+  await button("海洋").click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("draft")).toHaveValue("keep");
+  await page.reload();
+  await expect(page.locator("#app > div")).toHaveAttribute("data-palette", "ocean");
+  await page.goto(`${server.resolvedUrls.local[0]}?board#board-probe`);
   const card = button("card-0");
   await card.hover();
   const box = await card.boundingBox();

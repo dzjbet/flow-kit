@@ -12,8 +12,11 @@
     "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
+  "bin": { "flowkit": "./bin/flowkit.mjs" },
   "files": [
     "lib",
+    "bin",
+    "skills/flow-interaction",
     "packages/flow.css",
     "AGENTS.md"
   ],

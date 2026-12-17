@@ -6,13 +6,19 @@ Released under the [MIT License](LICENSE). Commercial use, modification and redi
 
 Run `npm install @flowkit-ui/react motion@12` in a React 19 app.
 
+From 0.12, preview `npx @flowkit-ui/react init --dry-run`, then run `npx @flowkit-ui/react init` in the host. The default target is OpenCode; use `--agent=codex`, `--agent=claude`, `--agent=cursor` or `--agent=all` as needed. The CLI merges a marked rules block and copies the interaction skill and `flowkit/FlowRoot.tsx` without replacing custom copies. Wire the template into your real entry or merge with your existing provider. `npx @flowkit-ui/react check` flags missing setup, raw selects, custom dialogs, conditional unmounts and fixed colors. `--strict` exits 1 for findings. This is a text scan, not a substitute for testing a task through preview, cancellation, failure, keyboard navigation and narrow layouts.
+
+**Appearance (`#appearance`).** Wrap the app in `<FlowProvider defaultAppearance={{}}>` and place `<FlowAppearance />` inside. This opts into a themed container (light Aurora, solid, B, reveal). `defaultAppearance` accepts a partial `FlowAppearanceValue`; `material` and `config` are fallback initial values. Use `storageKey="app.appearance"` for optional device storage with an app/account-specific key. For controlled drafts use `appearance={draft} onAppearanceChange={edit}` instead, starting from `defaultAppearance` (`theme`, `material`, `config`, `effect`). Embed `<FlowAppearance inline />`, commit only on confirmation and discard drafts on cancel. Closing the default popover does not undo immediate edits.
+
+`FlowAppearance` accepts a non-interactive `trigger`. Compose `FlowThemePicker` (optional extra `children`), `FlowThemeToggle` (optional icon), `FlowMotionPicker` (optional `label`) and `FlowMaterialPicker` (`inline` defaults to false) within that scope. Set `locale="en-US"` for English. `useFlowAppearance()` exposes `value` and `update(partial)` for top-level changes. Nested previews skip document transitions.
+
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
 Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create a local tarball. Install the tarball and `motion@12` in a React 19 app. Import `@flowkit-ui/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
 The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flowkit-ui/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
-Browse 36 component entries (`#sort`), ten interaction experiments (`#dock`), eight composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 37 component entries (`#sort`), ten interaction experiments (`#dock`), eight composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
 `FlowScrollbar` (`#scrollbar`) wraps one native scroll container. Keep the size constraint, `ref`, keyboard focus, accessible name and `onScroll` on that child. The overlay follows horizontal and vertical overflow. Escape restores the starting offset during a drag; forced colors retain native scrollbars.
 

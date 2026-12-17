@@ -611,8 +611,9 @@ export default function Demo() {
   );
 }
 
-const install = `npm install motion
-npm install /path/to/flow-kit/flowkit-ui-react-${version}.tgz`;
+const install = `npm install @flowkit-ui/react motion@12
+npx @flowkit-ui/react init --dry-run
+npx @flowkit-ui/react init`;
 function Docs({ page, config }: { page: number; config: FlowConfig }) {
   return (
     <article className="docs">
@@ -638,21 +639,20 @@ function Docs({ page, config }: { page: number; config: FlowConfig }) {
       </> : page === 1 ? (
         <>
           <p>
-            把 flow-interaction 目录复制到项目的 .opencode/skills
-            下，或在全局配置中引用仓库的 skills 目录。
+            在宿主项目运行 npx @flowkit-ui/react init 安装规则和 Skill，保留宿主已有指令。
           </p>
           <CopyButton text={skill} label="复制 Skill" />
           <pre>{skill}</pre>
         </>
       ) : (
         <>
-          <h2>01　打包组件</h2>
-          <p>在 FlowKit 仓库根目录运行以下命令，生成本地安装包。</p>
-          <pre>npm ci{"\n"}npm pack</pre>
-          <h2>02　在 React 项目中安装</h2>
-          <p>把路径替换为你本地生成的文件路径。</p>
+          <h2>01　在 React 项目中安装</h2>
+          <p>默认接入 OpenCode，可用 --agent=codex、claude、cursor 或 all 指定工具。先预览，再初始化。</p>
           <pre>{install}</pre>
           <CopyButton label="复制命令" text={install} />
+          <h2>02　按实际操作验收</h2>
+          <p>将 flowkit/FlowRoot.tsx 合并进真实入口。已有设置页可内嵌 FlowAppearance，统一保存时用受控草稿。静态检查后，重放一次预览、取消、失败和提交，检查返回焦点。</p>
+          <pre>npx @flowkit-ui/react check</pre>
           <h2>03　带走你喜欢的手感</h2>
           <p>
             在组件页调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
