@@ -103,9 +103,16 @@ test("upload waits for explicit action and can restart after cancellation", asyn
   await expect(zone.getByRole("status")).toHaveText("first.txt");
   await start.click();
   await expect(start).toBeDisabled();
-  await zone.getByRole("button", { name: "取消" }).click();
+  await expect(zone.getByRole("button", { name: "取消" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(zone.getByRole("button", { name: "选择文件" })).toBeFocused();
   await expect(start).toBeDisabled();
   await zone.locator("input").setInputFiles("README.md");
+  const failure = page.getByRole("checkbox", { name: "模拟失败" });
+  await failure.check();
+  await start.click();
+  await expect(zone.getByRole("status")).toHaveText("README.md 上传失败，请重试");
+  await failure.uncheck();
   await start.click();
   await expect(zone.getByRole("status")).toHaveText("README.md 上传完成");
 });
@@ -119,6 +126,11 @@ test("autocomplete keeps typed text on Escape and skips disabled songs", async (
   await expect(input).toHaveValue("blu");
   await input.press("ArrowDown");
   await input.press("ArrowDown");
+  const option = page.getByRole("option", { name: "Blue Moon" });
+  await expect.poll(() => option.evaluate(el => {
+    const light = el.parentElement!.firstElementChild!;
+    return Math.abs(el.getBoundingClientRect().top - light.getBoundingClientRect().top);
+  })).toBeLessThan(1);
   await input.press("Enter");
   await expect(input).toHaveValue("Blue Moon");
   await input.fill("Hour");

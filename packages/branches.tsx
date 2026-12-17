@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { FlowButton, FlowDisclosure } from "./index.js";
 import { FlowPopover } from "./popover.js";
@@ -28,9 +28,9 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
   const [hover, preview] = useState<number | null>(null);
   const { transition } = useFlow("FlowSelector");
   const list = useRef<HTMLDivElement>(null);
-  const selected = pathTo(options, value);
-  const path = parent ? pathTo(options, parent) : [];
-  const rows = path.at(-1)?.children ?? options;
+  const selected = useMemo(() => pathTo(options, value), [options, value]);
+  const path = useMemo(() => parent ? pathTo(options, parent) : [], [options, parent]);
+  const rows = path.some(n => n.disabled) ? [] : path.at(-1)?.children ?? options;
   const active = rows.findIndex(row => !row.disabled && row.id === cursor);
   const current = active < 0 ? rows.findIndex(row => !row.disabled) : active;
   useLayoutEffect(() => {
@@ -44,9 +44,9 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
   return <FlowPopover label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || "请选择"}`}
     open={parent !== null} onChange={open => { point(selected[0]?.id ?? ""); setParent(open ? "" : null); }}>
     {path.length > 0 && <FlowButton variant="ghost" size="small" onClick={back}>‹ 返回 {path.at(-1)?.label}</FlowButton>}
-    <div ref={list} className="fk-options" onKeyDown={e => {
+    <div ref={list} className="fk-choice-list" onKeyDown={e => {
       preview(null);
-      const buttons = Array.from(e.currentTarget.querySelectorAll("button:enabled")) as HTMLButtonElement[];
+      const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
       const i = buttons.indexOf(e.target as HTMLButtonElement);
       if (e.key === "ArrowLeft" && parent) back();
       else if (e.key === "ArrowRight" && rows[current]?.children?.length) buttons[i]?.click();
@@ -69,7 +69,7 @@ export function FlowCascader({ label, options, value, onChange }: BranchProps) {
 
 export function FlowTreeSelect({ label, options, value, onChange }: BranchProps) {
   const [expanded, expand] = useState<string[] | null>(null);
-  const selected = pathTo(options, value);
+  const selected = useMemo(() => pathTo(options, value), [options, value]);
   function render(nodes: readonly FlowBranch[]): React.ReactNode {
     return nodes.map(node => {
       const open = expanded?.includes(node.id) ?? false;
@@ -87,6 +87,6 @@ export function FlowTreeSelect({ label, options, value, onChange }: BranchProps)
   }
   return <FlowPopover label={label} trigger={`${label} · ${selected.at(-1)?.label ?? "请选择"}`}
     open={expanded !== null} onChange={next => expand(next ? selected.slice(0, -1).map(n => n.id) : null)}>
-    <div className="fk-tree-select">{render(options)}</div>
+    <div className="fk-tree-select">{expanded && render(options)}</div>
   </FlowPopover>;
 }

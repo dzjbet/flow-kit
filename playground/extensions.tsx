@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect } from "../packages";
+import { UploadDemo } from "./upload";
+import uploadSource from "./upload.tsx?raw";
 
 const cover = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640">
   <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#382579"/><stop offset="1" stop-color="#fa939b"/></linearGradient></defs>
@@ -26,13 +28,6 @@ function Steps() {
 function Transfer() {
   const [value, set] = useState(["3"]);
   return <FlowTransfer label="曲目" options={songs} value={value} onChange={set} />;
-}
-
-function UploadDemo() {
-  return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise(resolve => {
-    const timer = setTimeout(resolve, 1200);
-    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
-  })} />;
 }
 
 const songs = [{ id: "1", label: "Blue Hour" }, { id: "2", label: "Blue Sky", disabled: true }, { id: "3", label: "Blue Moon" }];
@@ -94,10 +89,8 @@ export const extensions = [
   {
     id: "upload", name: "文件上传", api: "FlowUpload", icon: Upload, example: UploadDemo,
     detail: "拖入或选择单个文件，点击上传后模拟等待，不发送文件。", hint: "上限 10 MiB · 等待中可取消",
-    code: `return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise<void>(resolve => {
-    const timer = setTimeout(resolve, 1200);
-    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
-  })} />;`,
+    component: uploadSource.replace('"../packages"', '"@flow-kit/react"'),
+    code: "return <UploadDemo />;",
   },
   {
     id: "autocomplete", name: "自动补全", api: "FlowAutoComplete", icon: Search, example: Complete,

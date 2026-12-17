@@ -1,15 +1,14 @@
 "use client";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { FlowInput } from "./input.js";
 import { useFloating } from "./floating.js";
 import { useFlow } from "./provider.js";
 import type { FlowOption } from "./filters.js";
-import type { RefObject } from "react";
 
 function Suggestions({ anchor, id, rows, index, point, choose }: {
   anchor: RefObject<HTMLInputElement | null>; id: string; rows: readonly FlowOption[];
-  index: number; point: (id: string) => void; choose: (option: FlowOption) => void;
+  index: number; point: (id: string | null) => void; choose: (option: FlowOption) => void;
 }) {
   const panel = useFloating(anchor, "bottom");
   const { transition, reduced } = useFlow("FlowSelect");
@@ -21,7 +20,7 @@ function Suggestions({ anchor, id, rows, index, point, choose }: {
   return <motion.div ref={panel} popover="manual" className="fk-popover fk-panel" inert={!present}
     initial={closed} animate={{ opacity: 1, scaleY: 1 }} exit={closed} transition={transition}
     onMouseDown={e => e.preventDefault()}>
-    <div role="listbox" id={id} className="fk-options">
+    <div role="listbox" id={id} className="fk-choice-list" onPointerLeave={() => point(null)}>
       {index >= 0 && <motion.span aria-hidden initial={false} animate={{ y: `${index * 100}%` }} transition={transition} />}
       {rows.map((row, i) => <button key={row.id} type="button" tabIndex={-1} id={`${id}-${i}`}
         role="option" aria-selected={index === i} disabled={row.disabled}
@@ -39,7 +38,8 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect }: 
   const id = useId();
   const [open, show] = useState(false);
   const [cursor, point] = useState<string | null>(null);
-  const rows = options.filter(row => row.label.toLowerCase().includes(value.trim().toLowerCase()));
+  const query = value.trim().toLowerCase();
+  const rows = useMemo(() => options.filter(row => row.label.toLowerCase().includes(query)), [options, query]);
   const visible = open && rows.length > 0;
   const index = rows.findIndex(row => !row.disabled && row.id === cursor);
   function reset(next: boolean) { show(next); point(null); }

@@ -8,7 +8,15 @@ Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `fl
 
 The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flow-kit/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
-Browse 28 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+Browse 35 component entries (`#sort`), seven interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
+
+- `FlowDateRangePicker` (`#date-range`) takes an ordered pair of YYYY-MM-DD dates and optional inclusive bounds. The second pick emits the ordered pair. Escape discards the draft.
+- `FlowCascader` (`#cascader`) and `FlowTreeSelect` (`#tree-select`) select a leaf ID in short `FlowBranch` trees. Use unique nonempty IDs, labels and optional `children` and `disabled`. Browse one level at a time or expand several branches.
+- `FlowAutoComplete` (`#autocomplete`) filters option labels. `onChange` supplies text; only explicit completion calls `onSelect(id)`.
+- `FlowUpload` (`#upload`) accepts a single file by drop or picker, optionally limited by `maxBytes`. Clicking upload invokes `onUpload(file, signal)`. Resolve on success, reject on failure and handle abort on cancellation or unmount. The demo simulates success, cancellation and retry locally.
+- `FlowTransfer` (`#transfer`) takes the destination IDs in `value`. Moving checked rows preserves disabled and absent IDs. `FlowSteps` (`#steps`) takes a current step ID; omit `onChange` for read-only progress.
+- `FlowRate` (`#rate`) displays zero for unrated or one to five whole stars. Hover and arrows preview; activation requests a rating.
+- `FlowImagePreview` (`#image`) takes `src` and `alt`. Double-click, pinch or use the controls to zoom from 1× to 5×. Drag to pan, or focus the image and use arrows, `+`, `-` and `0`.
 
 Click the search icon or press Ctrl/⌘ + K to find a demo by Chinese name, API name or channel. Use the arrow keys to preview, Enter to open and Escape to cancel. On `#command` the demo owns the shortcut; the search icon still works. The catalog uses `FlowCommand` with `itemName="组件"` to customize its search and empty-state labels.
 
