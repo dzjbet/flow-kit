@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { Calendar, ListTree, Search, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowTreeSelect, FlowUpload } from "../packages";
+import { ArrowDownUp, Calendar, ListTree, Search, Upload } from "lucide-react";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+
+function Transfer() {
+  const [value, set] = useState(["3"]);
+  return <FlowTransfer label="曲目" options={songs} value={value} onChange={set} />;
+}
 
 function UploadDemo() {
   return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise(resolve => {
@@ -36,6 +41,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "transfer", name: "穿梭框", api: "FlowTransfer", icon: ArrowDownUp, example: Transfer,
+    detail: "先勾选曲目，再批量加入或移出歌单。不可选曲目不会随全选移动。", hint: "勾选标题全选该栏 · Esc 清除勾选",
+    code: `const [value, set] = useState(["3"]);
+  return <FlowTransfer label="曲目" options={${JSON.stringify(songs)}} value={value} onChange={set} />;`,
+  },
   {
     id: "tree-select", name: "树形选择器", api: "FlowTreeSelect", icon: ListTree, example: GenreTree,
     detail: "并排查看多个展开分支，重开时定位到已选分类。", hint: "点分组展开 · 点末级选择 · Esc 逐层收起",

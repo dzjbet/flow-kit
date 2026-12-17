@@ -25,6 +25,7 @@ export { FlowPopover } from "./popover.js";
 export { FlowColorPicker, FlowDatePicker, FlowDateRangePicker, FlowTimePicker } from "./pickers.js";
 export { FlowSwitch } from "./switch.js";
 export { FlowCheckbox } from "./checkbox.js";
+export { FlowTransfer } from "./transfer.js";
 export { BottomSheet, FlowDialog } from "./overlays.js";
 export { FlowTooltip, FlowTooltipGroup } from "./tooltip.js";
 export { FlowContextMenu, type FlowMenuItem } from "./context-menu.js";

@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("transfer stages each column and excludes disabled rows", async ({ page }) => {
+  await page.goto("/#transfer");
+  const checkbox = (name: string) => page.getByRole("checkbox", { name });
+  await checkbox("可选 2").press("Space");
+  await expect(checkbox("Blue Sky")).not.toBeChecked();
+  await expect(checkbox("已选 1")).toBeVisible();
+  await page.getByRole("button", { name: "加入 →" }).click();
+  await expect(checkbox("已选 2")).toBeVisible();
+  await checkbox("Blue Hour").press("Space");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "← 移出" })).toBeDisabled();
+});
+
 test("tree select reopens only the selected path", async ({ page }) => {
   await page.goto("/#tree-select");
   const button = (name: string) => page.getByRole("button", { name, exact: true });

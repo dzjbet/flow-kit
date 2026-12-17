@@ -767,6 +767,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-calendar button:disabled { opacity: .35; cursor: default }
 .fk-calendar button:enabled:active { box-shadow: var(--fk-recessed) }
 .fk-calendar button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
+.fk-transfer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 480px); gap: 10px }
+.fk-transfer section { padding: 10px; border-radius: 14px; box-shadow: var(--fk-recessed); overflow-wrap: anywhere }
+.fk-transfer section > div { height: 168px; overflow: auto; margin-block: 8px }
+.fk-transfer .fk-checkbox { min-height: 40px; font-size: 14px }
+.fk-transfer .fk-button { width: 100% }
 .fk-upload {
   display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 20px 10px;
   width: min(360px, 100%); box-sizing: border-box; text-align: center;
