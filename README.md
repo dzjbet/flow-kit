@@ -6,7 +6,7 @@
 
 ## 在 React 19 项目中使用
 
-npm 首次公开发布后，可直接安装。发布前可按下方「本地安装」使用安装包。
+从 [npm](https://www.npmjs.com/package/@flowkit-ui/react) 安装：
 
 ```sh
 npm install @flowkit-ui/react motion@12
@@ -183,7 +183,7 @@ React 19、React DOM 19、Motion 12，ESM。可用本地安装包验证尚未发
 # 在 FlowKit 根目录
 npm pack
 
-# 在目标项目中，将本地文件路径替换成实际位置
+# 在目标项目中，使用 npm pack 输出的实际文件路径，例如：
 npm install motion@12 /path/to/flow-kit/flowkit-ui-react-0.11.0.tgz
 ```
 
@@ -281,11 +281,26 @@ v0.5 的对比版由宿主按需开启：
 
 ## 兼容与升级
 
-当前为 0.x 私有包。以包根导出的组件、类型、`style.css`、公开 `--flow-*` 主题变量与 `data-flow-material` 为接入边界。内部 `.fk-*` 类名、DOM 层级、实验室路由和测量脚本不作为宿主 API。不要从 `lib/` 深层导入。
+当前为 0.x 公开包。以包根导出的组件、类型、`style.css`、公开 `--flow-*` 主题变量与 `data-flow-material` 为接入边界。内部 `.fk-*` 类名、DOM 层级、实验室路由和测量脚本不作为宿主 API。不要从 `lib/` 深层导入。
 
 - 0.x：补丁版只修复问题；次版本可引入新能力，破坏性变更要列出迁移方式。升级前固定旧 tarball 和锁文件，用实际宿主验证后再替换。
 - 1.0 起：新增可选能力走次版本；移除导出、改变受控值类型或提交时机走主版本，先提供弃用说明和替代示例。
 - 宿主持有已确认状态。预览不触发持久化，受控回调表示请求变更。升级验收要覆盖拒绝更新、Esc、键盘、触摸取消、减少动态、局部材质与焦点恢复。业务页面自行验证真实请求和精度。
+
+## 维护者发布
+
+首次设置：保留 Gitee 的 `origin`，将 GitHub 公开仓库添加为 `github` 远程，先推送含 `.github/workflows/publish.yml` 的 `master`。在 npm 包 Settings 的 Trusted Publisher 中选择 GitHub Actions，填写 GitHub 所有者、仓库名及 `publish.yml`，环境留空，允许直接 `npm publish`。无需保存 npm Token。
+
+发布前先提交改动，确认工作区干净。以下在同一终端执行，新增功能时把 `patch` 改成 `minor`：
+
+```sh
+npm version patch
+tag="v$(node -p "require('./package.json').version")"
+git push origin master "$tag"
+git push github master "$tag"
+```
+
+只有推到 GitHub 的 `v主.次.补丁` 标签才触发。版本必须与包一致。构建和 Chromium 测试通过后上传安装包，使用 npm 可信发布，再生成 GitHub Release。npm 接收后仍可能有自动审核。若仅 Release 失败，在 Actions 中重跑失败的任务即可。
 
 ## 验证
 

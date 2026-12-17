@@ -4,11 +4,11 @@
 
 Released under the [MIT License](LICENSE). Commercial use, modification and redistribution are allowed with the copyright and permission notices retained.
 
-After the first public npm release, run `npm install @flowkit-ui/react motion@12` in a React 19 app. Until then, use the local tarball below.
+Run `npm install @flowkit-ui/react motion@12` in a React 19 app.
 
 With Node 22.12+ run `npm ci`, then `npm run dev` and visit http://127.0.0.1:4319/. Tune Motion springs with A (restrained), B (smooth, default) or C (elastic). The curve shows a theoretical response from rest, not measured frame rates. The lab remembers the theme and tuning in the current browser.
 
-Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create `flowkit-ui-react-0.11.0.tgz`. Install the tarball and `motion@12` in a React 19 app. Import `@flowkit-ui/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
+Run `npm run build` to generate `dist/` and `lib/`. Run `npm pack` to create a local tarball. Install the tarball and `motion@12` in a React 19 app. Import `@flowkit-ui/react/style.css`, then wrap components in `FlowProvider` with `config={defaults}`. The lab's code tab provides standalone usage examples. `SortableList` supports short, flat lists with a fixed row pitch and unique stable IDs.
 
 The repository and package include [AGENTS.md](AGENTS.md). To apply these defaults in a consuming app, add this instruction to the host's `AGENTS.md` or equivalent project rules: “Before building or reviewing UI, including demos and test pages, read and follow `node_modules/@flowkit-ui/react/AGENTS.md`. Reuse, compose or extend FlowKit components first. For custom controls, reference the closest component and preserve immediate feedback, continuous motion and stable settling. Default to FlowKit dialog transitions, sliding list highlights and button press feedback.” If dependencies are inaccessible, merge the rules into the host's instructions.
 
