@@ -23,7 +23,7 @@ export function ApiPanel({ names, hint, examples, english, change }: {
         {examples.map(item => <FlowButton key={item.id} size="small" variant="secondary"
           onClick={() => { location.hash = item.id; }}>{item.name}</FlowButton>)}
       </div>}
-      <FlowSkeleton loading={open && !api} error={failed ? "加载失败，重新展开以重试" : undefined}>
+      {(open || api) && <FlowSkeleton loading={!api} error={failed ? "加载失败，重新展开以重试" : undefined}>
         <p>按公开类型生成。? 表示可选；不同调用模式的参数合并列出。仅列组件声明的属性，原生透传属性省略。</p>
         {api && names.map(name => api[name] && <section key={name}>
           <h3>{name}</h3>
@@ -35,7 +35,7 @@ export function ApiPanel({ names, hint, examples, english, change }: {
             </dd>
           </div>)}</dl>
         </section>)}
-      </FlowSkeleton>
+      </FlowSkeleton>}
     </FlowDisclosure>
   </div>;
 }

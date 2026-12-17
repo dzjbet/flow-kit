@@ -552,7 +552,7 @@ export default function Demo() {
                 try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
               }} />
           }
-          {channel.home !== "form" && <FlowSelector label="接入方式" items={["基础示例", preset ? "进阶组合" : "弹窗组合"]} value={integrationId === id ? 1 : 0}
+          {channel.home !== "form" && <FlowSelector label="接入方式" items={["基础示例", preset ? "进阶组合" : "容器组合"]} value={integrationId === id ? 1 : 0}
             onChange={i => { integrate(i ? id : ""); configure(true); openEmbedded(false); }} />}
           {integrationId === id && <FlowSelector label={parameter} items={[`${parameter}关`, `${parameter}开`]}
             value={Number(enabled)} onChange={i => configure(!!i)} />}
