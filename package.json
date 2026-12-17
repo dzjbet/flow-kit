@@ -1,6 +1,6 @@
 {
   "name": "@flowkit-ui/react",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "React interaction components with spring motion, tactile materials and customizable themes.",
   "license": "MIT",
   "repository": {
@@ -12,7 +12,9 @@
     "registry": "https://registry.npmjs.org/"
   },
   "type": "module",
-  "bin": { "flowkit": "./bin/flowkit.mjs" },
+  "bin": {
+    "flowkit": "./bin/flowkit.mjs"
+  },
   "files": [
     "lib",
     "bin",
