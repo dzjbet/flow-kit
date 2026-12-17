@@ -28,6 +28,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-recessed: inset 0 1px 2px #14102e38, inset 0 -1px 0 #ffffff30;
   --fk-sheen: linear-gradient(#ffffff24, transparent 45%, #14102e12);
   --fk-raised: inset 0 1px 0 #ffffff47, 0 1px 1px #14102e26, 0 2px 4px #14102e12;
+  --fk-panel-edge: inset 0 1px #ffffff26, inset 0 -1px #14102e0a;
   --fk-button-finish: var(--fk-sheen);
   --fk-button-bevel: inset 0 1px 0 #ffffff47, inset 0 -1px 0 #00000014;
   --fk-button-depth: 2px;
@@ -40,6 +41,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-button-finish: linear-gradient(transparent 35%, #0000000d);
 }
 [data-flow-material=glass] {
+  --fk-panel-edge: inset 0 0 0 1px #ffffff52, inset 0 2px 5px #ffffff30;
+  --fk-recessed: inset 0 1px 3px #14102e30, inset 0 -1px #ffffff80;
   --fk-sheen: linear-gradient(155deg, #ffffff66, transparent 32% 68%, #ffffff38),
     linear-gradient(#ffffff26, transparent 48%, #15234a14 51%, #ffffff1a);
   --fk-raised: inset 0 0 0 1px #ffffff70, inset 0 -2px 4px #ffffff40, 0 3px 9px #16143224;
@@ -51,6 +54,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-blur: blur(10px) saturate(1.35);
 }
 [data-flow-material=ceramic] {
+  --fk-panel-edge: inset 0 2px 2px #ffffff47, inset 0 -2px 3px #14102e14;
+  --fk-recessed: inset 0 2px 4px #20133030, inset 0 -2px 2px #ffffff47;
   --fk-sheen: radial-gradient(ellipse 84% 54% at 50% 0%, #ffffff80, transparent 92%),
     linear-gradient(transparent 54%, #20153824 91%, #ffffff38);
   --fk-raised: inset 0 1px 1px #ffffffbf, inset 0 -2px 3px #22143030, 0 3px 4px #17123230;
@@ -59,14 +64,16 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   --fk-button-depth: 3px;
 }
 [data-flow-material=metal] {
+  --fk-panel-edge: inset 0 1px #ffffff75, inset 0 -1px #12122538;
   --fk-sheen: repeating-linear-gradient(#ffffff0d 0 1px, #18152b0a 1px 2px),
-    linear-gradient(110deg, #16152a26, #ffffff52 24%, #12102321 48%, #ffffff38 76%, #12102326);
+    linear-gradient(110deg, #16152a26, #ffffff26 24%, #12102321 48%, #ffffff20 76%, #12102326);
   --fk-raised: inset 0 1px #ffffffaa, inset 0 -1px #12122547, 0 1px 2px #14102e38;
   --fk-button-bevel: var(--fk-raised);
   --fk-knob-bevel: inset 0 1px #ffffffaa, inset 0 -2px #12122547;
   --fk-recessed: inset 0 2px 3px #10101d57, inset 0 -1px #ffffff6b;
 }
 [data-flow-material=matte] {
+  --fk-panel-edge: inset 0 0 0 1px #80809014;
   --fk-sheen: linear-gradient(#ffffff08, #14102e09);
   --fk-raised: inset 0 0 0 1px #80809026, 0 1px 2px #14102e18;
   --fk-recessed: inset 0 1px 2px #14102e20;
@@ -121,7 +128,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-dock {
   display: flex; isolation: isolate; border-radius: 24px;
-  background: var(--flow-surface, white); box-shadow: 0 8px 24px #18143415;
+  background: var(--flow-surface, white); box-shadow: var(--fk-panel-edge), 0 8px 24px #18143415;
   outline: 1px solid var(--flow-border, #dedee9);
 }
 .fk-dock > button {
@@ -140,7 +147,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-island {
   width: fit-content; max-width: 100%; overflow: hidden; background: #111117; color: white;
-  box-shadow: 0 10px 30px #10102126; margin-inline: auto;
+  box-shadow: var(--fk-panel-edge), 0 10px 30px #10102126; margin-inline: auto;
 }
 .fk-island[data-open=true] { width: 100% }
 .fk-island > button {
@@ -161,7 +168,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-gallery-slot:has([data-open=true]) { position: static }
 .fk-record {
   display: flex; flex-direction: column; position: absolute; inset: 0;
-  background: var(--flow-surface, white); box-shadow: 0 5px 18px #17143312;
+  background: var(--flow-surface, white); box-shadow: var(--fk-panel-edge), 0 5px 18px #17143312;
   border: 1px solid var(--flow-border, #dedee9); overflow: hidden;
 }
 .fk-record[data-open=true], .fk-record:focus-within { z-index: 1 }
@@ -182,7 +189,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-sidebar { position: relative; min-width: 0; z-index: 2; flex: none }
 .fk-sidebar-panel { overflow: hidden; background: var(--flow-surface, white) }
 .fk-sidebar[data-mode=overlay][data-expanded=true][data-compact=false] > .fk-sidebar-panel {
-  box-shadow: 10px 0 24px #14143112;
+  box-shadow: var(--fk-panel-edge), 10px 0 24px #14143112;
 }
 .fk-sidebar [data-rail-label] { transition: opacity .14s }
 .fk-sidebar[data-expanded=false] [data-rail-label] { opacity: 0 }
@@ -198,7 +205,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-surface, white); border: 1px solid var(--flow-border, #dedee9);
 }
 .fk-dashboard [data-wide=true] { grid-column: span 2 }
-.fk-widget[data-moving=true] { translate: var(--fk-offset, 0 0); box-shadow: 0 12px 36px #1414312b }
+.fk-widget[data-moving=true] { translate: var(--fk-offset, 0 0); box-shadow: var(--fk-panel-edge), 0 12px 36px #1414312b }
 .fk-widget-slot { background: var(--flow-soft, #f1efff); border: 1px dashed var(--flow-accent, #6850ed) }
 .fk-widget-title {
   display: flex; align-items: center; justify-content: space-between;
@@ -293,7 +300,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--flow-surface, white);
   border: 1px solid var(--flow-border, #dedee9);
   border-radius: 16px;
-  box-shadow: 0 10px 24px #18153020;
+  box-shadow: var(--fk-panel-edge), 0 10px 24px #18153020;
 }
 .fk-floating > button:first-child {
   width: 100%; min-height: 42px; padding: 0; border: 0;
@@ -317,7 +324,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-branch[data-lifted=true], .fk-branch:has(button:active) { background: var(--flow-surface, white) }
 .fk-branch[data-target=true] { background: var(--flow-soft, #f1efff) }
-.fk-branch[data-lifted=true] { box-shadow: 0 6px 16px #1416381f; outline: 1px solid var(--flow-border, #dedee9) }
+.fk-branch[data-lifted=true] { box-shadow: var(--fk-panel-edge), 0 6px 16px #1416381f; outline: 1px solid var(--flow-border, #dedee9) }
 .fk-branch > span:last-of-type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .fk-branch > span[aria-hidden] { color: var(--flow-accent, #6850ed) }
 .fk-branch > small { margin-left: auto; opacity: .65 }
@@ -418,12 +425,12 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   cursor: pointer; overflow-wrap: anywhere; max-width: 100%;
 }
 .fk-filters button[aria-pressed=true] {
-  background: var(--flow-soft, #f1efff); color: var(--flow-accent, #6850ed); border-color: currentColor;
+  background-color: var(--flow-soft, #f1efff); color: var(--flow-accent, #6850ed); border-color: currentColor;
 }
-.fk-filters[data-ink=true] button { position: relative; isolation: isolate; background: var(--flow-surface, white) }
+.fk-filters[data-ink=true] button { position: relative; isolation: isolate; background-color: var(--flow-surface, white) }
 .fk-filters[data-ink=true] button > i {
   position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: var(--flow-soft, #f1efff); transform-origin: left;
+  background: var(--fk-sheen), var(--flow-soft, #f1efff); transform-origin: left;
 }
 .fk-filters button span { width: 12px; height: 12px; display: grid; place-content: center }
 .fk-filters button small { font-variant-numeric: tabular-nums; opacity: .8 }
@@ -596,10 +603,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
+.fk-input, .fk-command input, .fk-multi-panel > input {
+  --fk-field-shadow: var(--fk-recessed);
+  box-shadow: var(--fk-field-shadow);
+}
 .fk-input:focus-within, .fk-number:focus-within, .fk-number[data-active=true],
 .fk-command input:focus, .fk-multi-panel > input:focus {
   border-color: var(--fk-color);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--fk-color) 12%, transparent);
+  box-shadow: var(--fk-field-shadow, 0 0 transparent), 0 0 0 4px color-mix(in srgb, var(--fk-color) 12%, transparent);
 }
 .fk-input input:disabled { cursor: inherit }
 .fk-field-footer { display: flex; justify-content: space-between; gap: 10px }
@@ -651,7 +662,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   background: var(--fk-paper);
   border: 1px solid var(--fk-edge);
   border-radius: 14px;
-  box-shadow: 0 12px 32px #14143122;
+  box-shadow: var(--fk-panel-edge), 0 12px 32px #14143122;
   padding: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -678,7 +689,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   position: fixed; inset: auto; margin: 0; box-sizing: border-box; border: 0;
   max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
   overflow: auto; overflow-wrap: anywhere; overscroll-behavior: contain;
-  box-shadow: 0 10px 30px #17153324; z-index: 1000;
+  box-shadow: var(--fk-panel-edge), 0 10px 30px #17153324; z-index: 1000;
 }
 .fk-context-trigger {
   font: inherit; color: inherit; border: none; padding: 0; background: transparent; cursor: pointer;
@@ -775,9 +786,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-tabs > [role=tablist] > [data-selected=true] { color: var(--fk-color); font-weight: 600 }
 .fk-tabs > [role=tablist] > [data-held=true] {
-  z-index: 2; box-shadow: 0 4px 14px #17153325; background: var(--fk-paper);
+  z-index: 2; box-shadow: var(--fk-raised), 0 4px 14px #17153325; background: var(--fk-sheen), var(--fk-paper);
 }
-.fk-tabs > [role=tablist] > [data-held=true][data-selected=true] { background: var(--fk-soft) }
+.fk-tabs > [role=tablist] > [data-held=true][data-selected=true] { background-color: var(--fk-soft) }
 .fk-tabs > [role=tablist] > i {
   pointer-events: none; background: var(--fk-soft); z-index: -1;
   clip-path: inset(0 2px round 12px);
@@ -804,7 +815,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-tip-measure::before { content: attr(data-text); visibility: hidden }
 .fk-tooltip {
   position: fixed; top: 0; left: 0; pointer-events: auto; border-radius: 10px;
-  background: #23232e; color: white; box-shadow: 0 8px 22px #17153324;
+  background: #23232e; color: white; box-shadow: var(--fk-panel-edge), 0 8px 22px #17153324;
 }
 .fk-tooltip i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; background: inherit }
 .fk-tooltip span {
@@ -827,7 +838,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border-radius: 16px;
   border: 1px solid var(--fk-edge);
   background: var(--fk-paper);
-  box-shadow: 0 6px 22px #18153012;
+  box-shadow: var(--fk-panel-edge), 0 6px 22px #18153012;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -883,7 +894,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   background: var(--fk-paper);
   padding: 24px;
   border-radius: 22px;
-  box-shadow: 0 20px 80px #11112944;
+  box-shadow: var(--fk-panel-edge), 0 20px 80px #11112944;
 }
 .fk-dialog > strong {
   display: block;
@@ -931,7 +942,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 -8px 48px #19143b24;
+  box-shadow: var(--fk-panel-edge), 0 -8px 48px #19143b24;
 }
 .fk-sheet-title { position: relative; padding: 36px 54px 14px 24px; font-size: 17px }
 .fk-sheet > .fk-modal-actions { margin-top: auto; padding: 12px 24px max(12px, env(safe-area-inset-bottom)) }
@@ -1105,8 +1116,8 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   box-shadow: var(--fk-recessed);
 }
 /* Inset only the painted face: the indicator travels in full button widths. */
-.fk-selector:not(.fk-vertical) > .fk-selection { background: transparent }
-.fk-selector:not(.fk-vertical) > .fk-selection::before {
+:is(.fk-selector:not(.fk-vertical), .fk-page-window) > .fk-selection { background: transparent }
+:is(.fk-selector:not(.fk-vertical), .fk-page-window) > .fk-selection::before {
   content: "";
   position: absolute;
   inset: 2px;
@@ -1321,6 +1332,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   background: var(--fk-paper);
   border: 1px solid var(--fk-edge);
   box-shadow:
+    var(--fk-panel-edge),
     0 3px 6px #21154b06,
     0 1px 2px #21154b06;
   transition:
@@ -1332,7 +1344,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   border-color: var(--fk-color);
 }
 .fk-held .fk-item {
-  box-shadow: 0 12px 32px #281b6a24;
+  box-shadow: var(--fk-panel-edge), 0 12px 32px #281b6a24;
 }
 .fk-grip {
   touch-action: none;
@@ -1367,6 +1379,22 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   height: 1px;
   overflow: hidden;
   white-space: nowrap;
+}
+/* Keep texture on manipulable parts; large reading surfaces only catch light at the edges. */
+.fk-card, .fk-widget, .fk-pages, .fk-disclosure, .fk-action-face {
+  box-shadow: var(--fk-panel-edge);
+}
+.fk-dialog-trigger, .fk-multi-trigger, .fk-select > button, .fk-toast-toggle,
+.fk-input button, .fk-modal .fk-close, .fk-dock > button > span,
+.fk-actions > button, .fk-filters button, .fk-wheel::before,
+.fk-tabs > [role=tablist] > i, .fk-handle span, .fk-split > [role=separator]::before {
+  background-image: var(--fk-sheen);
+  box-shadow: var(--fk-raised);
+}
+:where(.fk-dialog-trigger, .fk-multi-trigger, .fk-select > button, .fk-toast-toggle,
+    .fk-input button, .fk-modal .fk-close, .fk-actions > button, .fk-filters button):enabled:is(:active, [aria-expanded=true]),
+.fk-dock > button:enabled:active > span {
+  box-shadow: var(--fk-recessed);
 }
 @media (prefers-reduced-motion: reduce) {
   .fk-input,

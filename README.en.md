@@ -34,6 +34,8 @@ Use **材质** in the lab header to compare `solid` (default), `glass`, `ceramic
 
 Import `materials` and `type FlowMaterial` from `@flow-kit/react` for your own picker. Each entry is `[id, Chinese label, English label]`. Persistence is up to the host. See the [working example](README.md#切换控件材质).
 
+Buttons, sliders, switches, checkboxes, tabs and other controls use the selected finish. Inputs and search fields use recessed shading. Cards, dialogs, menus, sheets and notifications pick up edge lighting without texturing their content.
+
 Try [text input](http://127.0.0.1:4319/#input) and [sortable table](http://127.0.0.1:4319/#basic-table). Table sorting uses the column comparator, selection uses stable IDs, and filtering belongs to the host. Other examples include card expansion, nested sorting, docking panels, split panes, swipe actions and shared-element transitions.
 
 Copy the whole `skills/flow-interaction` directory into a project's `.opencode/skills/` or add the absolute path to the repository's `skills` directory to the OpenCode `skills` array. Invoke `@flow-interaction`. No Node runtime is needed for the skill.

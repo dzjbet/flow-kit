@@ -80,6 +80,32 @@ test("theme reveal can be interrupted and reduced motion skips snapshots", async
   await expect(page.locator("html")).not.toHaveAttribute("data-fk-theme-effect");
 });
 
+test("material changes preserve edits, scope nested overrides and reach copied examples", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#input");
+  const field = page.getByRole("textbox");
+  await field.fill("未完成");
+  const trigger = page.getByRole("button", { name: "材质", exact: true });
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "选择材质" });
+  const metal = panel.getByRole("button", { name: /缎面金属/ });
+  const surface = page.locator(".demo-card .fk-input");
+  const original = await surface.evaluate(el => getComputedStyle(el).boxShadow);
+  await metal.hover();
+  await expect(panel.getByRole("button", { name: /柔和实体/ })).toHaveAttribute("aria-pressed", "true");
+  await metal.press("Enter");
+  await expect(surface).not.toHaveCSS("box-shadow", original);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(field).toHaveValue("未完成");
+  await surface.evaluate(el => el.parentElement!.setAttribute("data-flow-material", "solid"));
+  await expect(surface).toHaveCSS("box-shadow", original);
+  await page.getByRole("button", { name: "代码", exact: true }).click();
+  await expect(page.locator("pre")).toContainText('data-flow-material="metal"');
+  await page.reload();
+  await expect(page.locator(".app")).toHaveAttribute("data-flow-material", "metal");
+});
+
 test("theme changes preserve fields, export tokens and persist separately from motion", async ({ page }) => {
   await page.goto("/#input");
   const app = page.locator(".app");

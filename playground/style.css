@@ -43,7 +43,7 @@ a {
     background-color 0.15s,
     border-color 0.15s;
 }
-button:not([class^="fk"]):enabled:hover,
+button:not([class^="fk"], .fk-select > button):enabled:hover,
 a:hover {
   color: var(--accent);
 }
@@ -172,7 +172,7 @@ h1 code {
 .material-option { display: flex; align-items: center; gap: 9px; width: 100% }
 .material-option small { color: var(--muted); font-weight: 400 }
 .material-option svg { margin-left: auto }
-.top .fk-dialog-trigger { padding: 0; background: none }
+.top .fk-dialog-trigger { padding: 0; background: none; box-shadow: none }
 .top .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
 .top .fk-dialog-trigger svg { width: 19px }
 .top .fk-dialog-trigger[aria-expanded=true] { background: var(--soft) }
@@ -431,10 +431,7 @@ h1 code {
 .dock-demo .fk-dock button:nth-child(3) { --hue: #9955de }
 .dock-demo .fk-dock button:nth-child(4) { --hue: #f08b3f }
 .dock-demo .fk-dock button:nth-child(5) { --hue: #e74979 }
-.dock-demo .fk-dock button > span {
-  color: white; background: linear-gradient(145deg, color-mix(in srgb, var(--hue), white 26%), var(--hue) 70%);
-  box-shadow: inset 0 1px 2px #ffffff66, 0 5px 12px color-mix(in srgb, var(--hue) 25%, transparent);
-}
+.dock-demo .fk-dock button > span { color: white; background-color: var(--hue) }
 .dock-demo .fk-dock svg { width: 53%; height: 53% }
 .island-demo { width: min(100%, 344px); text-align: center }
 .island-space { height: 192px }
