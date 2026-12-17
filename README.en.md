@@ -10,6 +10,8 @@ The repository and package include [AGENTS.md](AGENTS.md). To apply these defaul
 
 Browse 25 component entries (`#sort`), six interaction experiments (`#dock`), four composite examples (`#form`) and design guidelines (`#design`). Related demos share a catalog entry and retain individual URLs and public APIs.
 
+Click the search icon or press Ctrl/⌘ + K to find a demo by Chinese name, API name or channel. Use the arrow keys to preview, Enter to open and Escape to cancel. On `#command` the demo owns the shortcut; the search icon still works. The catalog uses `FlowCommand` with `itemName="组件"` to customize its search and empty-state labels.
+
 Try `#checkbox` for a controlled `FlowCheckbox` with `checked`, `onChange` and a separate `indeterminate` state. Wrap adjacent `FlowTooltip` instances in `FlowTooltipGroup` to move one bubble between triggers without repeating the initial delay.
 
 Open 手感对比 to replay A/B/C and custom springs at 0.25×, 0.5× or 1×. Scrub a shared 1,200 ms timeline for displacement, estimated speed and overshoot on a simulated 100 px move. Reduced motion uses manual scrubbing. 手感收藏 saves named base settings and the adaptive toggle locally. Try `#studio` for a simulated multi-tab clip editor with per-track draft ranges and playback speeds.

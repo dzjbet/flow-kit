@@ -15,6 +15,7 @@ import {
   PinOff,
   MousePointer2,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Sun,
   Waves,
@@ -22,6 +23,7 @@ import {
 import {
   FlowProvider,
   FlowButton,
+  FlowCommand,
   FlowDisclosure,
   FlowPopover,
   FlowSelector,
@@ -80,6 +82,11 @@ const channels = [
 ];
 const routes = channels.flatMap(channel => channel.groups.flatMap(group =>
   group.items.flatMap(item => item.modes.map(demo => ({ channel, item, demo })))));
+const componentCommands = routes.map(({ channel, item, demo }) => ({
+  id: demo.id,
+  label: `${demo.name} · ${demo.api}`,
+  keywords: `${channel.name} ${item.name} ${demo.id} ${demo === item.modes[0] ? item.primary : ""}`,
+}));
 const docs = [
   { id: "design", name: "设计基础" },
   { id: "rules", name: "交互规范" },
@@ -88,6 +95,15 @@ const docs = [
 const currentPage = () => location.hash.slice(1);
 function navigate(id: string) {
   location.hash = id;
+}
+
+function ComponentSearch({ shortcut }: { shortcut: boolean }) {
+  const [open, setOpen] = useState(false);
+  return <div className="component-search">
+    <FlowCommand label="查找组件" itemName="组件" items={componentCommands}
+      trigger={<span title={shortcut ? "查找组件（⌘ / Ctrl K）" : "查找组件"}><Search aria-label="查找组件" /></span>}
+      shortcut={shortcut} open={open} onChange={setOpen} onSelect={navigate} />
+  </div>;
 }
 const controls = [
   ["stiffness", "刚度", 100, 800, 10],
@@ -603,6 +619,7 @@ function App() {
             </FlowButton>
           ))}
         </nav>
+        <ComponentSearch shortcut={page !== "command"} />
         <MaterialPicker value={material} change={material => set(prev => ({ ...prev, material }))} />
         <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />

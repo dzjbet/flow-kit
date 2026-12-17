@@ -484,3 +484,23 @@ test("small screens and both themes", async ({ page }, info) => {
     });
   }
 });
+
+test("component search previews without navigating and opens alternate demos across channels", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#dock");
+  const trigger = page.getByRole("button", { name: "查找组件" });
+  const input = page.getByRole("combobox", { name: "搜索组件" });
+  await trigger.click();
+  await input.fill("拖拽");
+  await input.press("ArrowDown");
+  await input.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(page).toHaveURL(/#dock$/);
+  await page.keyboard.press("Control+k");
+  await expect(input).toHaveValue("");
+  await input.fill("sortabletree");
+  await expect(page.getByRole("option", { name: /嵌套拖拽/ })).toHaveAttribute("aria-selected", "true");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#tree$/);
+  await expect(page.locator("h1")).toContainText("SortableTree");
+});

@@ -13,10 +13,11 @@ export type CommandItem = {
 
 type Commands = {
   items: readonly CommandItem[];
+  itemName?: string;
   onSelect: (id: string) => void;
 };
 
-function CommandList({ items, onSelect }: Commands) {
+function CommandList({ items, itemName = "命令", onSelect }: Commands) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState<string[]>([]);
@@ -61,7 +62,7 @@ function CommandList({ items, onSelect }: Commands) {
     }
   }}>
     {depth > 0 && <button type="button" onClick={() => navigate(path.slice(0, depth - 1))}>← {title}</button>}
-    <input ref={input} role="combobox" aria-label="搜索命令" placeholder="搜索命令…" autoComplete="off"
+    <input ref={input} role="combobox" aria-label={`搜索${itemName}`} placeholder={`搜索${itemName}…`} autoComplete="off"
       aria-expanded="true" aria-autocomplete="list" aria-controls={id}
       aria-activedescendant={current ? `${id}-${index}` : undefined}
       value={query} onChange={e => { setQuery(e.target.value); setActive(""); }}
@@ -75,7 +76,7 @@ function CommandList({ items, onSelect }: Commands) {
           if (current) setActive(enabled[(enabled.indexOf(current) + (e.key === "ArrowUp" ? -1 : 1) + enabled.length) % enabled.length].id);
         }
       }} />
-    <div role="listbox" aria-label={title || "命令"} id={id}>
+    <div role="listbox" aria-label={title || itemName} id={id}>
       {current && <MenuHighlight index={index} />}
       {matches.map((item, i) => <div key={item.id} id={`${id}-${i}`} role="option"
         aria-selected={item === current} aria-disabled={!!item.disabled}
@@ -84,11 +85,11 @@ function CommandList({ items, onSelect }: Commands) {
         {item.label}{item.children && <span aria-hidden>›</span>}
       </div>)}
     </div>
-    {!matches.length && <p role="status">没有匹配的命令</p>}
+    {!matches.length && <p role="status">没有匹配的{itemName}</p>}
   </div>;
 }
 
-export function FlowCommand({ label, trigger, open, onChange, shortcut, items, onSelect }: Commands & {
+export function FlowCommand({ label, trigger, open, onChange, shortcut, items, itemName, onSelect }: Commands & {
   label: string;
   trigger?: ReactNode;
   open: boolean;
@@ -107,6 +108,6 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, o
     return () => window.removeEventListener("keydown", key);
   }, [shortcut, open, onChange]);
   return <FlowDialog label={label} trigger={trigger} open={open} onChange={onChange} fromTrigger={false}>
-    <CommandList items={items} onSelect={key => { onChange(false); onSelect(key); }} />
+    <CommandList items={items} itemName={itemName} onSelect={key => { onChange(false); onSelect(key); }} />
   </FlowDialog>;
 }
