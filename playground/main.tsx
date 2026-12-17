@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { integrations } from "./integrations";
+import { ApiPanel } from "./api";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
@@ -31,6 +32,7 @@ import {
   FlowButton,
   FlowCommand,
   FlowDisclosure,
+  FlowDialog as EmbeddedDialog,
   FlowPopover,
   FlowSelector,
   FlowSidebar, FlowScrollbar, type SidebarMode,
@@ -467,8 +469,12 @@ function Laboratory({
   }, []);
   const [integrationId, integrate] = useState("");
   const [enabled, configure] = useState(true);
+  const [english, localize] = useState(false);
+  const [embeddedOpen, openEmbedded] = useState(false);
   const preset = integrations[id];
   const integration = integrationId === id ? preset : undefined;
+  const embedded = integrationId === id && !preset;
+  const parameter = preset?.parameter ?? "宽版";
   const Example = demo.example;
   const composite = integration?.source.replace('"../../packages"', '"@flowkit-ui/react"') ??
     ("component" in demo ? demo.component : undefined);
@@ -476,8 +482,8 @@ function Laboratory({
     typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code;
   const imports = new Set([demo.api, ...Array.from(body.matchAll(/<(Flow[A-Z]\w*)\b/g), match => match[1])]);
   const source = `"use client";
-import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`} } from "@flowkit-ui/react";
-import "@flowkit-ui/react/style.css";
+import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`}${embedded ? ", FlowDialog as EmbeddedDialog" : ""} } from "@flowkit-ui/react";
+${embedded ? 'import { useState as useOpen } from "react";\n' : ""}import "@flowkit-ui/react/style.css";
 ${composite ?? `import { useState } from "react";`}
 
 function Example() {
@@ -485,12 +491,17 @@ function Example() {
 }
 
 export default function Demo() {
-  return (
-    <FlowProvider config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
-      <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}><Example /></div>
+  ${embedded ? "const [open, toggle] = useOpen(false);\n  " : ""}return (
+    <FlowProvider${english ? ' locale="en-US"' : ""} config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
+      <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}>${embedded ?
+        `<EmbeddedDialog label="${demo.name}" trigger="打开示例" open={open} onChange={toggle} size="${enabled ? "large" : "regular"}"><Example /></EmbeddedDialog>` : "<Example />"}</div>
     </FlowProvider>
   );
 }`;
+  const example = integration ? <integration.Example key={id + version} enabled={enabled} /> :
+    <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />;
+  const apiNames = new Set([demo.api, ...Array.from(source.matchAll(/<([A-Z]\w*)\b/g),
+    match => match[1] === "EmbeddedDialog" ? "FlowDialog" : match[1])]);
   return (
     <div className="workspace" data-immersive={immersive}>
       <FlowSidebar mode={mode} compact={compact}>
@@ -541,9 +552,9 @@ export default function Demo() {
                 try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
               }} />
           }
-          {preset && <FlowSelector label="接入方式" items={["基础", "进阶组合"]} value={integration ? 1 : 0}
-            onChange={i => { integrate(i ? id : ""); configure(true); }} />}
-          {integration && <FlowSelector label={integration.parameter} items={[`${integration.parameter}关`, `${integration.parameter}开`]}
+          {channel.home !== "form" && <FlowSelector label="接入方式" items={["基础示例", preset ? "进阶组合" : "弹窗组合"]} value={integrationId === id ? 1 : 0}
+            onChange={i => { integrate(i ? id : ""); configure(true); openEmbedded(false); }} />}
+          {integrationId === id && <FlowSelector label={parameter} items={[`${parameter}关`, `${parameter}开`]}
             value={Number(enabled)} onChange={i => configure(!!i)} />}
           {!integration && choices &&
             <FlowSelector label="交互对比" items={choices} value={variant}
@@ -586,8 +597,10 @@ export default function Demo() {
               <motion.div ref={canvas} className="canvas" data-example={id} style={{ width: immersive ? previewWidths[widthIndex].width : undefined }}
                 layout={reduced ? false : "position"} layoutDependency={immersive}
                 transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
-                {integration ? <integration.Example key={id + version} enabled={enabled} /> :
-                  <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />}
+                <FlowProvider locale={english ? "en-US" : "zh-CN"}>
+                  {embedded ? <EmbeddedDialog label={demo.name} trigger="打开示例" open={embeddedOpen} onChange={openEmbedded}
+                    size={enabled ? "large" : "regular"}>{example}</EmbeddedDialog> : example}
+                </FlowProvider>
               </motion.div>
             </div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
@@ -602,6 +615,9 @@ export default function Demo() {
             )}
           </section>
         {view === "preview" && !immersive && <Probe key={id} config={config} api={profile} />}
+        {!immersive && <ApiPanel names={[...apiNames]} hint={preset?.api ?? demo.detail}
+          english={english} change={localize} examples={demos.filter(d => d.id !== id && "component" in d &&
+            d.component?.includes(`<${demo.api}`))} />}
         <p className="explain">
           <Info />
           {view === "comparison" ? "调整参数可加入自定义曲线。拖动时间轴逐帧比较，示例数据保持不变。" :

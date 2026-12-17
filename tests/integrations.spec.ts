@@ -5,6 +5,21 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("lab API and copied source reflect live configuration on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await integration(page, "select");
+  await page.getByRole("button", { name: "搜索关" }).click();
+  await page.getByRole("button", { name: "API 与接入参数" }).click();
+  const docs = page.locator(".api-panel");
+  await expect(docs.getByText("getValue?", { exact: true })).toBeVisible({ timeout: 15000 });
+  await docs.getByRole("button", { name: "English" }).click();
+  await page.getByRole("button", { name: "代码", exact: true }).click();
+  await expect(page.locator("pre")).toContainText('locale="en-US"');
+  await expect(page.locator("pre")).toContainText("<Integration enabled={false}");
+  await expect(page.locator("pre")).not.toContainText("../../packages");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("nested provider inherits physics, scopes locale and keeps local overrides and focus", async ({ page }) => {
   await integration(page, "time");
   const trigger = page.getByRole("button", { name: /Reminder/ });

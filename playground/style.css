@@ -286,6 +286,17 @@ main {
   margin-bottom: 26px;
 }
 .demo-controls { display: flex; flex-wrap: wrap; gap: 8px }
+.api-panel { margin-top: 16px; padding: 0 18px; min-width: 0; overflow-wrap: anywhere }
+.api-panel .fk-disclosure { width: 100% }
+.api-panel .fk-selector { width: min(100%, 230px) }
+.api-panel .api-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.api-panel p, .api-panel small { display: block; color: var(--muted); line-height: 1.7 }
+.api-panel h3 { margin: 18px 0 6px }
+.api-panel dl { margin: 0; font-size: 13px }
+.api-panel dl > div { display: grid; grid-template-columns: 30% minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line) }
+.api-panel dt { color: var(--flow-accent) }
+.api-panel dd { margin: 0 }
+.api-panel code { white-space: normal; overflow-wrap: anywhere }
 .heading .fk-selector { margin-top: 12px; flex: 1 1 196px; max-width: 240px; font-size: 13px; background: var(--paper); border-radius: 10px }
 .heading .fk-selector button { min-height: 34px }
 h1 {

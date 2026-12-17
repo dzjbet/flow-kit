@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
+import { apiPlugin } from "./scripts/component-api.mjs";
 
 export default defineConfig({
+  plugins: [apiPlugin()],
   build: {
     rollupOptions: {
       output: {

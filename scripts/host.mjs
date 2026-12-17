@@ -43,6 +43,14 @@ try {
         if (!/^[a-z0-9-]+$/.test(route) || routes.has(route)) throw Error(`Invalid example ${route}`);
         routes.add(route);
         write(`${route}.tsx`, await page.locator("pre code").innerText());
+        const modes = page.getByRole("group", { name: "接入方式" });
+        if (await modes.count()) {
+          await modes.getByRole("button").nth(1).click();
+          const advanced = `${route}-advanced`;
+          routes.add(advanced);
+          write(`${advanced}.tsx`, await page.locator("pre code").innerText());
+          await modes.getByRole("button").first().click();
+        }
         await button("预览").click();
       }
     }
