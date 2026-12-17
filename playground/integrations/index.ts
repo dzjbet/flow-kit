@@ -16,6 +16,8 @@ import { Integration as sheet } from "./sheet";
 import sheetCode from "./sheet.tsx?raw";
 import { Integration as table } from "./table";
 import tableCode from "./table.tsx?raw";
+import { Integration as context } from "./context";
+import contextCode from "./context.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -25,6 +27,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  context: { Example: context, source: contextCode, parameter: "快捷键",
+    api: "group 按连续项分组，content 可替换内容。shortcut 只在打开的菜单内生效；按 A 归档、C 复制，方向键仅浏览。" },
   "basic-table": { Example: table, source: tableCode, parameter: "模拟延迟",
     api: "pagination.total 启用服务端分页，不再排序或切片。sort / onSortChange 控制排序；由宿主统一重置页码。loading 默认关闭，等待时隐藏旧行。" },
   sheet: { Example: sheet, source: sheetCode, parameter: "三档",

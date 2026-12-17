@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFloating, type Point } from "./floating.js";
 import { useFlow } from "./provider.js";
@@ -11,6 +11,10 @@ export type FlowMenuItem = {
   icon?: ReactNode;
   disabled?: boolean;
   danger?: boolean;
+  group?: string;
+  /** Scoped to the open menu, e.g. Control+Shift+K. */
+  shortcut?: string;
+  content?: ReactNode;
 };
 type MenuProps = {
   label: string;
@@ -64,6 +68,7 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
       if (!e.currentTarget.contains(e.relatedTarget) && e.relatedTarget !== anchor.current) close(false);
     }}
     onKeyDown={e => {
+      if (e.nativeEvent.isComposing) return;
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
@@ -74,12 +79,25 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
       const buttons = enabled();
       const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
       const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: buttons.length - 1 };
-      if (!Object.hasOwn(next, e.key)) return;
+      if (!Object.hasOwn(next, e.key)) {
+        const chord = [e.ctrlKey && "Control", e.altKey && "Alt", e.shiftKey && "Shift",
+          e.metaKey && "Meta", e.key].filter(Boolean).join("+").toLowerCase();
+        const action = items.find(item => !item.disabled && item.shortcut?.toLowerCase() === chord);
+        if (!action || e.repeat) return;
+        e.preventDefault();
+        e.stopPropagation();
+        close(true);
+        onSelect(action.id);
+        return;
+      }
       e.preventDefault();
       buttons[(next[e.key as keyof typeof next] + buttons.length) % buttons.length]?.focus();
     }}>
     {highlighted >= 0 && <MenuHighlight index={highlighted} />}
-    {items.map(item => <button key={item.id} type="button" role="menuitem" tabIndex={-1}
+    {items.map((item, i) => <Fragment key={item.id}>
+      {item.group && item.group !== items[i - 1]?.group &&
+        <small className="fk-option-group" aria-hidden>{item.group}</small>}
+      <button type="button" role="menuitem" tabIndex={-1} aria-label={item.label} aria-keyshortcuts={item.shortcut}
       disabled={item.disabled} data-danger={item.danger}
       onPointerMove={e => {
         if (e.pointerType === "mouse" && document.activeElement !== e.currentTarget)
@@ -90,8 +108,9 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
         close(true);
         onSelect(item.id);
       }}>
-      {item.icon && <span aria-hidden>{item.icon}</span>}{item.label}
-    </button>)}
+      {item.icon && <span aria-hidden>{item.icon}</span>}{item.content ?? item.label}
+      {item.shortcut && <kbd>{item.shortcut}</kbd>}
+    </button></Fragment>)}
   </motion.div>;
 }
 

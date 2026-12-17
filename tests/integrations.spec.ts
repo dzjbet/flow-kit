@@ -5,6 +5,19 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("grouped menu shortcuts only activate while open and return focus", async ({ page }) => {
+  await integration(page, "context");
+  const trigger = page.getByRole("button", { name: "文档操作" });
+  await trigger.press("a");
+  await expect(page.getByText("操作：未执行")).toBeVisible();
+  await trigger.click();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "归档" })).toBeFocused();
+  await page.keyboard.press("a");
+  await expect(trigger).toBeFocused();
+  await expect(page.getByText("操作：archive")).toBeVisible();
+});
+
 test("server table never slices the fetched page twice and resets page through the host", async ({ page }) => {
   await integration(page, "basic-table");
   const table = page.getByRole("table", { name: "模拟远端站点" });

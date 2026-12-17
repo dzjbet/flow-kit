@@ -12,7 +12,7 @@ export function MenuHighlight({ index }: { index: number }) {
   const height = useMotionValue(0);
   useLayoutEffect(() => {
     const menu = ref.current!.parentElement!;
-    const row = menu.children[index + 1]; // The first child is this highlight.
+    const row = menu.querySelectorAll(':scope > [role="menuitem"], :scope > [role="option"]')[index];
     if (!(row instanceof HTMLElement)) return;
     let top = -1, size = -1;
     const update = () => {

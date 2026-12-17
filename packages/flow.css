@@ -800,6 +800,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   text-align: left; font-size: 14px; cursor: pointer; border-radius: 11px;
 }
 .fk-context button > span { display: grid }
+.fk-context kbd { margin-inline-start: auto; opacity: .75; font-size: .85em }
 .fk-context button:focus-visible { outline: 2px solid var(--flow-accent, #6850ed); outline-offset: -2px }
 .fk-context button[data-danger=true] { color: var(--flow-error, #bd2443) }
 .fk-popover.fk-panel {
