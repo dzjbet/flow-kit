@@ -78,7 +78,7 @@ const channels = [
       entry("select", "multi", "单选"), entry("number"), entry("slider"), entry("range"), entry("wheel"),
       entry("date", "date-range", "单日"), entry("time"), entry("color"),
       entry("cascader"), entry("tree-select"), entry("autocomplete"), entry("upload"), entry("transfer"),
-      entry("rate"),
+      entry("rate"), entry("appearance"),
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("steps"), entry("skeleton")] },
     { title: "布局与交互", items: [
@@ -130,6 +130,7 @@ const demoProfiles: Record<string, string> = {
   FlowRangeSlider: "FlowSlider", FlowTabs: "FlowSelector", FlowPagination: "FlowSelector",
   FlowCommand: "FlowContextMenu", FlowPopover: "FlowContextMenu", FlowSearch: "FlowInput",
 };
+const sidebarModes = ["fixed", "push", "overlay"] as const;
 const key = "flowkit.studio.v1";
 function validConfig(config: FlowConfig | null | undefined): config is FlowConfig {
   return !!config && controls.every(([k, , min, max]) =>
@@ -291,12 +292,13 @@ function Tuner({
   link.searchParams.set("flow", JSON.stringify({ config, ...theme, effect, material }));
   const wrapper = `"use client";
 import type { ReactNode } from "react";
-import { FlowProvider, themeStyle } from "@flowkit-ui/react";
+import { FlowProvider, FlowAppearance } from "@flowkit-ui/react";
 import "@flowkit-ui/react/style.css";
 
 export function FlowRoot({ children }: { children: ReactNode }) {
-  return <FlowProvider config={${JSON.stringify(config)}}>
-    <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}>{children}</div>
+  return <FlowProvider defaultAppearance={${JSON.stringify({ config, theme, material, effect })}}>
+    <FlowAppearance />
+    {children}
   </FlowProvider>;
 }`;
   return (
@@ -480,6 +482,9 @@ export default function Demo() {
     <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />;
   const apiNames = new Set([demo.api, ...Array.from(source.matchAll(/<([A-Z]\w*)\b/g),
     match => match[1] === "EmbeddedDialog" ? "FlowDialog" : match[1])]);
+  if (id === "appearance") {
+    for (const name of ["FlowThemePicker", "FlowThemeToggle", "FlowMotionPicker", "FlowMaterialPicker"]) apiNames.add(name);
+  }
   return (
     <div className="workspace" data-immersive={immersive}>
       <FlowSidebar mode={mode} compact={compact}>
@@ -726,7 +731,7 @@ function App() {
             <FlowThemePicker>
               <strong>桌面侧栏</strong>
               <FlowSelector label="桌面侧栏" indicator="stretch" items={["固定", "推移", "悬浮"]}
-                value={["fixed", "push", "overlay"].indexOf(mode)} onChange={i => setMode((["fixed", "push", "overlay"] as const)[i])} />
+                value={sidebarModes.indexOf(mode)} onChange={i => setMode(sidebarModes[i])} />
             </FlowThemePicker>
           </FlowPopover>
         </div>

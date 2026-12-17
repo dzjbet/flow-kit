@@ -10,6 +10,30 @@ import { changeTheme } from "./reveal.js";
 const effects = ["reveal", "fade", "instant"] as const;
 const modes = ["A", "B", "C"] as const;
 
+/** Immediate edits in the nearest appearance scope. For drafts, control that scope. */
+export function FlowAppearance({ inline = false, trigger }: {
+  /** Embed in a settings page or dialog instead of opening a popover. */
+  inline?: boolean;
+  /** Non-interactive content for the built-in button. */
+  trigger?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const en = useFlowSettings().locale === "en-US";
+  const label = en ? "Appearance" : "外观设置";
+  const editor = <FlowThemePicker>
+    <FlowThemeToggle />
+    <FlowMotionPicker />
+    <strong>{en ? "Material" : "材质"}</strong>
+    <FlowMaterialPicker inline />
+  </FlowThemePicker>;
+  if (inline) return editor;
+  return <div className="fk-appearance">
+    <FlowPopover label={label} trigger={trigger ?? label} open={open} onChange={setOpen}>
+      {editor}
+    </FlowPopover>
+  </div>;
+}
+
 export function FlowMotionPicker({ label }: { label?: string }) {
   const { value: { config }, update } = useFlowAppearance();
   const en = useFlowSettings().locale === "en-US";
@@ -50,9 +74,10 @@ export function FlowMaterialPicker({ inline = false }: {
 }
 
 function useThemeControl() {
-  const { value: { theme, effect }, update } = useFlowAppearance();
+  const { value: { theme, effect }, update, page } = useFlowAppearance();
   const en = useFlowSettings().locale === "en-US";
   function paint(next: FlowTheme, event?: MouseEvent) {
+    if (!page) return update({ theme: next });
     const point = event?.detail ? { x: event.clientX, y: event.clientY } : undefined;
     changeTheme(() => update({ theme: next }), event ? effect : "instant", point);
   }

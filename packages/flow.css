@@ -819,6 +819,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-appearance .fk-panel { width: 340px }
 .fk-motion-picker h3 { font: inherit; font-weight: 600; margin: 0 0 8px }
 .fk-motion-picker small { margin-inline-start: 8px }
 .fk-motion-picker .fk-selector:not(:has([aria-pressed=true])) .fk-selection { visibility: hidden }

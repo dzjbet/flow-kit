@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lucide-react";
+import { ArrowDownUp, Calendar, Image, ListTree, Palette, Search, Star, Upload } from "lucide-react";
 import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect } from "../packages";
 import { UploadDemo } from "./upload";
 import { ScrollbarDemo } from "./scrollbar";
+import { AppearanceDemo } from "./appearance";
+import appearanceSource from "./appearance.tsx?raw";
 import scrollbarSource from "./scrollbar.tsx?raw";
 import uploadSource from "./upload.tsx?raw";
 import { FlowKanban, FlowVirtualList } from "../packages";
@@ -77,6 +79,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "appearance", name: "外观设置", api: "FlowAppearance", icon: Palette, example: AppearanceDemo,
+    detail: "独立外观作用域，保留本机设置与输入。", hint: "填写备注 · 改变外观 · Esc 收起 · 刷新恢复外观",
+    component: appearanceSource.replace('"../packages"', '"@flowkit-ui/react"'),
+    code: "return <AppearanceDemo />;",
+  },
   {
     id: "scrollbar", name: "滚动条", api: "FlowScrollbar", icon: ArrowDownUp, example: ScrollbarDemo,
     detail: "滚动时浮现，抓住滑条快速定位。", hint: "滚轮或触摸滚动 · 聚焦后方向键浏览 · 拖动中 Esc 复原",

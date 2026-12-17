@@ -71,6 +71,7 @@ type AppearanceProps = {
 };
 const Appearance = createContext<{
   value: FlowAppearanceValue;
+  page: boolean;
   update: (patch: Partial<FlowAppearanceValue>) => void;
 } | null>(null);
 
@@ -99,6 +100,7 @@ export function FlowProvider(props: ProviderProps & AppearanceProps) {
 }
 
 function AppearanceScope(props: ProviderProps & AppearanceProps) {
+  const page = useContext(Flow) === null;
   const { storageKey, appearance, onAppearanceChange, children } = props;
   const [initial] = useState(() => ({
     ...defaultAppearance, ...props.defaultAppearance,
@@ -120,7 +122,7 @@ function AppearanceScope(props: ProviderProps & AppearanceProps) {
     }
     onAppearanceChange?.(next);
   }
-  return <Appearance.Provider value={{ value, update }}>
+  return <Appearance.Provider value={{ value, update, page }}>
     <BaseProvider {...props} config={value.config} material={undefined}>
       <div data-flow-material={value.material} data-palette={value.theme.palette}
         data-theme={value.theme.dark ? "dark" : "light"} style={themeStyle(value.theme)}>{children}</div>

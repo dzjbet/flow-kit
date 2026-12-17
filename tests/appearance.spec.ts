@@ -1,5 +1,51 @@
 import { test, expect } from "@playwright/test";
 
+test("appearance panel persists only its own settings and keeps the input mounted", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#appearance");
+  const canvas = page.locator(".canvas");
+  const scope = canvas.locator("[data-palette]").first();
+  const field = canvas.getByRole("textbox");
+  await field.fill("draft");
+  const trigger = canvas.getByRole("button", { name: "外观设置" });
+  await trigger.click();
+  const panel = canvas.getByRole("dialog");
+  await panel.getByRole("button", { name: "海洋" }).click();
+  await panel.getByRole("button", { name: "切换深色" }).click();
+  await panel.getByRole("button", { name: /C\s*弹性/ }).click();
+  await panel.getByRole("button", { name: /缎面金属/ }).click();
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(field).toHaveValue("draft");
+  await expect(page.locator(".app")).toHaveAttribute("data-palette", "aurora");
+  await page.reload();
+  await expect(scope).toHaveAttribute("data-palette", "ocean");
+  await expect(scope).toHaveAttribute("data-theme", "dark");
+  await expect(scope).toHaveAttribute("data-flow-material", "metal");
+  await trigger.click();
+  await expect(panel.getByRole("button", { name: /C\s*弹性/ })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("embedded appearance previews until save and discards cancellation", async ({ page }) => {
+  await page.goto("/#appearance");
+  await page.getByRole("button", { name: "进阶组合" }).click();
+  const edit = page.getByRole("button", { name: "编辑外观" });
+  await edit.click();
+  const forest = page.getByRole("button", { name: "森林" });
+  await forest.click();
+  await expect(forest).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await expect(edit).toBeFocused();
+  await edit.click();
+  await expect(forest).toHaveAttribute("aria-pressed", "false");
+  await forest.click();
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(page.locator(".canvas")).toContainText("已保存：forest");
+  await expect(page.locator(".app")).toHaveAttribute("data-palette", "aurora");
+});
+
 test("compact deep links expose the current tab and keep the popover in its panel", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/#select");

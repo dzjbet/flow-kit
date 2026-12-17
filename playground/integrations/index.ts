@@ -1,4 +1,6 @@
 import { Integration as select } from "./select";
+import { Integration as appearance } from "./appearance";
+import appearanceCode from "./appearance.tsx?raw";
 import selectCode from "./select.tsx?raw";
 import { Integration as multi } from "./multi";
 import multiCode from "./multi.tsx?raw";
@@ -29,6 +31,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  appearance: { Example: appearance, source: appearanceCode, parameter: "允许保存",
+    api: "默认用 storageKey 记住本机外观。进阶示例以 appearance 和 onAppearanceChange 控制草稿，inline 内嵌；Esc 或取消不保存。外观编辑器还可拆成配色、明暗、动效、材质单独使用。" },
   time: { Example: time, source: timeCode, parameter: "英文",
     api: "FlowProvider 支持 locale、size、material 和 defaults。Reminder 继承秒级循环，Meeting 显式覆盖为分钟和有限滚动。Glass 切换局部材质。" },
   context: { Example: context, source: contextCode, parameter: "快捷键",
