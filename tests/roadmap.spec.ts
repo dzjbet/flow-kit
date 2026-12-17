@@ -1,5 +1,20 @@
 import { expect, test } from "@playwright/test";
 
+test("file marquee selects two items and archive keeps them together", async ({ page }) => {
+  await page.goto("/#files");
+  const rows = page.locator("[data-file]");
+  const start = (await rows.first().boundingBox())!;
+  const end = (await rows.nth(1).boundingBox())!;
+  await page.mouse.move(start.x, start.y - 8);
+  await page.mouse.down();
+  await page.mouse.move(end.x + 80, end.y + 12, { steps: 5 });
+  await page.mouse.up();
+  await page.getByText("归档 2 项").click();
+  await page.getByText("归档 (2)").click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("歌词.txt");
+});
+
 test("settings searches across groups without changing host material", async ({ page }) => {
   await page.goto("/#settings");
   await page.getByRole("combobox", { name: "局部材质" }).click();

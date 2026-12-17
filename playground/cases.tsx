@@ -5,8 +5,15 @@ import { Trading } from "./trading";
 import trading from "./trading.tsx?raw";
 import { Settings } from "./settings";
 import settings from "./settings.tsx?raw";
+import { Files } from "./files";
+import files from "./files.tsx?raw";
 
 export const cases = [
+  {
+    id: "files", name: "文件管理", api: "FlowContextMenu", icon: ListTree, example: Files,
+    detail: "模拟文本文件，勾选或从空白处框选后拖到下方归档。", hint: "右击更多按钮预览 · 切换文件夹可还原",
+    component: files.replace('"../packages"', '"@flow-kit/react"'), code: "return <Files />;",
+  },
   {
     id: "settings", name: "系统设置", api: "FlowSelect", icon: ListTree, example: Settings,
     detail: "搜索跨分组设置，预览独立的主题和材质。", hint: "只影响此面板 · 切换分组清除搜索",
