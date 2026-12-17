@@ -55,7 +55,8 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   // A small visual stretch while pinned. The rail and readout always use the host value.
   const entry = 2;
   const limit = progressive ? 3.5 : entry;
-  const tension = magnetic && value === tick ? Math.max(-limit, Math.min(limit, percent(pointer) - position)) : 0;
+  const pinned = magnetic && value === tick;
+  const tension = pinned ? Math.max(-limit, Math.min(limit, percent(pointer) - position)) : 0;
   const pull = progressive ? proximity ** 2 * 1.6 : proximity * .7;
   const anchor = position < 10 ? 10 + position * 4 : position > 90 ? 90 - (100 - position) * 4 : 50;
   const release = () => setPointer(null);
@@ -70,7 +71,7 @@ export function FlowSlider({ value, label, onChange, name, disabled,
             animate={{ scale: progressive && magnetic
               ? 1 + 1.7 * Math.max(0, 1 - Math.abs(percent(n) - position) / 30) ** 2
               : n === tick ? 1 + proximity * 1.5 : 1 }} />)}
-        <motion.div className="fk-thumb" data-held={dragging} initial={false}
+        <motion.div className="fk-thumb" data-held={dragging} data-pinned={pinned} initial={false}
           style={{ scaleX: stretch }}
           animate={{
             left: `${position}%`,
