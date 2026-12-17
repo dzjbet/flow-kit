@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlowInput, FlowSelect, FlowSelector, FlowSwitch, materials, palettes, themeStyle, type Palette } from "../packages";
+import { FlowInput, FlowSelect, FlowSelector, FlowSwitch, materials, palettes, themeStyle as localTheme, type Palette } from "../packages";
 
 export function Settings() {
   const [section, navigate] = useState(0);
@@ -18,7 +18,7 @@ export function Settings() {
       items={materials.map(m => m[1])} value={material} onChange={change} /></div>,
     matches(1, "通知 发行提醒") && <label key="notify">发行提醒　<FlowSwitch draggable label="发行提醒" checked={notify} onChange={enable} /></label>,
   ];
-  return <div data-flow-material={materials[material][0]} style={{ ...themeStyle({ palette: colors[color], dark }),
+  return <div data-flow-material={materials[material][0]} style={{ ...localTheme({ palette: colors[color], dark }),
     width: "100%", boxSizing: "border-box", padding: 16, display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 16, borderRadius: 18 }}>
     <FlowInput label="搜索设置" clearable value={text} onChange={search} />
     <FlowSelector label="设置分组" value={section} items={["外观", "通知"]} onChange={i => { navigate(i); search(""); }} />

@@ -1,0 +1,82 @@
+// Exercise the actual tarball and copied examples outside the repository.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { chromium, expect } from "@playwright/test";
+import { build, preview } from "vite";
+
+const root = realpathSync(mkdtempSync(join(tmpdir(), "flowkit-host-")));
+const write = (file, contents) => writeFileSync(join(root, file), contents);
+const options = { root, configFile: false, logLevel: "error", esbuild: { jsx: "automatic" } };
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
+let server;
+try {
+  execFileSync("npm", ["pack", "--pack-destination", root], { stdio: "inherit", env: { ...process.env, npm_config_loglevel: "error" } });
+  const tarball = readdirSync(root).find(n => n.endsWith(".tgz"));
+  const deps = Object.fromEntries(["react", "react-dom", "motion", "@types/react", "@types/react-dom"].map(name =>
+    [name, JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")).version]));
+  write("package.json", JSON.stringify({ private: true, type: "module", dependencies: { ...deps, "@flow-kit/react": `file:${tarball}` } }));
+  execFileSync("npm", ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"], { cwd: root, stdio: "inherit" });
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(process.env.FLOWKIT_PREVIEW_URL || "http://127.0.0.1:4320");
+  const button = name => page.getByRole("button", { name, exact: true });
+  const routes = new Set();
+  for (const name of ["基础组件", "交互实验室", "组合案例"]) {
+    await button(name).click();
+    await expect(button(name)).toHaveAttribute("aria-pressed", "true");
+    const catalog = page.getByRole("navigation", { name: "组件" }).getByRole("button");
+    for (const item of await catalog.all()) {
+      await item.click();
+      await expect(item).toHaveAttribute("aria-pressed", "true");
+      const modes = await page.getByRole("group", { name: "组件用法" }).getByRole("button").all();
+      for (const mode of modes.length ? modes : [null]) {
+        if (mode && await mode.getAttribute("aria-pressed") !== "true") {
+          await mode.click();
+          await expect(mode).toHaveAttribute("aria-pressed", "true");
+        }
+        await button("代码").click();
+        const route = await page.locator(".canvas").getAttribute("data-example");
+        if (!/^[a-z0-9-]+$/.test(route) || routes.has(route)) throw Error(`Invalid example ${route}`);
+        routes.add(route);
+        write(`${route}.tsx`, await page.locator("pre code").innerText());
+        await button("预览").click();
+      }
+    }
+  }
+  console.log(`Checking ${routes.size} examples`);
+  write("tsconfig.json", JSON.stringify({ compilerOptions: { jsx: "react-jsx", strict: true, skipLibCheck: true,
+    target: "ES2022", module: "ESNext", moduleResolution: "Bundler", noEmit: true } }));
+  execFileSync(join(process.cwd(), "node_modules/.bin/tsc"), [], { cwd: root, stdio: "inherit" });
+  write("index.html", '<div id="app"></div><script type="module" src="/main.jsx"></script>');
+  write("main.jsx", `import { createRoot } from "react-dom/client";
+    const modules = import.meta.glob("./*.tsx");
+    const {default: Example} = await modules["./" + location.hash.slice(1) + ".tsx"]();
+    createRoot(document.querySelector("#app")).render(<Example />);`);
+  await build(options);
+  server = await preview({ ...options, preview: { host: "127.0.0.1", port: 0 } });
+  for (const route of routes) {
+    await page.goto(`${server.resolvedUrls.local[0]}?demo=${route}#${route}`);
+    await page.locator("#app > div > *").first().waitFor({ state: "attached", timeout: 4000 })
+      .catch(error => { throw Error(`${route}: ${errors.join("\n") || error.message}`); });
+    if (errors.length) throw Error(`${route}: ${errors.join("\n")}`);
+  }
+  await server.close();
+  server = undefined;
+  for (const component of ["FlowButton", "FlowNumberField", "FlowKanban", "FlowVirtualList", "FlowTimeline"]) {
+    write("main.jsx", `import { FlowProvider, ${component} } from "@flow-kit/react";
+      import "@flow-kit/react/style.css"; window.example = [FlowProvider, ${component}];`);
+    const result = await build({ ...options, build: { write: false, rollupOptions: {
+      external: id => /^(react|react-dom|motion)(\/|$)/.test(id),
+    } } });
+    const sizes = result.output.map(o => [o.fileName, gzipSync(o.type === "chunk" ? o.code : o.source).length]);
+    console.log(component, "gzip bytes excluding peers", Object.fromEntries(sizes));
+  }
+} finally {
+  await server?.close();
+  await browser.close();
+  rmSync(root, { recursive: true, force: true });
+}
