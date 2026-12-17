@@ -37,7 +37,7 @@ import {
   FlowPopover,
   FlowSelector,
   FlowSidebar, FlowScrollbar, type SidebarMode,
-  presets,
+  FlowMotionPicker,
   defaults,
   componentPhysics,
   FlowIndicator, type IndicatorStyle,
@@ -125,7 +125,6 @@ const controls = [
   ["damping", "阻尼", 10, 70, 1],
   ["mass", "质量", 0.5, 2, 0.1],
 ] as const;
-const modes = ["A", "B", "C"] as const;
 // These demos reuse another component's spring (for commands, the option highlight).
 const demoProfiles: Record<string, string> = {
   FlowRangeSlider: "FlowSlider", FlowTabs: "FlowSelector", FlowPagination: "FlowSelector",
@@ -300,9 +299,6 @@ export function FlowRoot({ children }: { children: ReactNode }) {
     <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}>{children}</div>
   </FlowProvider>;
 }`;
-  const active = modes.findIndex((mode) =>
-    controls.every(([k]) => config[k] === presets[mode][k]),
-  );
   return (
     <div className="tuning">
     <FlowPopover label="动效调节" open={open} onChange={setOpen}
@@ -320,10 +316,7 @@ export function FlowRoot({ children }: { children: ReactNode }) {
         </FlowButton>
       </h2>
       <div className="settings">
-        <h3>手感预设{active < 0 && <small>自定义</small>}</h3>
-        <FlowSelector label="手感预设" indicator="stretch" value={active}
-          items={modes.map((m, i) => <span key={m}><b>{m}</b> {["克制", "丝滑", "弹性"][i]}</span>)}
-          onChange={i => change({ ...presets[modes[i]], adaptive: config.adaptive })} />
+        <FlowMotionPicker />
         {controls.map(([k, name, min, max, step]) => (
           <label key={k}>
             {name} <small>{k}</small>

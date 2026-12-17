@@ -4,9 +4,26 @@ import { FlowButton, FlowSelector } from "./index.js";
 import { useFlowAppearance, useFlowSettings } from "./provider.js";
 import { materials, palettes, type FlowTheme, type Palette } from "./theme.js";
 import { FlowPopover } from "./popover.js";
+import { presets } from "./motion.js";
 import { changeTheme } from "./reveal.js";
 
 const effects = ["reveal", "fade", "instant"] as const;
+const modes = ["A", "B", "C"] as const;
+
+export function FlowMotionPicker({ label }: { label?: string }) {
+  const { value: { config }, update } = useFlowAppearance();
+  const en = useFlowSettings().locale === "en-US";
+  const active = modes.findIndex(id => presets[id].stiffness === config.stiffness &&
+    presets[id].damping === config.damping && presets[id].mass === config.mass);
+  const title = label ?? (en ? "Motion preset" : "手感预设");
+  const names = en ? ["Calm", "Smooth", "Springy"] : ["克制", "丝滑", "弹性"];
+  return <div className="fk-motion-picker">
+    <h3>{title}{active < 0 && <small>{en ? "Custom" : "自定义"}</small>}</h3>
+    <FlowSelector label={title} indicator="stretch" value={active}
+      items={modes.map((id, i) => <span key={id}><b>{id}</b> {names[i]}</span>)}
+      onChange={i => update({ config: { ...config, ...presets[modes[i]] } })} />
+  </div>;
+}
 
 export function FlowMaterialPicker({ inline = false }: {
   /** Render the choices inside an existing panel. */

@@ -819,6 +819,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-motion-picker h3 { font: inherit; font-weight: 600; margin: 0 0 8px }
+.fk-motion-picker small { margin-inline-start: 8px }
+.fk-motion-picker .fk-selector:not(:has([aria-pressed=true])) .fk-selection { visibility: hidden }
+.fk-motion-picker .fk-selector button { padding-inline: 2px; font-size: 12px }
 .fk-materials .fk-sample {
   display: block; width: 32px; height: 24px; border-radius: 8px;
   background: var(--fk-sheen), color-mix(in srgb, var(--flow-accent, #6850ed) var(--fk-opacity), transparent);
