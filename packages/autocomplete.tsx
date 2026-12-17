@@ -31,16 +31,25 @@ function Suggestions({ anchor, id, rows, index, point, choose }: {
   </motion.div>;
 }
 
-export function FlowAutoComplete({ label, value, onChange, options, onSelect }: {
+export function FlowAutoComplete({ label, value, onChange, options, onSelect, filter, loading,
+  error, empty, disabled, onSearch }: {
   label: string; value: string; onChange: (text: string) => void;
   options: readonly FlowOption[]; onSelect?: (id: string) => void;
+  filter?: false | ((option: FlowOption, query: string) => boolean);
+  loading?: boolean; error?: string; empty?: string; disabled?: boolean;
+  /** User input only; selection still calls onChange and onSelect. */
+  onSearch?: (query: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const [open, show] = useState(false);
   const [cursor, point] = useState<string | null>(null);
-  const query = value.trim().toLowerCase();
-  const rows = useMemo(() => options.filter(row => row.label.toLowerCase().includes(query)), [options, query]);
+  const rows = useMemo(() => {
+    if (loading || error || disabled) return [];
+    if (filter === false) return options;
+    const query = value.trim().toLowerCase();
+    return options.filter(row => filter ? filter(row, value) : row.label.toLowerCase().includes(query));
+  }, [options, value, filter, loading, error, disabled]);
   const visible = open && rows.length > 0;
   const index = rows.findIndex(row => !row.disabled && row.id === cursor);
   function reset(next: boolean) { show(next); point(null); }
@@ -53,11 +62,13 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect }: 
     <FlowInput ref={input} label={label} role="combobox" autoComplete="off" aria-autocomplete="list"
       aria-expanded={visible} aria-controls={visible ? id : undefined}
       aria-activedescendant={visible && index >= 0 ? `${id}-${index}` : undefined}
-      value={value} onChange={text => { onChange(text); reset(true); }}
+      disabled={disabled} aria-busy={loading} error={error}
+      hint={open && !disabled ? loading ? "加载中…" : !rows.length ? empty : undefined : undefined}
+      value={value} onChange={text => { onChange(text); reset(true); onSearch?.(text); }}
       onFocus={() => reset(true)} onClick={() => reset(true)} onBlur={() => reset(false)}
       onKeyDown={e => {
         if (e.nativeEvent.isComposing) return;
-        if (visible && e.key === "Escape") { reset(false); e.stopPropagation(); }
+        if (open && e.key === "Escape") { reset(false); e.stopPropagation(); }
         else if (visible && e.key === "Enter" && index >= 0) choose(rows[index]);
         else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           show(true);

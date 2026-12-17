@@ -5,6 +5,21 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("remote autocomplete preserves alias matches and hides stale rows", async ({ page }) => {
+  await integration(page, "autocomplete");
+  const field = page.getByRole("combobox", { name: "输入 bj 查询北京" });
+  await field.fill("bj");
+  await expect(page.getByRole("option", { name: "北京" })).toBeVisible();
+  await field.fill("!");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByText("模拟查询失败")).toBeVisible();
+  await field.fill("bj");
+  await expect(page.getByRole("option", { name: "北京" })).toBeVisible();
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(field).toHaveValue("北京");
+});
+
 test("multi limit counts hidden selections and never silently truncates a batch", async ({ page }) => {
   await integration(page, "multi");
   const trigger = page.getByRole("button", { name: /收件人/ });
