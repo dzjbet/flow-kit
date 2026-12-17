@@ -1249,6 +1249,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-switch[data-elastic=true] { position: relative; transition: none }
 .fk-switch-fill { position: absolute; inset: 0; background: var(--fk-color); border-radius: inherit }
 .fk-switch[data-elastic=true] .fk-knob { position: relative }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-switch[data-elastic=true] .fk-knob {
+    scale: 1 calc(1 - var(--fk-squeeze, 0));
+  }
+}
 .fk-knob {
   display: block;
   width: 20px;
