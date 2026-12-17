@@ -1,5 +1,24 @@
 import { expect, test } from "@playwright/test";
 
+test("upload waits for explicit action and can restart after cancellation", async ({ page }) => {
+  await page.goto("/#upload");
+  const zone = page.getByRole("group", { name: "模拟上传" });
+  await zone.evaluate(node => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(["demo"], "first.txt"));
+    node.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+  });
+  const start = zone.getByRole("button", { name: "上传" });
+  await expect(zone.getByRole("status")).toHaveText("first.txt");
+  await start.click();
+  await expect(start).toBeDisabled();
+  await zone.getByRole("button", { name: "取消" }).click();
+  await expect(start).toBeDisabled();
+  await zone.locator("input").setInputFiles("README.md");
+  await start.click();
+  await expect(zone.getByRole("status")).toHaveText("README.md 上传完成");
+});
+
 test("autocomplete keeps typed text on Escape and skips disabled songs", async ({ page }) => {
   await page.goto("/#autocomplete");
   const input = page.getByRole("combobox", { name: "曲名" });

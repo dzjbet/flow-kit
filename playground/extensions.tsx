@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { Calendar, ListTree, Search } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker } from "../packages";
+import { Calendar, ListTree, Search, Upload } from "lucide-react";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowUpload } from "../packages";
+
+function UploadDemo() {
+  return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise(resolve => {
+    const timer = setTimeout(resolve, 1200);
+    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
+  })} />;
+}
 
 const songs = [{ id: "1", label: "Blue Hour" }, { id: "2", label: "Blue Sky", disabled: true }, { id: "3", label: "Blue Moon" }];
 function Complete() {
@@ -24,6 +31,14 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "upload", name: "文件上传", api: "FlowUpload", icon: Upload, example: UploadDemo,
+    detail: "拖入或选择单个文件，点击上传后模拟等待，不发送文件。", hint: "上限 10 MiB · 等待中可取消",
+    code: `return <FlowUpload label="模拟上传" maxBytes={10485760} onUpload={(_, signal) => new Promise<void>(resolve => {
+    const timer = setTimeout(resolve, 1200);
+    signal.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
+  })} />;`,
+  },
   {
     id: "autocomplete", name: "自动补全", api: "FlowAutoComplete", icon: Search, example: Complete,
     detail: "输入部分曲名过滤候选，方向键跳过不可用曲目。", hint: "输入 Blue · Enter 补全 · Esc 保留输入",
