@@ -63,6 +63,7 @@ npm run dev
 | [折叠面板](http://127.0.0.1:4319/#expand) | `FlowDisclosure spatial` 增加按压下沉和从标题下铺开的反馈，组合多级展开时 Esc 从内向外逐层收起 |
 | [按压按钮](http://127.0.0.1:4319/#press) | `FlowButton magnetic` 可选磁性表面，`magnetic="tilt"` 让落指处下沉，按住拖出取消，键盘仍可激活 |
 | [日期选择器](http://127.0.0.1:4319/#date) `FlowDatePicker` | `value` 和可选 `min`、`max` 为公历 YYYY-MM-DD（0001–9999，含边界）。方向键、翻月只预览，点选或 Enter 提交，Esc 取消 |
+| [时间选择器](http://127.0.0.1:4319/#time) `FlowTimePicker` | 24 小时制 `HH:mm`，双列动量滚轮独立调整，确定才回传，Esc 或点外部取消 |
 | [滚轮](http://127.0.0.1:4319/#wheel) `WheelPicker` | 动量滚轮，连续同向拨动、反向制动、按住刹停，方向键微调；可选刻度音 |
 | [磁吸滑块](http://127.0.0.1:4319/#slider) `FlowSlider` | 默认整数百分比，指针靠近 25 的倍数时吸附（±2），键盘逐步精调；可切换自由模式 |
 | [底部抽屉](http://127.0.0.1:4319/#sheet) `BottomSheet` | 拖动或 ↑ ↓ 换档，锁定后仍能滚动队列，底部操作固定。`depth` 让把手按压变宽、圆角随高度变化，`background` 指定随抽屉后退的内容 |

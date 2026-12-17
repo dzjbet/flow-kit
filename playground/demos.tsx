@@ -6,6 +6,7 @@ import {
   AudioLines,
   Bell,
   Calendar,
+  Clock,
   Check,
   Cloud,
   Disc3,
@@ -30,6 +31,7 @@ import {
 import {
   FlowButton,
   FlowDatePicker,
+  FlowTimePicker,
   FlowInput,
   FlowTooltip,
   FlowTooltipGroup,
@@ -47,6 +49,11 @@ import {
   FlowDialog,
   FlowSelect,
 } from "../packages";
+
+function ReleaseTime() {
+  const [value, set] = useState("19:30");
+  return <FlowTimePicker label="首播时间" value={value} onChange={set} />;
+}
 
 function ReleaseDate() {
   const [value, set] = useState("2028-01-31");
@@ -535,6 +542,13 @@ export const demos = [
     hint: "方向键移动 · PageUp / PageDown 翻月 · Enter 选择 · Esc 取消",
     code: `const [value, set] = useState("2028-01-31");
   return <FlowDatePicker label="发行日期" value={value} onChange={set} min="2028-01-15" max="2028-12-31" />;`,
+  },
+  {
+    id: "time", name: "时间选择器", api: "FlowTimePicker", icon: Clock, example: ReleaseTime,
+    detail: "分别拨动小时和分钟，顶部显示待确认的首播时间。取消后保留原时间。",
+    hint: "滚动或拖动 · ↑ ↓ 微调 · 确定后生效",
+    code: `const [value, set] = useState("19:30");
+  return <FlowTimePicker label="首播时间" value={value} onChange={set} />;`,
   },
   {
     id: "wheel", name: "滚轮", api: "WheelPicker", icon: Timer, example: TimerWheel,

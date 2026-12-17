@@ -4,8 +4,57 @@ import { motion } from "motion/react";
 import { FlowButton } from "./index.js";
 import { FlowPopover } from "./popover.js";
 import { useFlow } from "./provider.js";
+import { WheelPicker } from "./wheel.js";
 
 type PickerProps = { label: string; value: string; onChange: (value: string) => void };
+
+const minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
+const hours = minutes.slice(0, 24);
+
+function PickerActions({ cancel, confirm, disabled }: {
+  cancel: () => void; confirm: () => void; disabled?: boolean;
+}) {
+  return <div className="fk-modal-actions">
+    <FlowButton size="small" variant="secondary" onClick={cancel}>取消</FlowButton>
+    <FlowButton size="small" disabled={disabled} onClick={confirm}>确定</FlowButton>
+  </div>;
+}
+
+function TimeDraft({ value, cancel, onChange }: PickerProps & { cancel: () => void }) {
+  const [hour, setHour] = useState(Number(value.slice(0, 2)));
+  const [minute, setMinute] = useState(Number(value.slice(3)));
+  const draft = `${hours[hour]}:${minutes[minute]}`;
+  return <>
+    <div className="fk-time" onKeyDown={e => {
+      // WheelPicker handles Escape locally to stop a gesture; discard both columns too.
+      if (e.key === "Escape") { e.stopPropagation(); cancel(); }
+    }}>
+      <span>时</span><strong>{draft}</strong><span>分</span>
+      <WheelPicker kinetic label="小时" items={hours} value={hour} onChange={setHour} />
+      <b aria-hidden>:</b>
+      <WheelPicker kinetic label="分钟" items={minutes} value={minute} onChange={setMinute} />
+    </div>
+    <PickerActions cancel={cancel} confirm={() => {
+      cancel();
+      if (draft !== value) onChange(draft);
+    }} />
+  </>;
+}
+
+export function FlowTimePicker(props: PickerProps) {
+  const [open, toggle] = useState(false);
+  const [session, restart] = useState(0);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(props.value))
+    throw new RangeError("FlowTimePicker requires a 24-hour HH:mm value.");
+  return <FlowPopover label={props.label} trigger={`${props.label} · ${props.value}`} open={open}
+    onChange={next => {
+      // Reopening during exit must discard any pending wheel gesture.
+      if (next) restart(n => n + 1);
+      toggle(next);
+    }}>
+    <TimeDraft key={session} {...props} cancel={() => toggle(false)} />
+  </FlowPopover>;
+}
 
 // Calendar arithmetic uses UTC throughout; values are civil dates, never instants.
 function validDate(value: string) {
