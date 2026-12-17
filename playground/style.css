@@ -898,7 +898,13 @@ pre {
   margin: auto;
   padding: 48px 0;
 }
-.docs .fk-selector { max-width: 380px; margin-bottom: 28px; font-size: 13px; background: var(--paper); border-radius: 12px }
+.docs .fk-selector { max-width: 480px; margin-bottom: 28px; font-size: 13px; background: var(--paper); border-radius: 12px }
+.docs .fk-selector button { padding-inline: 0; white-space: nowrap }
+.docs p + .fk-selector { margin: 20px 0 12px }
+.docs pre.agent-prompt { font: inherit; font-size: 14px; line-height: 1.85; color: var(--ink); max-height: none }
+@media (max-width: 400px) {
+  .docs .fk-selector { font-size: 12px }
+}
 .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px }
 .swatches div div { height: 64px; border-radius: 12px; border: 1px solid var(--line); margin-bottom: 8px }
 .swatches code { display: block; font-size: 12px; color: var(--muted) }

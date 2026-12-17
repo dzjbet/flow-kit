@@ -2,6 +2,8 @@
 
 [English](README.en.md) · 交互动效实验室、React 组件和可独立使用的 OpenCode Skill。
 
+[AI 接入指南](https://toolj.top/flowkit/#ai) · 选择全面重构、精简接入或日常开发，一键复制给编程助手。
+
 采用 [MIT 许可证](https://gitee.com/Mdzj/flow-kit/blob/master/LICENSE)，允许商用、修改和再分发，请保留版权及许可声明。
 
 ## 在 React 19 项目中使用

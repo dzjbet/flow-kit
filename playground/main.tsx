@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { integrations } from "./integrations";
 import { ApiPanel } from "./api";
+import { prompts } from "./prompts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
@@ -106,6 +107,7 @@ const docs = [
   { id: "design", name: "设计基础" },
   { id: "rules", name: "交互规范" },
   { id: "install", name: "接入指南" },
+  { id: "ai", name: "AI 接入指南" },
 ];
 const currentPage = () => location.hash.slice(1);
 function navigate(id: string) {
@@ -611,13 +613,42 @@ export default function Demo() {
   );
 }
 
-const install = `npm install @flowkit-ui/react motion@12
-npx @flowkit-ui/react init --dry-run
-npx @flowkit-ui/react init`;
+const install = "npm install @flowkit-ui/react motion@12";
+const entryExample = `"use client";
+import { FlowProvider, FlowAppearance, FlowButton } from "@flowkit-ui/react";
+import "@flowkit-ui/react/style.css";
+
+export default function App() {
+  return (
+    <FlowProvider storageKey="myapp.appearance">
+      <FlowAppearance />
+      <FlowButton onClick={() => alert("你好，FlowKit！")}>试一下</FlowButton>
+    </FlowProvider>
+  );
+}`;
+const agentSetup = "npx @flowkit-ui/react init --agent=all";
+
+function AgentGuide() {
+  const [index, select] = useState(0);
+  const prompt = prompts[index];
+  return <>
+    <p>选一个场景，把提示词和你的需求一起发给 AI 编程助手。初始化和检查命令需要 FlowKit 0.12.0 或更高版本。</p>
+    <FlowSelector label="提示词场景" indicator="stretch" items={prompts.map(p => p.label)}
+      value={index} onChange={select} />
+    <p>{prompt.hint}</p>
+    <CopyButton key={prompt.label} label="复制提示词" text={prompt.text} />
+    <pre className="agent-prompt">{prompt.text}</pre>
+  </>;
+}
+
 function Docs({ page, config }: { page: number; config: FlowConfig }) {
+  function openGuide(id: string) {
+    navigate(id);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   return (
     <article className="docs">
-      <FlowSelector label="设计规范目录" items={docs.map(d => d.name)} value={page} onChange={i => navigate(docs[i].id)} />
+      <FlowSelector label="设计规范目录" indicator="stretch" items={docs.map(d => d.name)} value={page} onChange={i => navigate(docs[i].id)} />
       <h1>{docs[page].name}</h1>
       {page === 0 ? <>
         <h2>01　色彩与明暗</h2>
@@ -644,25 +675,27 @@ function Docs({ page, config }: { page: number; config: FlowConfig }) {
           <CopyButton text={skill} label="复制 Skill" />
           <pre>{skill}</pre>
         </>
-      ) : (
+      ) : docs[page].id === "ai" ? <AgentGuide /> : (
         <>
-          <h2>01　在 React 项目中安装</h2>
-          <p>默认接入 OpenCode，可用 --agent=codex、claude、cursor 或 all 指定工具。先预览，再初始化。</p>
+          <h2>01　从 npm 安装</h2>
+          <p>在已有 React 19 和 React DOM 19 的项目根目录执行，无需下载或打包 FlowKit 源码。</p>
           <pre>{install}</pre>
           <CopyButton label="复制命令" text={install} />
-          <h2>02　按实际操作验收</h2>
-          <p>将 flowkit/FlowRoot.tsx 合并进真实入口。已有设置页可内嵌 FlowAppearance，统一保存时用受控草稿。静态检查后，重放一次预览、取消、失败和提交，检查返回焦点。</p>
+          <h2>02　接入应用入口</h2>
+          <p>入口加载一次样式，把业务页面放进 FlowProvider。已有 Provider 就合并配置，保留原有路由和业务状态。</p>
+          <pre>{entryExample}</pre>
+          <CopyButton label="复制入口示例" text={entryExample} />
+          <p>storageKey 按应用和账号隔离本机偏好。只想在当前页面生效，可改用 <code>{"defaultAppearance={{}}"}</code>。已有设置页可使用内嵌的 FlowAppearance，统一保存时由宿主管理草稿。</p>
+          <FlowButton variant="secondary" size="small" onClick={() => openGuide("appearance")}>体验外观设置</FlowButton>
+          <h2>03　让 AI 助手接入规范（可选）</h2>
+          <p>以下命令需要 0.12.0 及以上版本。先单独执行第一行预览，确认后执行第二行。将 all 换成 opencode、codex、claude 或 cursor 可只配置一种工具。</p>
+          <pre>{agentSetup} --dry-run{"\n"}{agentSetup}</pre>
+          <CopyButton label="复制预览命令" text={`${agentSetup} --dry-run`} />
+          <p>初始化会合并规则、安装交互 Skill 并提供 flowkit/FlowRoot.tsx 示例。入口已配置时无需重复接入。</p>
+          <FlowButton variant="secondary" size="small" onClick={() => openGuide("ai")}>打开 AI 接入指南</FlowButton>
+          <h2>04　验证实际操作</h2>
+          <p>运行静态检查后，用键盘和触屏走完一次预览、取消、提交和失败重试。切换配色和材质，确认输入保留，刷新后外观恢复。</p>
           <pre>npx @flowkit-ui/react check</pre>
-          <h2>03　带走你喜欢的手感</h2>
-          <p>
-            在组件页调好参数，点击「代码」复制完整示例。示例只依赖组件包，不依赖实验室的皮肤和图标。
-          </p>
-          <p>
-            顶部「材质」可切换控件表面，调色盘可切换主题、强调色和侧栏模式。复制示例会带上当前材质、主题和物理参数。
-            在容器上设置 data-flow-material，子区域可以单独覆盖。
-            已有品牌色的项目可以去掉 themeStyle 外层，使用 --flow-accent、--flow-surface、
-            --flow-border、--flow-soft 适配。排序列表按等高行设计，由调用方保存最终顺序。
-          </p>
         </>
       )}
     </article>

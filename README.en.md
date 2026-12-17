@@ -2,6 +2,8 @@
 
 [中文](README.md) · An interaction lab, controlled React components and a portable OpenCode skill.
 
+[AI integration guide](https://toolj.top/flowkit/#ai) · Copy a Chinese prompt for a full migration, focused integration or daily work.
+
 Released under the [MIT License](LICENSE). Commercial use, modification and redistribution are allowed with the copyright and permission notices retained.
 
 Run `npm install @flowkit-ui/react motion@12` in a React 19 app.
