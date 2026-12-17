@@ -81,7 +81,7 @@ const channels = [
     { title: "浮层与反馈", items: [entry("dialog", "sheet", "居中弹窗"), entry("toast"), entry("tooltip"), entry("context"), entry("popover"), entry("command")] },
   ] },
   { name: "交互实验室", home: "dock", groups: [
-    { title: "创意交互", items: [entry("dock"), entry("island"), entry("gallery"), entry("panel")] },
+    { title: "创意交互", items: [entry("dock"), entry("island"), entry("gallery"), entry("panel"), entry("image")] },
     { title: "动效能力", items: [entry("pages"), entry("icon")] },
   ] },
   { name: "组合案例", home: "form", groups: [

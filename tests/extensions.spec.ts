@@ -1,5 +1,46 @@
 import { expect, test } from "@playwright/test";
 
+test("pinch follows both touches and rolls back on touch cancellation", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 790 });
+  await page.goto("/#image");
+  await page.getByRole("button", { name: "暮色封面" }).click();
+  const frame = page.locator(".fk-image-frame");
+  await expect(frame.locator("img")).toHaveJSProperty("complete", true);
+  const box = (await frame.boundingBox())!;
+  const session = await context.newCDPSession(page);
+  const touch = (type: string, gap?: number) => session.send("Input.dispatchTouchEvent", {
+    type, touchPoints: gap ? [-gap, gap].map((dx, id) => ({
+      id, x: box.x + box.width / 2 + dx, y: box.y + box.height / 2,
+    })) : [],
+  });
+  const readout = page.locator(".fk-image-actions output");
+  for (const cancel of [true, false]) {
+    await touch("touchStart", 40);
+    await touch("touchMove", 80);
+    await expect(readout).toHaveText("200%");
+    await touch(cancel ? "touchCancel" : "touchEnd");
+    await expect(readout).toHaveText(cancel ? "100%" : "200%");
+  }
+});
+
+test("image zoom pans, resets and restores thumbnail focus", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#image");
+  const thumb = page.getByRole("button", { name: "暮色封面" });
+  await thumb.click();
+  const frame = page.getByRole("group", { name: "图片缩放" });
+  await frame.dblclick();
+  const readout = page.locator(".fk-image-actions output");
+  await expect(readout).toHaveText("200%");
+  await frame.press("ArrowRight");
+  await expect(frame.locator("img")).toHaveCSS("transform", /-40, 0\)/);
+  await frame.press("0");
+  await expect(readout).toHaveText("100%");
+  await page.keyboard.press("Escape");
+  await expect(thumb).toBeFocused();
+});
+
 test("rate separates hover and keyboard preview from accepted stars", async ({ page }) => {
   await page.goto("/#rate");
   const star = (n: number) => page.getByRole("button", { name: `${n} 星` });

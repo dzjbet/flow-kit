@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { ArrowDownUp, Calendar, ListTree, Search, Star, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+import { ArrowDownUp, Calendar, Image, ListTree, Search, Star, Upload } from "lucide-react";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowImagePreview, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+
+const cover = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#382579"/><stop offset="1" stop-color="#fa939b"/></linearGradient></defs>
+  <rect width="960" height="640" fill="url(#sky)"/><circle cx="630" cy="300" r="154" fill="#ffdfac"/>
+  <path d="M0 370L210 240L500 430L785 330L960 370V640H0" fill="#57449e"/>
+  <path d="M0 480Q410 590 960 375V640H0" fill="#272453"/>
+  <text x="60" y="120" font-family="serif" font-size="76" fill="white">Blue Hour</text></svg>`);
+function ImageDemo() {
+  return <FlowImagePreview src={cover} alt="暮色封面" />;
+}
 
 function Rating() {
   const [value, set] = useState(3);
@@ -52,6 +62,11 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "image", name: "图片预览", api: "FlowImagePreview", icon: Image, example: ImageDemo,
+    detail: "从封面展开，双击或双指缩放，放大后拖动查看细节。", hint: "聚焦图片后 + / − 缩放 · 方向键平移 · 0 还原",
+    code: `return <FlowImagePreview src={${JSON.stringify(cover)}} alt="暮色封面" />;`,
+  },
   {
     id: "rate", name: "评分", api: "FlowRate", icon: Star, example: Rating,
     detail: "划过星星预览，数字始终显示已确认的分数。", hint: "← → 浏览 · Enter 评分 · 移出或 Esc 取消预览",
