@@ -155,22 +155,32 @@ export function FlowDialog({ trigger, label, title, size, open, onChange, childr
 type Snap = 0 | 1 | 2;
 type SheetProps = {
   label: string;
-  snap: Snap;
-  onChange: (snap: Snap) => void;
   footer?: ReactNode;
   dismissible?: boolean;
   maxHeight?: number;
-  halfRatio?: number;
   depth?: boolean;
   background?: ReactNode;
   children: ReactNode;
 };
+type DefaultStops = { snap: Snap; onChange: (snap: Snap) => void; halfRatio?: number; snapPoints?: never };
+type CustomStops = { snap: number; onChange: (snap: number) => void; snapPoints: readonly number[]; halfRatio?: never };
 
 function sheetLimit(limit = 620) {
   return Math.min(Math.max(240, limit), window.innerHeight * .86);
 }
 
-export function BottomSheet({ background, ...props }: SheetProps) {
+export function BottomSheet(props: SheetProps & DefaultStops): ReactNode;
+export function BottomSheet(props: SheetProps & CustomStops): ReactNode;
+export function BottomSheet({ background, ...props }: SheetProps & (DefaultStops | CustomStops)) {
+  const points = props.snapPoints;
+  if (points && (points.length < 2 || points[points.length - 1] !== 1 ||
+      points.some((p, i) => !Number.isFinite(p) || p <= (points[i - 1] ?? 0)) ||
+      !Number.isInteger(props.snap) || props.snap < 0 || props.snap > points.length))
+    throw new RangeError("Expected increasing snapPoints in (0, 1] ending at 1 and a valid snap index.");
+  function change(next: number) {
+    if (props.snapPoints) props.onChange(next);
+    else if (next === 0 || next === 1 || next === 2) props.onChange(next);
+  }
   const { reduced } = useFlow();
   const height = useMotionValue(0);
   const progress = useTransform(height, h => h > 0 ? Math.min(1, h / sheetLimit(props.maxHeight)) : 0);
@@ -182,13 +192,16 @@ export function BottomSheet({ background, ...props }: SheetProps) {
       {background}
     </motion.div>}
     <AnimatePresence>
-      {props.snap !== 0 && <SheetPanel key="sheet" {...props} height={height} progress={progress} />}
+      {props.snap !== 0 && <SheetPanel key="sheet" {...props} onChange={change} height={height} progress={progress} />}
     </AnimatePresence>
   </>;
 }
 
 function SheetPanel({ label, snap, onChange, children, footer, dismissible = true, depth, height, progress,
-  maxHeight: limit = 620, halfRatio = .5 }: SheetProps & { height: MotionValue<number>; progress: MotionValue<number> }) {
+  maxHeight: limit = 620, halfRatio = .5, snapPoints }: SheetProps & {
+    height: MotionValue<number>; progress: MotionValue<number>; snap: number; onChange: (snap: number) => void;
+    halfRatio?: number; snapPoints?: readonly number[];
+  }) {
   const { transition, reduced } = useFlow("BottomSheet");
   const present = useIsPresent();
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
@@ -200,11 +213,18 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
   const radius = useTransform(progress, [0, .5, 1], [34, 26, 14]);
   const ratio = Math.max(.25, Math.min(.8, halfRatio));
   const maxHeight = () => sheetLimit(limit);
-  const half = (max: number) => Math.min(max, Math.max(footer == null ? 120 : 198, max * ratio));
+  const count = snapPoints?.length ?? 2;
+  const stops = snapPoints?.join(",");
+  const stop = (index: number, max: number) => {
+    if (!index) return 0;
+    if (snapPoints) return max * snapPoints[index - 1];
+    return index === 2 ? max : Math.min(max, Math.max(footer == null ? 120 : 198, max * ratio));
+  };
+  const tapTarget = snap === count ? count - 1 : snap + 1;
   const shade = useTransform(progress, p => .48 * Math.sqrt(p));
   const settle = () => {
     const max = maxHeight();
-    return animate(height, snap === 1 ? half(max) : max, transition);
+    return animate(height, stop(snap, max), transition);
   };
   useEffect(() => {
     if (!present) {
@@ -224,13 +244,13 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
       window.removeEventListener("resize", reset);
       window.removeEventListener("blur", reset);
     };
-  }, [snap, transition, limit, ratio, present, footer == null, spatial]);
+  }, [snap, stops, transition, limit, ratio, present, footer == null, spatial]);
   useEffect(() => () => height.jump(0), [height]);
 
   // A downward touch starting at the top may fold one level, never dismiss.
   // Leave native scrolling, text inputs and multi-touch gestures alone.
   useEffect(() => {
-    if (!depth || !present || snap !== 2) return;
+    if (!depth || !present || snap <= 1) return;
     const list = body.current!;
     let start: Touch | null = null;
     let pulling = false;
@@ -259,7 +279,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
         height.jump(origin);
       }
       if (e.cancelable) e.preventDefault();
-      const floor = half(maxHeight());
+      const floor = stop(snap - 1, maxHeight());
       travel = Math.max(0, dy);
       const raw = origin - travel;
       // Ease into the half stop without changing the fold threshold or crossing it.
@@ -269,9 +289,10 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
     }
     function finish() {
       const max = maxHeight();
-      const fold = pulling && Math.min(travel, origin - half(max)) > Math.min(72, (max - half(max)) * .4);
+      const floor = stop(snap - 1, max);
+      const fold = pulling && Math.min(travel, origin - floor) > Math.min(72, (stop(snap, max) - floor) * .4);
       cancel();
-      if (fold) request.current(1);
+      if (fold) request.current(snap - 1);
     }
     list.addEventListener("touchstart", begin, { passive: true });
     list.addEventListener("touchmove", move, { passive: false });
@@ -287,7 +308,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
       window.removeEventListener("blur", cancel);
       window.removeEventListener("resize", cancel);
     };
-  }, [depth, present, snap, transition, ratio, limit, footer == null]);
+  }, [depth, present, snap, stops, transition, ratio, limit, footer == null]);
   return (
     <ModalFrame label={label} dismiss={dismissible ? () => onChange(0) : undefined}>
       {tactile && <motion.div className="fk-shade" aria-hidden
@@ -296,9 +317,9 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
         borderTopLeftRadius: spatial ? radius : 24, borderTopRightRadius: spatial ? radius : 24 }}
         exit={spatial ? { opacity: 0 } : { y: "100%" }} transition={transition}>
         <div className="fk-sheet-title">
-          <motion.button type="button" className="fk-handle" aria-label={snap === 1 ? "展开抽屉" : "收起一半"}
+          <motion.button type="button" className="fk-handle" aria-label={snap < count ? "展开抽屉" : snapPoints ? "收起一档" : "收起一半"}
             whileTap={spatial ? "held" : undefined}
-            aria-expanded={snap === 2}
+            aria-expanded={snap === count}
             onKeyDown={e => {
               if (e.key === "Escape" && grab.current) {
                 e.preventDefault();
@@ -310,10 +331,10 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
               e.preventDefault();
               grab.current = null;
               settle();
-              const next = e.key === "ArrowUp" ? 2 : 1;
+              const next = e.key === "ArrowUp" ? Math.min(count, snap + 1) : Math.max(1, snap - 1);
               if (next !== snap) onChange(next);
             }}
-            onClick={(e) => { if (e.detail === 0) onChange(snap === 1 ? 2 : 1); }}
+            onClick={(e) => { if (e.detail === 0) onChange(tapTarget); }}
             onPointerDown={(e) => {
               // Keyboard press feedback can synthesize a pointer without a capture target.
               if (!e.pointerType || !e.isPrimary || e.button !== 0) return;
@@ -351,8 +372,8 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
               const travel = velocity * .15;
               const projected = height.get() + Math.max(-max / 2, Math.min(max / 2, travel));
               const tap = !g.moved && Math.abs(g.start - e.clientY) < 4;
-              const next = tap ? (snap === 1 ? 2 : 1)
-                : dismissible && projected < half(max) / 2 ? 0 : projected < (max + half(max)) / 2 ? 1 : 2;
+              let next = tap ? tapTarget : dismissible ? 0 : 1;
+              while (!tap && next < count && projected >= (stop(next, max) + stop(next + 1, max)) / 2) next++;
               // Fall back to the controlled snap if a host declines a change.
               settle();
               if (next !== snap) onChange(next);

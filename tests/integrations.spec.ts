@@ -5,6 +5,17 @@ async function integration(page: Page, id: string) {
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();
 }
 
+test("sheet keyboard moves one custom stop at a time without dismissing", async ({ page }) => {
+  await integration(page, "sheet");
+  await page.getByRole("button", { name: "打开分档抽屉" }).click();
+  const handle = page.locator(".fk-handle");
+  for (const [key, height] of [["ArrowUp", 350], ["ArrowUp", 500], ["ArrowDown", 350],
+    ["ArrowDown", 200], ["ArrowDown", 200]] as const) {
+    await handle.press(key);
+    await expect.poll(async () => (await page.locator(".fk-sheet").boundingBox())!.height).toBeCloseTo(height, 0);
+  }
+});
+
 test("dialog custom title preserves accessible name and preview is not a submission", async ({ page }) => {
   await integration(page, "dialog");
   const trigger = page.getByRole("button", { name: "提醒 08:00:00" });

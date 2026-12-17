@@ -12,6 +12,8 @@ import { Integration as popover } from "./popover";
 import popoverCode from "./popover.tsx?raw";
 import { Integration as dialog } from "./dialog";
 import dialogCode from "./dialog.tsx?raw";
+import { Integration as sheet } from "./sheet";
+import sheetCode from "./sheet.tsx?raw";
 
 type Integration = {
   Example: typeof select;
@@ -21,6 +23,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  sheet: { Example: sheet, source: sheetCode, parameter: "三档",
+    api: "snapPoints?: readonly number[] 至少两档，正比例递增且以 1 结束。snap=0 关闭，1 开始计档。未传时沿用半高和全高。" },
   dialog: { Example: dialog, source: dialogCode, parameter: "宽版",
     api: "size 可传 small、regular（默认）、large 或像素宽度。title 替换标题内容，label 保留读屏名称。关闭丢弃草稿，确认才保存。" },
   popover: { Example: popover, source: popoverCode, parameter: "右侧",
