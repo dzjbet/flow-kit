@@ -38,6 +38,25 @@ test("wheel brakes on pixel reversal and accepts a fresh line step after focus l
   await expect(wheel).toHaveAttribute("aria-valuenow", String(initial - 1));
 });
 
+test("keyboard sorting keeps the focused track visible through rapid reversals", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/#sort");
+  await page.getByText("试试长列表", { exact: true }).click();
+  const grip = page.getByRole("button", { name: "移动 Afterglow" });
+  const viewport = page.locator(".fk-scroll-list");
+  await grip.focus();
+  for (const [key, position] of [["ArrowDown", 7], ["ArrowUp", 1]] as const) {
+    for (let i = 0; i < 6; i++) await page.keyboard.press(key);
+    await expect(page.getByRole("status")).toContainText(`Afterglow → ${position} / 12`);
+    await expect(grip).toBeFocused();
+    await expect.poll(async () => {
+      const box = (await viewport.boundingBox())!;
+      const row = (await grip.boundingBox())!;
+      return row.y >= box.y && row.y + row.height <= box.y + box.height;
+    }).toBe(true);
+  }
+});
+
 test("stationary edge drag scrolls and commits once, comparison retains order", async ({ page }) => {
   await page.goto("/#sort");
   await page.getByText("试试长列表", { exact: true }).click();

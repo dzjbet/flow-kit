@@ -326,8 +326,23 @@ export function SortableList<T>({
   const magnet = magnetic && tactile;
   const viewport = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const keyboardMove = useRef<{ key: string; grip: HTMLButtonElement } | null>(null);
   const help = useId();
+  const scrollable = !!visibleRows && visibleRows < items.length;
   const keys = JSON.stringify(items.map(itemKey));
+  useLayoutEffect(() => {
+    const move = keyboardMove.current;
+    keyboardMove.current = null;
+    const node = viewport.current;
+    if (!move || !node || move.grip !== document.activeElement) return;
+    // Follow the accepted slot, not the row's in-flight spring position.
+    const index = items.findIndex(item => itemKey(item) === move.key);
+    if (index < 0) return;
+    const top = index * pitch;
+    if (top < node.scrollTop) node.scrollTop = top;
+    else if (top + pitch > node.scrollTop + node.clientHeight)
+      node.scrollTop = top + pitch - node.clientHeight;
+  }, [keys, pitch, visibleRows]);
   useEffect(() => setPress(null), [keys, pitch, magnetic, visibleRows]);
   useEffect(() => {
     if (!pending) return;
@@ -347,7 +362,7 @@ export function SortableList<T>({
     };
     node.addEventListener("touchmove", move, { passive: false });
     return () => node.removeEventListener("touchmove", move);
-  }, []);
+  }, [scrollable]);
   useEffect(() => {
     if (!press) return;
     const cancel = () => setPress(null);
@@ -364,8 +379,10 @@ export function SortableList<T>({
     };
   }, [press?.id]);
 
-  function commit(from: number, to: number) {
+  function commit(from: number, to: number, grip?: HTMLButtonElement) {
+    keyboardMove.current = null;
     if (from === to || to < 0 || to >= items.length) return;
+    if (grip && viewport.current) keyboardMove.current = { key: itemKey(items[from]), grip };
     onChange(moveItem(items, from, to));
     setMessage(`${label(items[from])} → ${to + 1} / ${items.length}`);
   }
@@ -561,7 +578,7 @@ export function SortableList<T>({
                 onKeyDown={(e) => {
                   if (!press && ["ArrowUp", "ArrowDown"].includes(e.key)) {
                     e.preventDefault();
-                    commit(index, index + (e.key === "ArrowUp" ? -1 : 1));
+                    commit(index, index + (e.key === "ArrowUp" ? -1 : 1), e.currentTarget);
                   }
                 }}
               >
@@ -574,7 +591,7 @@ export function SortableList<T>({
       })}
     </div>
   );
-  return visibleRows && visibleRows < items.length
+  return scrollable
     ? <div ref={viewport} className="fk-scroll-list" style={{ maxHeight: visibleRows * pitch }}>{rows}</div>
     : rows;
 }
