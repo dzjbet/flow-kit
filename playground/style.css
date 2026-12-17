@@ -966,17 +966,20 @@ pre {
     font-size: 13px;
   }
   main {
-    padding: 16px 14px;
+    padding: 10px 14px 16px;
   }
   .heading {
-    margin-bottom: 15px;
+    margin-bottom: 10px;
   }
   .heading h1 {
     font-size: 23px;
   }
   .heading p {
+    margin-top: 4px;
     font-size: 13px;
   }
+  .demo-controls { row-gap: 0 }
+  .heading .fk-selector { margin-top: 8px; flex-basis: 144px; min-width: max-content }
   .stage header {
     height: 50px;
     padding-inline: 12px;
