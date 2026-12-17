@@ -27,7 +27,7 @@ import {
   Waves,
 } from "lucide-react";
 import {
-  FlowProvider,
+  FlowProvider, FlowThemeToggle,
   useReducedMotion,
   FlowButton,
   FlowCommand,
@@ -721,7 +721,7 @@ function App() {
     }
   }, [config, theme, effect, material]);
   return (
-    <FlowProvider config={config}>
+    <FlowProvider appearance={{ theme, material, effect, config }} onAppearanceChange={set}>
     <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette} data-flow-material={material}>
       <header className="top">
         <div className="brand">
@@ -747,14 +747,7 @@ function App() {
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
         <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
           setEffect={effect => set(prev => ({ ...prev, effect }))} />
-        <FlowButton variant="ghost" size="small"
-          className="theme"
-          aria-label={dark ? "切换浅色" : "切换深色"}
-          onClick={e => paint({ ...theme, dark: !dark,
-            palette: theme.palette === "oled" && dark ? "mono" : theme.palette }, e)}
-        >
-          {dark ? <Sun /> : <Moon />}
-        </FlowButton>
+        <div className="theme"><FlowThemeToggle>{dark ? <Sun /> : <Moon />}</FlowThemeToggle></div>
         <a
           href="https://gitee.com/Mdzj/flow-kit"
           target="_blank"
