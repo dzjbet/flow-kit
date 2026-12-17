@@ -72,6 +72,7 @@ const channels = [
       entry("select", "multi", "单选"), entry("number"), entry("slider"), entry("range"), entry("wheel"),
       entry("date", "date-range", "单日"), entry("time"), entry("color"),
       entry("cascader"), entry("tree-select"), entry("autocomplete"), entry("upload"), entry("transfer"),
+      entry("rate"),
     ] },
     { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("steps"), entry("skeleton")] },
     { title: "布局与交互", items: [

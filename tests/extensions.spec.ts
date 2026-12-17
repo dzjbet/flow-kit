@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+test("rate separates hover and keyboard preview from accepted stars", async ({ page }) => {
+  await page.goto("/#rate");
+  const star = (n: number) => page.getByRole("button", { name: `${n} 星` });
+  for (const n of [1, 5, 2, 4, 5]) await star(n).hover();
+  await page.mouse.move(0, 0);
+  await expect(star(3)).toHaveAttribute("aria-pressed", "true");
+  await star(3).press("ArrowRight");
+  await expect(star(4)).toBeFocused();
+  await expect(page.locator(".fk-rate output")).toHaveText("3 / 5");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".fk-rate output")).toHaveText("4 / 5");
+});
+
 test("steps move only on activation and can go backwards", async ({ page }) => {
   await page.goto("/#steps");
   const current = page.locator('[aria-current="step"]');

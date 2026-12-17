@@ -790,6 +790,12 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-steps li:has(.fk-button) .fk-step-link { top: 20px }
 .fk-step-link div { height: 100%; transform-origin: left; background: var(--flow-accent, #6850ed); border-radius: inherit }
+.fk-rate { display: flex; align-items: center; max-width: 100%; flex-wrap: wrap; justify-content: center }
+.fk-rate .fk-button .fk-button-face { padding: 0; width: 40px; height: 44px; font-size: 26px; color: var(--flow-accent, #6850ed) }
+.fk-rate .fk-button[aria-pressed=true] .fk-button-face {
+  background: var(--fk-sheen), var(--flow-soft, #f1efff); box-shadow: var(--fk-raised);
+}
+.fk-rate output { margin-inline: 8px; font-variant-numeric: tabular-nums }
 .fk-upload {
   display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 20px 10px;
   width: min(360px, 100%); box-sizing: border-box; text-align: center;

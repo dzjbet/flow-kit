@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { ArrowDownUp, Calendar, ListTree, Search, Upload } from "lucide-react";
-import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+import { ArrowDownUp, Calendar, ListTree, Search, Star, Upload } from "lucide-react";
+import { FlowAutoComplete, FlowCascader, FlowDateRangePicker, FlowRate, FlowSteps, FlowTransfer, FlowTreeSelect, FlowUpload } from "../packages";
+
+function Rating() {
+  const [value, set] = useState(3);
+  return <FlowRate label="专辑评分" value={value} onChange={set} />;
+}
 
 const stages = [{ id: "pick", label: "选曲" }, { id: "edit", label: "剪辑" }, { id: "preview", label: "试听" }];
 function Steps() {
@@ -47,6 +52,12 @@ function Dates() {
 }
 
 export const extensions = [
+  {
+    id: "rate", name: "评分", api: "FlowRate", icon: Star, example: Rating,
+    detail: "划过星星预览，数字始终显示已确认的分数。", hint: "← → 浏览 · Enter 评分 · 移出或 Esc 取消预览",
+    code: `const [value, set] = useState(3);
+  return <FlowRate label="专辑评分" value={value} onChange={set} />;`,
+  },
   {
     id: "steps", name: "步骤条", api: "FlowSteps", icon: ListTree, example: Steps,
     detail: "在制作步骤间往返，连接线跟随当前阶段。不提供切换回调时只展示进度。", hint: "点击步骤或 Tab 定位后 Enter",
