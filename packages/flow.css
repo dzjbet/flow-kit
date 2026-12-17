@@ -377,6 +377,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-page-window button span { display: block; pointer-events: none }
 .fk-pagination button[aria-current] { color: var(--flow-accent, #6850ed); font-weight: 650 }
 .fk-table {
+  position: relative;
+  isolation: isolate;
   overflow: auto;
   max-width: 100%;
   background: var(--fk-paper);
@@ -384,24 +386,80 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border: 1px solid var(--fk-edge);
 }
 .fk-table table { width: 100%; border-spacing: 0; text-align: left; white-space: nowrap }
-.fk-table th, .fk-table td { padding: 13px 12px }
-.fk-table[data-compact=true] :is(th, td) { padding: 8px 10px }
-.fk-table input:disabled { cursor: not-allowed }
+.fk-table th, .fk-table td { box-sizing: border-box; padding: 14px 12px }
+.fk-table[data-compact=true] :is(th, td) { padding: 8px 12px }
+.fk-table[data-flowing=true] :is(th, td) { transition: padding-block .24s cubic-bezier(.2,.75,.2,1), background-color .14s }
+.fk-table[data-selectable=true] tr > :first-child:not([colspan]), .fk-table .fk-detail-toggle { width: 1px; text-align: center }
+.fk-table .fk-detail-toggle { padding-inline: 0 !important }
 .fk-table[data-selectable=true] tr > :first-child:not([colspan]) { position: sticky; left: 0; background: var(--fk-paper); z-index: 1 }
 .fk-table[data-selectable=true] tr[data-selected=true] > :first-child { background: var(--fk-soft) }
 .fk-table td { border-top: 1px solid var(--fk-edge) }
-.fk-table th { font-size: .92em; font-weight: 550 }
+.fk-table thead { background: color-mix(in srgb, currentColor 4%, var(--fk-paper)) }
+.fk-table[data-selectable=true] thead tr > th:first-child:not([colspan]) { background: inherit }
+.fk-table thead tr { background: inherit }
+.fk-table th { font-size: .9em; font-weight: 550; color: color-mix(in srgb, currentColor 75%, var(--fk-paper)) }
 .fk-table th[aria-sort] { color: var(--fk-color) }
-.fk-table th button { font: inherit; border: 0; background: none; padding: 0; color: inherit; cursor: pointer }
-.fk-table th span { display: inline-block; margin-left: 6px }
-.fk-table input { accent-color: var(--fk-color); width: 16px; height: 16px; cursor: pointer; vertical-align: middle }
+.fk-table th button, .fk-detail-toggle button { font: inherit; border: 0; background: none; padding: 0; color: inherit; cursor: pointer; vertical-align: middle }
+.fk-table .fk-table-sort, .fk-detail-toggle button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 32px; padding: 0 6px; margin: -5px -6px; border-radius: 7px;
+  transition: color .12s, background-color .12s, transform .12s;
+}
+.fk-detail-toggle button { width: 30px; margin-inline: 0; font-size: 22px }
+.fk-table-sort:hover, .fk-detail-toggle button:hover, .fk-detail-toggle button[aria-expanded=true] {
+  color: var(--fk-color); background: var(--fk-soft);
+}
+.fk-table-sort:active, .fk-detail-toggle button:active { transform: scale(.95) }
+.fk-table :is(button, input):focus-visible { outline: 2px solid var(--fk-color); outline-offset: 1px }
+.fk-table-sort svg { display: block }
+.fk-table .fk-table-check {
+  appearance: none; display: inline-grid; place-items: center; box-sizing: border-box;
+  width: 17px; height: 17px; margin: 2px; vertical-align: middle; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, currentColor 36%, var(--fk-paper)); border-radius: 5px;
+  background: var(--fk-paper); color: inherit; transition: background-color .13s, border-color .13s, transform .13s;
+}
+.fk-table-check:enabled:hover { border-color: var(--fk-color) }
+.fk-table-check:disabled { cursor: not-allowed; opacity: .55 }
+.fk-table-check:enabled:active { transform: scale(.88) }
+.fk-table .fk-table-check:is(:checked, :indeterminate) { background: var(--fk-color); border-color: var(--fk-color) }
+.fk-table-check::before {
+  content: ""; width: 8px; height: 4px; border: solid white; border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .17s cubic-bezier(.2,.8,.35,1.5);
+}
+.fk-table-check:checked::before { transform: translateY(-1px) rotate(-45deg) scale(1) }
+.fk-table-check:indeterminate::before { height: 0; border-left: 0; transform: none }
+@media (forced-colors: active) {
+  .fk-table .fk-table-check { appearance: auto }
+  .fk-table-check::before { content: none }
+}
 .fk-table [data-number=true] { text-align: right; font-variant-numeric: tabular-nums }
-.fk-table tbody tr:hover { background: color-mix(in srgb, var(--fk-soft) 55%, transparent) }
+.fk-row-preview {
+  position: absolute; top: 0; left: 0; width: 100%; z-index: 4; pointer-events: none;
+  background: color-mix(in srgb, var(--fk-color) 7%, transparent);
+}
+.fk-table[data-flowing=true] tbody tr { transition: background-color .14s }
 .fk-table tbody tr[data-selected=true] { background: var(--fk-soft) }
 .fk-table[data-track=true] tbody tr[data-selected=true] { position: relative; z-index: 2 }
 .fk-row-mark {
   position: absolute; inset: 15% auto 15% 0; width: 3px;
   background: var(--fk-color); border-radius: 0 3px 3px 0; pointer-events: none;
+}
+.fk-table td.fk-table-detail[colspan] { padding: 0; border: 0; white-space: normal; background: color-mix(in srgb, currentColor 3%, var(--fk-paper)) }
+.fk-table-detail > div > div { padding: 14px 18px; font-size: .92em }
+.fk-table[data-editable=true] :is(th, td):not([colspan]) { position: relative }
+.fk-table[data-editable=true] thead th { padding-inline: 10px 16px }
+.fk-table[data-editable=true] th:has(.fk-column-grip) { background: inherit }
+.fk-table[data-moving=true] :is(th:has(.fk-column-grip), td[data-column]) { transition: transform .19s ease-out; background: var(--fk-paper) }
+.fk-table[data-moving=true] tr[data-selected=true] td[data-column] { background: var(--fk-soft) }
+.fk-table th .fk-column-grip, .fk-table th .fk-column-size { touch-action: none; user-select: none; color: inherit }
+.fk-table th .fk-column-grip { width: 22px; height: 30px; margin: -4px 4px -4px -6px; font-size: 17px; cursor: grab }
+.fk-table th .fk-column-grip:active { cursor: grabbing }
+.fk-table th .fk-column-size { position: absolute; inset: 3px 0 3px auto; width: 12px; cursor: col-resize }
+.fk-column-size::before { content: ""; display: block; width: 2px; height: 60%; margin: auto; background: var(--fk-edge) }
+.fk-table th .fk-column-grip:hover { color: var(--fk-color) }
+.fk-column-size:is(:hover, :active)::before { background: var(--fk-color) }
+@media (prefers-reduced-motion: reduce) {
+  .fk-table :is(tr, th, td, button, input), .fk-table input::before { transition: none !important }
 }
 .fk-input {
   display: flex;

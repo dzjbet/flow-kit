@@ -68,8 +68,8 @@ export const common = [
   {
     id: "basic-table", name: "表格", api: "FlowTable", icon: Table2,
     example: BasicTable,
-    detail: "勾选 Tides，再按播放次数来回排序。注意左侧标记和选中行如何从其他行上方经过。",
-    hint: "点击列标题切换升降序 · 表头复选框显示当前选择状态",
+    detail: "流动模式下体验行高亮和选中跟踪，切到高级模式可展开详情、拖动列和调整列宽。切换时保留选择和排序。",
+    hint: "高级模式：聚焦列手柄后按左右键移动或调宽 · Esc 取消拖动",
     component: tableSource.replace('"../packages"', '"@flow-kit/react"'),
     code: "return <BasicTable />;",
   },
