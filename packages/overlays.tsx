@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { useFlow } from "./provider.js";
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
+import { useFlow, useReducedMotion } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
 function ModalFrame({ label, dismiss, children }: {
@@ -54,6 +54,42 @@ function ModalFrame({ label, dismiss, children }: {
   );
 }
 
+function DialogSurface({ origin, children }: {
+  origin: { x: number; y: number; width: number; height: number } | null;
+  children: ReactNode;
+}) {
+  const { transition, reduced } = useFlow("FlowDialog");
+  const [present, remove] = usePresence();
+  // One spring keeps the reveal, translation and shade in phase on reversals.
+  const progress = useMotionValue(reduced ? 1 : 0);
+  useEffect(() => {
+    if (reduced) {
+      progress.jump(1);
+      if (!present) remove();
+      return;
+    }
+    const animation = animate(progress, present ? 1 : 0, {
+      ...transition, onComplete: present ? undefined : remove,
+    });
+    return () => animation.stop();
+  }, [present, remove, progress, transition, reduced]);
+  const shade = useTransform(progress, [0, 1], [0, .4]);
+  const x = useTransform(() => (1 - progress.get()) * (origin?.x ?? 0));
+  const y = useTransform(() => (1 - progress.get()) * (origin?.y ?? 0));
+  const scale = useTransform(() => origin || reduced ? 1 : .92 + progress.get() * .08);
+  const clipPath = useTransform(progress, [0, 1], [
+    `inset(calc(50% - ${(origin?.height ?? 0) / 2}px) calc(50% - ${(origin?.width ?? 0) / 2}px) round 12px)`,
+    "inset(calc(0% - 0px) calc(0% - 0px) round 22px)",
+  ]);
+  return <>
+    {!reduced && <motion.div className="fk-shade" aria-hidden style={{ opacity: shade }} />}
+    <motion.section className="fk-dialog"
+      style={{ opacity: progress, x, y, scale, clipPath: origin ? clipPath : "none" }}>
+      {children}
+    </motion.section>
+  </>;
+}
+
 export function FlowDialog({ trigger, label, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
   trigger?: ReactNode;
   fromTrigger?: boolean;
@@ -64,9 +100,9 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
   onChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const { transition, reduced } = useFlow("FlowDialog");
   const button = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const reduced = useReducedMotion();
   const anchored = fromTrigger && !reduced && trigger != null;
   function measure() {
     const box = button.current!.getBoundingClientRect();
@@ -82,11 +118,6 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [open, anchored]);
-  const morph = anchored && origin.width > 0;
-  const closed = reduced ? { opacity: 0 } : !morph ? { opacity: 0, scale: .92 } : {
-    x: origin.x, y: origin.y, opacity: 0, scale: 1,
-    clipPath: `inset(calc(50% - ${origin.height / 2}px) calc(50% - ${origin.width / 2}px) round 12px)`,
-  };
   return <>
     {trigger != null && <button ref={button} type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
       aria-expanded={open}
@@ -99,15 +130,7 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
     <AnimatePresence>
       {open && (
         <ModalFrame key="dialog" label={label} dismiss={dismissible ? () => onChange(false) : undefined}>
-          {!reduced && (
-            <motion.div className="fk-shade" aria-hidden initial={{ opacity: 0 }}
-              animate={{ opacity: .4 }} exit={{ opacity: 0 }} transition={transition} />
-          )}
-          <motion.section className="fk-dialog" initial={closed} exit={closed}
-            animate={{
-              x: 0, y: 0, scale: 1, opacity: 1,
-              ...(morph && { clipPath: "inset(calc(0% - 0px) calc(0% - 0px) round 22px)" }),
-            }} transition={transition}>
+          <DialogSurface origin={anchored && origin.width > 0 ? origin : null}>
             <strong>{label}</strong>
             {dismissible && <button type="button" className="fk-close" aria-label="关闭"
               onClick={() => onChange(false)}>×</button>}
@@ -115,7 +138,7 @@ export function FlowDialog({ trigger, label, open, onChange, children, footer, d
               <div className="fk-dialog-body">{children}</div>
               <div className="fk-modal-actions">{footer}</div>
             </>}
-          </motion.section>
+          </DialogSurface>
         </ModalFrame>
       )}
     </AnimatePresence>

@@ -198,6 +198,19 @@ test("locked sheet stays open while its list scrolls, with explicit exit", async
   await expect(button("查看队列")).toBeFocused();
 });
 
+test("reduced motion releases the modal and restores focus on every close", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#dialog");
+  const trigger = page.getByRole("button", { name: "详情" });
+  for (let i = 0; i < 2; i++) {
+    await trigger.click();
+    await expect(page.locator(".fk-dialog")).toHaveCSS("transform", "none");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test("reopening a dialog during exit keeps the same focused editor", async ({ page }) => {
   await page.goto("/#dialog");
   const trigger = page.getByRole("button", { name: "详情" });
