@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Shapes, Loader, LayoutDashboard } from "lucide-react";
-import { FlowIconMorph, FlowSkeleton, FlowDashboard, type Widget } from "../packages";
+import { FlowButton, FlowIconMorph, FlowSkeleton, FlowDashboard, type Widget } from "../packages";
 
 const widgets: Widget[] = [
   { id: "plays", title: "播放", wide: true },
@@ -27,17 +27,17 @@ function Dashboard() {
     <div className="board-tools">
       <strong>本周收听</strong>
       {draft ? <>
-        <button onClick={() => edit(widgets)}>还原</button>
-        <button onClick={() => { edit(null); report(false); }}>取消</button>
-        <button onClick={() => {
+        <FlowButton size="small" variant="ghost" onClick={() => edit(widgets)}>还原</FlowButton>
+        <FlowButton size="small" variant="ghost" onClick={() => { edit(null); report(false); }}>取消</FlowButton>
+        <FlowButton size="small" onClick={() => {
           try {
             localStorage.setItem(storage, JSON.stringify(draft));
             set(draft);
             edit(null);
             report(false);
           } catch { report(true); }
-        }}>保存</button>
-      </> : <button onClick={() => edit(layout)}>编辑布局</button>}
+        }}>保存</FlowButton>
+      </> : <FlowButton size="small" variant="secondary" onClick={() => edit(layout)}>编辑布局</FlowButton>}
     </div>
     {error && <p role="alert">保存失败，草稿已保留</p>}
     <FlowDashboard items={draft ?? layout} editing={!!draft} onChange={edit}
@@ -68,9 +68,9 @@ function Loading() {
       </FlowSkeleton>
     </div>
     <div className="presets">
-      <button onClick={() => load(60)}>快 · 60ms</button>
-      <button onClick={() => load(1100)}>慢 · 1.1s</button>
-      <button onClick={() => load(250, true)}>失败</button>
+      <FlowButton size="small" variant="secondary" onClick={() => load(60)}>快 · 60ms</FlowButton>
+      <FlowButton size="small" variant="secondary" onClick={() => load(1100)}>慢 · 1.1s</FlowButton>
+      <FlowButton size="small" variant="secondary" onClick={() => load(250, true)}>失败</FlowButton>
     </div>
   </div>;
 }
@@ -81,11 +81,11 @@ function Icons() {
     <h3>播放器图标</h3>
     <div className="icon-demo">
       {(["menu", "play", "add"] as const).map((kind, i) =>
-        <button key={kind} aria-pressed={on[i]}
+        <FlowButton variant="secondary" key={kind} aria-pressed={on[i]}
           onClick={() => set(old => old.map((v, index) => index === i ? !v : v))}>
           <FlowIconMorph kind={kind} active={on[i]} size={32} />
           {on[i] ? ["关闭", "暂停", "已添加"][i] : ["菜单", "播放", "添加"][i]}
-        </button>)}
+        </FlowButton>)}
     </div>
   </div>;
 }
@@ -96,9 +96,9 @@ export const feedback = [
     detail: "同一条路径在两种形态之间连续变化，按钮状态立即更新。",
     hint: "连续点按菜单、播放或添加，试试途中反向",
     code: `const [playing, set] = useState(false);
-  return <button aria-label={playing ? "暂停" : "播放"} onClick={() => set(!playing)}>
+  return <FlowButton variant="secondary" aria-label={playing ? "暂停" : "播放"} onClick={() => set(!playing)}>
     <FlowIconMorph kind="play" active={playing} />
-  </button>;`,
+  </FlowButton>;`,
   },
   {
     id: "skeleton", name: "骨架屏", api: "FlowSkeleton", icon: Loader, example: Loading,
@@ -106,8 +106,8 @@ export const feedback = [
     hint: "分别模拟快、慢和失败响应 · 可以中途重试",
     code: `const [loading, set] = useState(false);
   return <>
-    <button onClick={() => set(!loading)}>切换加载</button>
-    <FlowSkeleton loading={loading}>Blue Hour · Theo Vale</FlowSkeleton>
+    <FlowButton size="small" variant="secondary" onClick={() => set(!loading)}>切换加载</FlowButton>
+    <FlowSkeleton retain loading={loading}>Blue Hour · Theo Vale</FlowSkeleton>
   </>;`,
   },
   {

@@ -50,6 +50,21 @@ test("component tuning adapts actual response but keeps base physics", async ({ 
   await expect(page.getByLabel("刚度")).toHaveValue("390");
 });
 
+test("theme panel closes on focus exit and restores focus on Escape", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "主题设置" });
+  const panel = page.getByRole("dialog", { name: "外观" });
+  await trigger.click();
+  await expect(panel).toBeFocused();
+  await panel.getByRole("button", { name: "恢复默认配色" }).press("Tab");
+  await expect(page.getByRole("button", { name: "切换深色" })).toBeFocused();
+  await expect(panel).toHaveCount(0);
+  await trigger.click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(panel).toHaveCount(0);
+});
+
 test("theme reveal can be interrupted and reduced motion skips snapshots", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("主题设置").click();

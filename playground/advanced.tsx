@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { GalleryHorizontal, ListTree, Move, Columns2, ArrowLeftRight, Layers } from "lucide-react";
-import { FlowCard, FlowSelector, SortableTree, FloatingPanel, SplitPane, SwipeActions, FlowPages, type TreeItem } from "../packages";
+import { FlowButton, FlowCard, FlowSelector, SortableTree, FloatingPanel, SplitPane, SwipeActions, FlowPages, type TreeItem } from "../packages";
 
 function AlbumPages() {
   const [open, set] = useState(false);
@@ -49,7 +49,7 @@ function Studio() {
         <p key={song}><span className={`cover art-${i + 1}`} /><span>{song}</span></p>)}</div>} />
     <div className="split-status">
       <span>{value ? `左栏 ${value}% · 右栏 ${100 - value}%` : "左栏已折叠"}</span>
-      <button onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</button>
+      <FlowButton size="small" variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
     </div>
   </div>;
 }
@@ -120,8 +120,14 @@ export const advanced = [
     detail: "拖动中间的把手，靠近中线感受吸附。看到「等分」或「松手折叠」后松开。",
     hint: "← → 微调 · Enter 折叠或展开 · Esc 放弃拖动",
     code: `const [value, set] = useState(42);
-  return <SplitPane label="资料库宽度" value={value} onChange={set}
-    first={<p>资料库</p>} second={<p>播放列表</p>} />;`,
+  const [section, select] = useState(0);
+  const library = ["我的收藏", "最近播放", "本地音乐"];
+  return <>
+    <SplitPane label="资料库宽度" value={value} onChange={set}
+      first={<FlowSelector vertical label="资料库" items={library} value={section} onChange={select} />}
+      second={<p>{library[section]}</p>} />
+    <FlowButton size="small" variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
+  </>;`,
   },
   {
     id: "actions", name: "滑动操作", api: "SwipeActions", icon: ArrowLeftRight, example: TrackActions,

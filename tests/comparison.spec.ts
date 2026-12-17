@@ -54,7 +54,8 @@ test("favorites store base parameters and tuning mode and never overwrite a dupl
   await button("动效调节").click();
   await button("统一参数").click();
   await page.getByLabel("刚度").press("ArrowRight");
-  await page.locator(".favorites summary").click();
+  const favorites = page.getByRole("button", { name: /手感收藏/ });
+  await favorites.click();
   await page.getByLabel("收藏名称").fill("测试手感");
   await button("收藏参数").click();
   await button("恢复默认参数").click();
@@ -63,14 +64,20 @@ test("favorites store base parameters and tuning mode and never overwrite a dupl
   await expect(page.getByRole("alert")).toContainText("同名");
   await page.reload();
   await button("动效调节").click();
-  await page.locator(".favorites summary").click();
+  await favorites.click();
   await button("应用 测试手感").click();
   await expect(page.locator(".curve small")).toHaveText("400 / 30 / 1");
   await expect(button("统一参数")).toHaveAttribute("aria-pressed", "true");
   await button("删除 测试手感").click();
+  await expect(page.getByLabel("收藏名称")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(favorites).toBeFocused();
+  await expect(favorites).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Escape");
+  await expect(button("动效调节")).toBeFocused();
   await page.reload();
   await button("动效调节").click();
-  await expect(page.locator(".favorites summary")).toContainText("0");
+  await expect(favorites).toContainText("0");
   await expect(page.getByLabel("刚度")).toHaveValue("400");
 });
 

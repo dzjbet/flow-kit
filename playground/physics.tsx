@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Disc3, Heart, Download, Check, AudioLines, Radio, Headphones, Sliders, PanelsTopLeft } from "lucide-react";
-import { FlowGallery, FlowIsland, FlowIconMorph, FlowSelector, FlowDock } from "../packages";
+import { FlowButton, FlowGallery, FlowIsland, FlowIconMorph, FlowSelector, FlowDock } from "../packages";
 
 const records = [
   { id: "sun", title: "Afterglow", artist: "Mira Lane", mood: "Sunset pop", colors: ["#7d3480", "#ff866a", "#ffda93", "#411d56"] },
@@ -32,10 +32,10 @@ function Gallery() {
         const liked = saved.includes(record.id);
         return <>
           <small>{record.artist} · {record.mood}</small>
-          <button aria-pressed={liked} onClick={() => save(liked
+          <FlowButton variant="secondary" aria-pressed={liked} onClick={() => save(liked
             ? saved.filter(id => id !== record.id) : [...saved, record.id])}>
             <Heart size={17} fill={liked ? "currentColor" : "none"} />{liked ? "已收藏" : "收藏专辑"}
-          </button>
+          </FlowButton>
         </>;
       }} />
   </div>;
@@ -62,13 +62,13 @@ function Island() {
         <div className="island-line">
           <div><Landscape record={records[mode === 0 ? 1 : 0]} /></div>
           <span>{mode === 0 ? "Theo Vale" : "Afterglow"}<small>{["Ambient", "离线专辑", "我的收藏"][mode]}</small></span>
-          {mode === 0 ? <button aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
+          {mode === 0 ? <FlowButton size="small" variant="secondary" aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
             <FlowIconMorph kind="play" active={playing} size={18} />
-          </button> : mode === 1 ? <button onClick={() => {
+          </FlowButton> : mode === 1 ? <FlowButton size="small" variant="secondary" onClick={() => {
             if (complete) setProgress(0);
             else pause(!paused);
-          }}>{complete ? "重试" : paused ? "继续" : "暂停"}</button>
-            : <button onClick={() => expand(false)}>收起</button>}
+          }}>{complete ? "重试" : paused ? "继续" : "暂停"}</FlowButton>
+            : <FlowButton size="small" variant="secondary" onClick={() => expand(false)}>收起</FlowButton>}
         </div>
         {mode === 1 && <progress aria-label="模拟下载" value={progress} max={100} />}
       </FlowIsland>
@@ -115,7 +115,7 @@ export const physics = [
   const [paused, pause] = useState(false);
   return <FlowIsland title="Blue Hour" icon="♫" status={paused ? "暂停" : "播放中"}
     open={open} onChange={set}>
-    <button onClick={() => pause(!paused)}>{paused ? "继续" : "暂停"}</button>
+    <FlowButton size="small" variant="secondary" onClick={() => pause(!paused)}>{paused ? "继续" : "暂停"}</FlowButton>
   </FlowIsland>;`,
   },
   {

@@ -62,8 +62,8 @@ function Playlist({ enhanced }: { enhanced: boolean }) {
     <div className="playlist">
       <div className="playlist-heading">
         <ListMusic size={18} /> 播放队列 <span>{items.length} 首曲目</span>
-        <button onClick={() => setItems(items.length === songs.length ? [...items, ...encore]
-          : items.filter(song => songs.includes(song)))}>{items.length === songs.length ? "试试长列表" : "收起长列表"}</button>
+        <FlowButton variant="ghost" size="small" onClick={() => setItems(items.length === songs.length ? [...items, ...encore]
+          : items.filter(song => songs.includes(song)))}>{items.length === songs.length ? "试试长列表" : "收起长列表"}</FlowButton>
       </div>
       <SortableList
         magnetic={enhanced}
@@ -264,7 +264,7 @@ function TimerWheel() {
   return (
     <div className="demo-card wheel-demo">
       <h3>定时关闭
-        {typeof AudioContext !== "undefined" && <button aria-pressed={sound} onClick={() => {
+        {typeof AudioContext !== "undefined" && <FlowButton variant="ghost" size="small" aria-pressed={sound} onClick={() => {
           if (sound) {
             void audio.current?.close();
             audio.current = null;
@@ -273,7 +273,7 @@ function TimerWheel() {
             void audio.current.resume();
           }
           toggle(!sound);
-        }}>刻度音 · {sound ? "开" : "关"}</button>}
+        }}>刻度音 · {sound ? "开" : "关"}</FlowButton>}
       </h3>
       <WheelPicker kinetic onTick={sound ? tick : undefined}
         items={times} label="定时关闭" value={value} onChange={set} />
@@ -416,8 +416,8 @@ function Tips() {
         const name = ["新歌提醒", "云端同步", "电台模式"][i];
         return <FlowTooltip key={name} placement={i === 1 ? "bottom" : "top"}
           text={`${on[i] ? "关闭" : "开启"}${name}`}>
-          <button aria-label={name} aria-pressed={on[i]}
-            onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}><Icon /></button>
+          <FlowButton variant="secondary" aria-label={name} aria-pressed={on[i]}
+            onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}><Icon /></FlowButton>
         </FlowTooltip>;
       })}
     </div>
@@ -533,8 +533,8 @@ export const demos = [
     hint: "拖动或按 ↑ ↓ 换档 · 锁定后仍可滚动 · 点完成退出",
     code: (enhanced: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
   return <BottomSheet${enhanced ? " depth" : ""} label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
-    background={<button onClick={() => set(1)}>查看队列</button>}
-    footer={<button type="button" onClick={() => set(0)}>完成</button>}>Afterglow</BottomSheet>;`,
+    background={<FlowButton onClick={() => set(1)}>查看队列</FlowButton>}
+    footer={<FlowButton size="small" onClick={() => set(0)}>完成</FlowButton>}>Afterglow</BottomSheet>;`,
   },
   {
     id: "toast", name: "消息通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
@@ -556,7 +556,7 @@ export const demos = [
     hint: "详情 → 修改名称 → 取消 → Esc 退回编辑 · 保存仅在示例内生效",
     code: (enhanced: boolean) => `const [open, set] = useState(false);
   return <FlowDialog${enhanced ? "" : " fromTrigger={false}"} label="曲目信息" trigger="详情" open={open} onChange={set}
-    footer={<button type="button" onClick={() => set(false)}>完成</button>}>
+    footer={<FlowButton size="small" onClick={() => set(false)}>完成</FlowButton>}>
     Blue Hour · Theo Vale
   </FlowDialog>;`,
   },
@@ -575,7 +575,7 @@ export const demos = [
     hint: "悬停图标 · Tab 切换 · Esc 隐藏 · 点击切换工具状态",
     code: `const [on, set] = useState(false);
   return <FlowTooltip text={on ? "关闭提醒" : "开启提醒"} delay={320}>
-    <button type="button" aria-pressed={on} onClick={() => set(!on)}>新歌提醒</button>
+    <FlowButton variant="secondary" aria-pressed={on} onClick={() => set(!on)}>新歌提醒</FlowButton>
   </FlowTooltip>;`,
   },
   {

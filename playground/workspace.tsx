@@ -116,7 +116,6 @@ export const workspace = [
     id: "popover", name: "气泡面板", api: "FlowPopover", icon: Timer, example: Options,
     detail: "在按钮旁查看说明、调整设置，不用离开当前页面。这里用它设置播放定时，右上角的动效调节也用同一个面板。",
     hint: "悬停预览 · 点击确认定时 · 点外部或按 Esc 取消",
-    component: `import { useState } from "react";\nimport { FlowPopover, FlowSelector } from "@flow-kit/react";`,
     code: `const [open, set] = useState(false);
   const [minutes, change] = useState(30);
   const times = [15, 30, 60];

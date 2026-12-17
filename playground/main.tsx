@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import {
   FlowProvider,
+  FlowButton,
+  FlowDisclosure,
   FlowPopover,
   FlowSelector,
   FlowSidebar, type SidebarMode,
@@ -126,7 +128,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     return () => clearTimeout(id);
   }, [status]);
   return (
-    <button
+    <FlowButton size="small" variant="secondary"
       className="copy"
       onClick={async () => {
         try {
@@ -139,7 +141,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
     >
       {status === "已复制" ? <Check /> : <Copy />}
       {status || label}
-    </button>
+    </FlowButton>
   );
 }
 
@@ -192,6 +194,8 @@ function Curve({ config }: { config: FlowConfig }) {
 const favoritesKey = "flowkit.favorites.v1";
 type Favorite = { name: string; config: FlowConfig };
 function Favorites({ config, change }: { config: FlowConfig; change: (config: FlowConfig) => void }) {
+  const [open, toggle] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [error, report] = useState("");
   const [rows, setRows] = useState<Favorite[]>(() => {
@@ -208,10 +212,11 @@ function Favorites({ config, change }: { config: FlowConfig; change: (config: Fl
       setRows(next);
       report("");
       setName("");
+      field.current?.focus();
     } catch { report("无法写入本机收藏，请检查浏览器存储。"); }
   }
-  return <details className="favorites">
-    <summary>手感收藏 · {rows.length}</summary>
+  return <div className="favorites">
+    <FlowDisclosure spatial title={`手感收藏 · ${rows.length}`} open={open} onChange={toggle}>
     <form onSubmit={e => {
       e.preventDefault();
       const title = name.trim();
@@ -219,18 +224,19 @@ function Favorites({ config, change }: { config: FlowConfig; change: (config: Fl
       if (rows.some(row => row.name === title)) return report("已有同名收藏，请换个名称。");
       save([...rows, { name: title, config: { ...config, adaptive: config.adaptive !== false } }]);
     }}>
-      <input placeholder="命名当前手感" aria-label="收藏名称" maxLength={24} value={name}
+      <input ref={field} placeholder="命名当前手感" aria-label="收藏名称" maxLength={24} value={name}
         onChange={e => { setName(e.target.value); report(""); }} />
-      <button disabled={!name.trim()}>收藏参数</button>
+      <FlowButton size="small" type="submit" disabled={!name.trim()}>收藏参数</FlowButton>
     </form>
     {error && <p role="alert">{error}</p>}
     {rows.map(row => <div key={row.name}>
-      <button aria-label={`应用 ${row.name}`} onClick={() => change(row.config)}>
-        {row.name}<small>{row.config.stiffness} / {row.config.damping} / {row.config.mass} · {row.config.adaptive ? "组件专属" : "统一"}</small>
-      </button>
-      <button aria-label={`删除 ${row.name}`} onClick={() => save(rows.filter(item => item !== row))}>删除</button>
+      <FlowButton size="small" variant="secondary" aria-label={`应用 ${row.name}`} onClick={() => change(row.config)}>
+        <span>{row.name}<small>{row.config.stiffness} / {row.config.damping} / {row.config.mass} · {row.config.adaptive ? "组件专属" : "统一"}</small></span>
+      </FlowButton>
+      <FlowButton size="small" variant="danger" aria-label={`删除 ${row.name}`} onClick={() => save(rows.filter(item => item !== row))}>删除</FlowButton>
     </div>)}
-  </details>;
+    </FlowDisclosure>
+  </div>;
 }
 
 function Tuner({
@@ -243,7 +249,7 @@ function Tuner({
   change: (c: FlowConfig) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const active = modes.find((mode) =>
+  const active = modes.findIndex((mode) =>
     controls.every(([k]) => config[k] === presets[mode][k]),
   );
   return (
@@ -254,28 +260,19 @@ function Tuner({
       <h2>
         <SlidersHorizontal />
         动效调节
-        <button
+        <FlowButton variant="ghost" size="small"
           title="恢复默认参数"
           aria-label="恢复默认参数"
           onClick={() => change(defaults)}
         >
           <RotateCcw />
-        </button>
+        </FlowButton>
       </h2>
       <div className="settings">
-        <h3>手感预设{!active && <small>自定义</small>}</h3>
-        <div className="presets">
-          {modes.map((m, i) => (
-            <button
-              key={m}
-              aria-pressed={m === active}
-              onClick={() => change({ ...presets[m], adaptive: config.adaptive })}
-            >
-              <b>{m}</b>
-              {["克制", "丝滑", "弹性"][i]}
-            </button>
-          ))}
-        </div>
+        <h3>手感预设{active < 0 && <small>自定义</small>}</h3>
+        <FlowSelector label="手感预设" indicator="stretch" value={active}
+          items={modes.map((m, i) => <span key={m}><b>{m}</b> {["克制", "丝滑", "弹性"][i]}</span>)}
+          onChange={i => change({ ...presets[modes[i]], adaptive: config.adaptive })} />
         {controls.map(([k, name, min, max, step]) => (
           <label key={k}>
             {name} <small>{k}</small>
@@ -296,12 +293,8 @@ function Tuner({
             />
           </label>
         ))}
-        <div className="presets" role="group" aria-label="物理参数模式">
-          <button aria-pressed={config.adaptive === false}
-            onClick={() => change({ ...config, adaptive: false })}>统一参数</button>
-          <button aria-pressed={config.adaptive !== false}
-            onClick={() => change({ ...config, adaptive: true })}>组件专属</button>
-        </div>
+        <FlowSelector label="物理参数模式" indicator="stretch" items={["统一参数", "组件专属"]}
+          value={config.adaptive === false ? 0 : 1} onChange={i => change({ ...config, adaptive: i === 1 })} />
         <Curve config={componentPhysics(config, api)} />
         <Favorites config={config} change={change} />
         <CopyButton label="复制配置" text={JSON.stringify(config, null, 2)} />
@@ -312,6 +305,7 @@ function Tuner({
   );
 }
 
+const views = ["preview", "comparison", "code"] as const;
 function Laboratory({
   route,
   config,
@@ -333,7 +327,7 @@ function Laboratory({
   const { id } = demo;
   const profile = demoProfiles[demo.api] ?? demo.api;
   const catalog = useRef<HTMLElement>(null);
-  const [view, setView] = useState<"preview" | "comparison" | "code">("preview");
+  const [view, setView] = useState<typeof views[number]>("preview");
   const code = view === "code";
   const [version, reset] = useState(0);
   const [variants, setVariants] = useState<Record<string, number>>({});
@@ -362,13 +356,15 @@ function Laboratory({
   }, []);
   const Example = demo.example;
   const composite = "component" in demo ? demo.component : undefined;
+  const body = typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code;
+  const imports = new Set([demo.api, ...Array.from(body.matchAll(/<(Flow[A-Z]\w*)\b/g), match => match[1])]);
   const source = `"use client";
-import { FlowProvider, themeStyle${composite ? "" : `, ${demo.api}`} } from "@flow-kit/react";
+import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`} } from "@flow-kit/react";
 import "@flow-kit/react/style.css";
 ${composite ?? `import { useState } from "react";`}
 
 function Example() {
-  ${typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code}
+  ${body}
 }
 
 export default function Demo() {
@@ -380,14 +376,13 @@ export default function Demo() {
 }`;
   return (
     <div className="workspace">
-      <FlowProvider config={config}>
       <FlowSidebar mode={mode} compact={compact}>
-      <button className="pin" title={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
+      <FlowButton variant="ghost" size="small" className="pin" title={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
         aria-label={mode === "fixed" ? "自动收起侧栏" : "固定侧栏"}
         onClick={() => setMode(mode === "fixed" ? "overlay" : "fixed")}>
         {mode === "fixed" ? <PinOff /> : <Pin />}
         <span data-rail-label>{mode === "fixed" ? "自动收起" : "固定侧栏"}</span>
-      </button>
+      </FlowButton>
       <nav className="catalog" ref={catalog} aria-label="组件">
         <FlowIndicator key={String(compact)} className="nav-light" value={item.id} vertical={!compact} variant={indicator} />
         {channel.groups.map(({ title, items }) => (
@@ -410,7 +405,6 @@ export default function Demo() {
         ))}
       </nav>
       </FlowSidebar>
-      </FlowProvider>
       <main>
         <div className="heading">
           <h1>
@@ -418,7 +412,6 @@ export default function Demo() {
             <code>{demo.api}</code>
           </h1>
           <p>{demo.detail}</p>
-          <FlowProvider config={config}>
           <div className="demo-controls">
           {item.modes.length > 1 && <FlowSelector label="组件用法"
             items={[item.primary, item.modes[1].name]} value={item.modes.indexOf(demo)}
@@ -435,39 +428,28 @@ export default function Demo() {
               onChange={index => setVariants({ ...variants, [id]: index })} />
           }
           </div>
-          </FlowProvider>
         </div>
         <p className="reduced">系统已启用减少动态效果，预览直接切换状态。</p>
           <section className="panel stage">
             <header>
-              <button aria-pressed={view === "preview"} onClick={() => setView("preview")}>
-                <Eye />
-                预览
-              </button>
-              <button aria-pressed={view === "comparison"} onClick={() => setView("comparison")}>
-                <Waves />手感对比
-              </button>
-              <button aria-pressed={code} onClick={() => setView("code")}>
-                <CodeXml />
-                代码
-              </button>
+              <FlowSelector label="示例视图" indicator="stretch" value={views.indexOf(view)}
+                items={[<><Eye />预览</>, <><Waves />手感对比</>, <><CodeXml />代码</>]}
+                onChange={i => setView(views[i])} />
               {code ? (
                 <CopyButton text={source} label="复制代码" />
               ) : view === "preview" && (
-                <button
+                <FlowButton size="small" variant="ghost"
                   className="restart"
                   onClick={() => reset(version + 1)}
                   title="重置示例"
                 >
                   <RotateCcw />
                   重置
-                </button>
+                </FlowButton>
               )}
             </header>
             <div className="canvas" hidden={view !== "preview"}>
-              <FlowProvider config={config}>
-                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
-              </FlowProvider>
+              <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
             </div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
               <pre>
@@ -495,9 +477,7 @@ npm install /path/to/flow-kit/flow-kit-react-0.10.0.tgz`;
 function Docs({ page, config }: { page: number; config: FlowConfig }) {
   return (
     <article className="docs">
-      <FlowProvider config={config}>
-        <FlowSelector label="设计规范目录" items={docs.map(d => d.name)} value={page} onChange={i => navigate(docs[i].id)} />
-      </FlowProvider>
+      <FlowSelector label="设计规范目录" items={docs.map(d => d.name)} value={page} onChange={i => navigate(docs[i].id)} />
       <h1>{docs[page].name}</h1>
       {page === 0 ? <>
         <h2>01　色彩与明暗</h2>
@@ -583,6 +563,7 @@ function App() {
     }
   }, [config, theme, effect]);
   return (
+    <FlowProvider config={config}>
     <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette}>
       <header className="top">
         <div className="brand">
@@ -590,30 +571,30 @@ function App() {
           FlowKit<small>v0.10</small>
         </div>
         <nav aria-label="频道">
+          <FlowIndicator className="channel-light" value={active} vertical={false} variant="stretch" />
           {[...channels, { name: "设计规范", home: docs[0].id }].map(({ name, home }) => (
-            <button
+            <FlowButton variant="ghost" size="small"
               key={home}
+              aria-pressed={active === home}
               aria-current={active === home ? "page" : undefined}
               onClick={() => { if (active !== home) navigate(home); }}
             >
               {name}
-            </button>
+            </FlowButton>
           ))}
         </nav>
-        <FlowProvider config={config}>
-          <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
-            api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
-        </FlowProvider>
+        <Tuner config={config} change={config => set(prev => ({ ...prev, config }))}
+          api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
         <Appearance theme={theme} change={paint} effect={effect} mode={mode} setMode={setMode}
           setEffect={effect => set(prev => ({ ...prev, effect }))} />
-        <button
+        <FlowButton variant="ghost" size="small"
           className="theme"
           aria-label={dark ? "切换浅色" : "切换深色"}
           onClick={e => paint({ ...theme, dark: !dark,
             palette: theme.palette === "oled" && dark ? "mono" : theme.palette }, e)}
         >
           {dark ? <Sun /> : <Moon />}
-        </button>
+        </FlowButton>
         <a
           href="https://gitee.com/Mdzj/flow-kit"
           target="_blank"
@@ -631,6 +612,7 @@ function App() {
           theme={theme}
         />}
     </div>
+    </FlowProvider>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

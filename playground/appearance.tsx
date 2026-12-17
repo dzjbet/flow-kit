@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Palette as Paint } from "lucide-react";
-import { palettes, type FlowTheme, type Palette, type ThemeEffect, type SidebarMode } from "../packages";
+import { FlowButton, FlowPopover, FlowSelector, palettes, type FlowTheme, type Palette, type ThemeEffect, type SidebarMode } from "../packages";
+
+const effects = ["reveal", "fade", "instant"] as const;
+const modes = ["fixed", "push", "overlay"] as const;
 
 export function Appearance({ theme, change, effect, setEffect, mode, setMode }: {
   mode: SidebarMode;
@@ -11,31 +14,18 @@ export function Appearance({ theme, change, effect, setEffect, mode, setMode }: 
   setEffect: (effect: ThemeEffect) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [open]);
   const current = palettes[theme.palette];
-  return <div ref={root} className="appearance" onKeyDown={e => {
-    if (e.key === "Escape") { setOpen(false); button.current?.focus(); }
-  }}>
-    <button className="theme" ref={button} aria-label="主题设置" title="主题设置"
-      aria-expanded={open} onClick={() => setOpen(!open)}><Paint /></button>
-    {open && <section className="theme-menu panel" aria-label="外观">
+  return <div className="appearance">
+    <FlowPopover label="外观" open={open} onChange={setOpen}
+      trigger={<span title="主题设置"><Paint aria-label="主题设置" /></span>}>
       <strong>色彩主题</strong>
       <div className="swatches">
         {(Object.keys(palettes) as Palette[]).map(key => {
           const [name, light, night] = palettes[key];
-          return <button key={key} aria-pressed={theme.palette === key && !theme.accent}
+          return <FlowButton variant="ghost" size="small" key={key} aria-pressed={theme.palette === key && !theme.accent}
             onClick={e => change({ palette: key, dark: key === "oled" || theme.dark }, e)}>
             <i style={{ background: theme.dark || key === "oled" ? night : light }} />{name}
-          </button>;
+          </FlowButton>;
         })}
       </div>
       <label>自定义强调色
@@ -43,20 +33,13 @@ export function Appearance({ theme, change, effect, setEffect, mode, setMode }: 
           onChange={e => change({ ...theme, accent: e.target.value })} />
       </label>
       <strong>换肤动效</strong>
-      <div className="presets">
-        {(["reveal", "fade", "instant"] as const).map((mode, i) =>
-          <button key={mode} aria-pressed={effect === mode} onClick={() => setEffect(mode)}>
-            {["圆形扩散", "柔和渐变", "即时"][i]}
-          </button>)}
-      </div>
+      <FlowSelector label="换肤动效" indicator="stretch" items={["圆形扩散", "柔和渐变", "即时"]}
+        value={effects.indexOf(effect)} onChange={i => setEffect(effects[i])} />
       <strong>桌面侧栏</strong>
-      <div className="presets">
-        {(["fixed", "push", "overlay"] as const).map((item, i) =>
-          <button key={item} aria-pressed={mode === item} onClick={() => setMode(item)}>
-            {["固定", "推移", "悬浮"][i]}
-          </button>)}
-      </div>
-      <button className="copy" onClick={e => change({ palette: "aurora", dark: false }, e)}>恢复默认配色</button>
-    </section>}
+      <FlowSelector label="桌面侧栏" indicator="stretch" items={["固定", "推移", "悬浮"]}
+        value={modes.indexOf(mode)} onChange={i => setMode(modes[i])} />
+      <FlowButton size="small" variant="secondary" className="copy"
+        onClick={e => change({ palette: "aurora", dark: false }, e)}>恢复默认配色</FlowButton>
+    </FlowPopover>
   </div>;
 }

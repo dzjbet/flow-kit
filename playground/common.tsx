@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Table2, TextCursorInput, SlidersHorizontal, PanelsTopLeft } from "lucide-react";
 import { Preferences } from "./preferences";
 import preferencesSource from "./preferences.tsx?raw";
-import { FlowInput } from "../packages";
+import { FlowButton, FlowInput } from "../packages";
 import { BasicTable } from "./basic-table";
 import tableSource from "./basic-table.tsx?raw";
 import { Library } from "./library";
@@ -31,7 +31,7 @@ function PlaylistName() {
       rejection={failures} success={valid ? "名称校验通过" : undefined}
       onBlur={() => check(true)} maxLength={24}
       error={error} hint="最多 24 个字符" />
-    <button className="validate" type="submit">检查名称</button>
+    <FlowButton className="validate" type="submit">检查名称</FlowButton>
   </form>;
 }
 
@@ -62,7 +62,7 @@ export const common = [
       rejection={failures} onBlur={() => check(true)} maxLength={24}
       success={valid ? "名称校验通过" : undefined} hint="最多 24 个字符"
       error={checked && !value.trim() ? "请填写歌单名称" : undefined} />
-    <button type="submit">检查名称</button>
+    <FlowButton type="submit">检查名称</FlowButton>
   </form>;`,
   },
   {

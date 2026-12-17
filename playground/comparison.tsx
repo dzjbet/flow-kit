@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { spring } from "motion";
-import { componentPhysics, presets, useReducedMotion, type FlowConfig } from "../packages";
+import { FlowButton, FlowSelector, componentPhysics, presets, useReducedMotion, type FlowConfig } from "../packages";
 
 const interval = 5;
 const duration = 1200;
+const rates = [.25, .5, 1];
 const metrics = ["位移", "速度", "回弹"] as const;
 const units = ["px", "px/s", "px"];
 
@@ -65,12 +66,11 @@ export function Comparison({ config, api }: { config: FlowConfig; api: string })
   useEffect(() => { if (ms === duration) play(false); }, [ms]);
   return <div className="comparison">
     <div className="compare-tools">
-      <button onClick={() => { seek(0); play(!reduced); }}>{reduced ? "回到起点" : "同步重播"}</button>
+      <FlowButton size="small" variant="secondary" onClick={() => { seek(0); play(!reduced); }}>{reduced ? "回到起点" : "同步重播"}</FlowButton>
       {!reduced && <>
-        <button disabled={ms === duration} onClick={() => play(!playing)}>{playing ? "暂停" : "继续"}</button>
-        <div role="group" aria-label="播放速度">
-          {[.25, .5, 1].map(n => <button key={n} aria-pressed={rate === n} onClick={() => speed(n)}>{n}×</button>)}
-        </div>
+        <FlowButton size="small" variant="secondary" disabled={ms === duration} onClick={() => play(!playing)}>{playing ? "暂停" : "继续"}</FlowButton>
+        <FlowSelector label="播放速度" indicator="stretch" items={rates.map(n => `${n}×`)}
+          value={rates.indexOf(rate)} onChange={i => speed(rates[i])} />
       </>}
     </div>
     <div className="compare-lanes">
@@ -82,9 +82,7 @@ export function Comparison({ config, api }: { config: FlowConfig; api: string })
       </div>)}
     </div>
     <div className="compare-tools">
-      <div role="group" aria-label="曲线指标">
-        {metrics.map((name, i) => <button key={name} aria-pressed={metric === i} onClick={() => select(i)}>{name}</button>)}
-      </div>
+      <FlowSelector label="曲线指标" indicator="stretch" items={metrics} value={metric} onChange={select} />
       <small>{chart.min} – {chart.max} {units[metric]}</small>
     </div>
     <svg className="compare-chart" viewBox="0 0 480 144" preserveAspectRatio="none" role="img"

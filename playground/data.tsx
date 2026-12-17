@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PanelsTopLeft, Search, SlidersHorizontal, ListChecks } from "lucide-react";
-import { FlowPagination, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
+import { FlowButton, FlowPagination, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
 
 function Artists() {
   const [ids, set] = useState(["mira"]);
@@ -26,7 +26,7 @@ function Filters() {
     <h3>按风格筛选</h3>
     <FlowFilters ink label="音乐风格" options={options} value={ids} onChange={set} />
     <p role="status" className="data-summary">匹配 {total} 首 · {ids.length ? `已选 ${ids.length} 种` : "全部风格"}</p>
-    <button className="reset-filter" disabled={!ids.length} onClick={() => set([])}>清除筛选</button>
+    <FlowButton size="small" variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
   </div>;
 }
 
@@ -67,9 +67,12 @@ export const data = [
     detail: "连续点选风格，看勾线和底色一起展开。按钮位置固定，匹配数量立即更新。",
     hint: "重复点按取消 · 空格切换 · 清除筛选恢复全部",
     code: `const [ids, set] = useState<string[]>([]);
-  return <FlowFilters ink label="音乐风格" options={[
-    { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
-  ]} value={ids} onChange={set} />;`,
+  return <>
+    <FlowFilters ink label="音乐风格" options={[
+      { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
+    ]} value={ids} onChange={set} />
+    <FlowButton size="small" variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
+  </>;`,
   },
   {
     id: "search", name: "即时搜索", api: "FlowSearch", icon: Search, example: SearchDemo,

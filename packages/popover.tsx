@@ -41,7 +41,7 @@ function Panel({ anchor, id, label, placement = "bottom", onChange, children }: 
   }, [present, panel, anchor, onChange]);
   const hidden = { opacity: 0, scale: reduced ? 1 : .94 };
   return <motion.div ref={panel} id={id} className="fk-popover fk-panel" popover="manual"
-    role="dialog" aria-label={label} tabIndex={-1} inert={!present}
+    role="dialog" aria-label={label} tabIndex={-1} inert={!present} aria-hidden={!present}
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
     onKeyDown={e => {
       if (e.key !== "Escape" || e.defaultPrevented) return;

@@ -126,6 +126,7 @@ h1 code {
   padding: 0 6px;
 }
 .top nav {
+  position: relative;
   gap: 32px;
   height: 100%;
   color: var(--muted);
@@ -136,11 +137,14 @@ h1 code {
   position: relative;
   font-weight: 500;
 }
+.top nav .fk-button .fk-button-face { padding: 7px 0; color: inherit; font-size: inherit; background: none }
+.top nav button:hover { color: var(--accent) }
 .top [aria-current] {
   color: var(--ink);
   font-weight: 650;
 }
-.top [aria-current]::after {
+.channel-light { position: absolute; left: 0; pointer-events: none }
+.channel-light::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
@@ -148,38 +152,27 @@ h1 code {
   background: var(--accent);
   border-radius: 3px 3px 0 0;
 }
-.appearance { position: relative; color: var(--accent) }
 .tuning { margin-left: auto }
-.tuning .fk-dialog-trigger { padding: 0; background: none }
-.tuning .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
-.tuning .fk-dialog-trigger svg { width: 19px }
-.tuning .fk-dialog-trigger[aria-expanded=true] { background: var(--soft) }
+.top .fk-dialog-trigger { padding: 0; background: none }
+.top .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
+.top .fk-dialog-trigger svg { width: 19px }
+.top .fk-dialog-trigger[aria-expanded=true] { background: var(--soft) }
 .tuning .fk-panel { width: 332px; max-height: calc(100dvh - 74px); padding: 0 }
-.theme-menu {
-  position: absolute; top: 44px; right: -86px; z-index: 10;
-  padding: 18px; width: min(310px, 92vw); color: var(--ink);
-}
-.theme-menu.panel { box-shadow: 0 12px 42px #12132f26 }
-.theme-menu label, .swatches button { display: flex; align-items: center; gap: 8px }
-.theme-menu label { justify-content: space-between; margin: 14px 0 }
-.theme-menu input { background: none; border: 0; cursor: pointer }
-.theme-menu .copy { width: 100%; margin-top: 14px }
-.theme-menu.panel { max-height: calc(100dvh - 80px); overflow-y: auto }
-.theme-menu .presets + strong { display: block; margin-top: 16px }
+.appearance .fk-panel { width: 310px; max-height: calc(100dvh - 74px) }
+.appearance label { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 }
+.appearance input { background: none; border: 0; cursor: pointer }
+.appearance .copy { width: 100%; margin-top: 14px }
+.appearance .fk-selector + strong { display: block; margin-top: 16px }
+.top .fk-selector { margin-top: 12px; background: var(--tile); border-radius: 10px; font-size: 12px }
+.top .fk-selector button { min-height: 38px }
+.top .fk-selector:not(:has([aria-pressed=true])) .fk-selection { visibility: hidden }
+.top .fk-selector .fk-selection { box-shadow: inset 0 0 0 1px var(--accent) }
 .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px }
-.swatches button { padding: 9px; border-radius: 10px; border: 1px solid var(--line) }
+.swatches button { border-radius: 10px; border: 1px solid var(--line) }
+.swatches .fk-button .fk-button-face { justify-content: start; color: inherit; padding: 9px }
 .swatches i { width: 17px; height: 17px; border-radius: 50% }
 .swatches button[aria-pressed=true] { background: var(--soft); border-color: var(--accent) }
-.theme {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-}
-.theme:hover {
-  background: var(--tile);
-}
+.top .theme .fk-button-face { padding: 7px; color: inherit }
 .theme svg {
   width: 19px;
   height: 19px;
@@ -218,10 +211,11 @@ h1 code {
     border-right: 1px solid var(--line);
   }
   .workspace .catalog { padding: 10px; overflow: hidden auto; border: 0 }
-  .workspace .catalog button, .pin {
+  .workspace .catalog button, .workspace .pin .fk-button-face {
     height: 44px; padding: 0 15px; gap: 18px; white-space: nowrap;
   }
-  .pin { flex: none; display: flex; align-items: center; margin: 8px 10px; color: var(--muted) }
+  .pin { flex: none; display: block; margin: 8px 10px; color: var(--muted) }
+  .workspace .pin .fk-button-face { justify-content: start; color: inherit; font-size: inherit }
   .workspace .catalog section + section { margin-top: 16px }
   .workspace .catalog h3 { white-space: nowrap; margin-bottom: 6px }
   .workspace .catalog .arrow { margin-left: auto }
@@ -313,24 +307,9 @@ h1 code {
   border-bottom: 1px solid var(--line);
   gap: 24px;
 }
-.stage header button {
-  position: relative;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 550;
-  height: 100%;
-  color: var(--muted);
-}
-.stage header button[aria-pressed="true"] {
-  color: var(--accent);
-}
-.stage header [aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: currentColor;
-}
+.stage header .fk-selector { flex: 0 1 312px; min-width: 0; font-size: 13px; color: var(--muted) }
+.stage header .fk-selector button { min-height: 36px; gap: 7px; white-space: nowrap }
+.stage header .fk-button { flex: none }
 .stage header :is(.copy, .restart),
 .tuner h2 button {
   margin-left: auto;
@@ -372,13 +351,9 @@ h1 code {
 .compare-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
 .compare-tools > :last-child { margin-left: auto }
 .compare-tools > b { margin-left: auto }
-.compare-tools [role=group] { display: flex; background: var(--tile); border-radius: 10px; padding: 3px }
-.compare-tools button, .favorites button {
-  color: var(--accent); font-size: 12px; border-radius: 8px; padding: 8px 10px; background: var(--soft);
-}
-.compare-tools button:disabled, .favorites button:disabled { opacity: .55; cursor: default }
-.compare-tools button[aria-pressed=false] { background: transparent; color: var(--muted) }
-.compare-tools button[aria-pressed=true] { background: var(--paper); box-shadow: 0 2px 6px #13132a15 }
+.compare-tools .fk-selector { width: 162px; background: var(--tile); border-radius: 10px; font-size: 12px }
+.compare-tools .fk-selector button { min-height: 34px }
+.compare-tools .fk-selection { background: var(--paper); box-shadow: 0 2px 6px #13132a15 }
 .compare-lanes { display: flex; gap: 6px }
 .compare-lanes > div {
   min-width: 0; flex: 1; display: grid; gap: 8px; padding: 14px 8px;
@@ -407,16 +382,17 @@ h1 code {
   .compare-lanes > div { gap: 4px; padding: 9px; grid-template-columns: 1fr 1fr; align-items: center }
   .compare-track { grid-row: 2; grid-column: 1/-1; margin-block: 10px }
   .compare-lanes small { grid-column: 1/-1 }
-  .compare-tools button { padding: 7px }
+  .compare-tools .fk-button .fk-button-face { padding: 7px }
 }
 .favorites { grid-column: 1/-1; font-size: 13px; margin-top: 14px; min-width: 0 }
-.favorites summary { cursor: pointer; font-weight: 550 }
-.favorites form, .favorites > div { display: flex; align-items: center; gap: 8px; margin-top: 10px }
+.favorites .fk-disclosure > button { padding: 10px 12px }
+.favorites .fk-content { padding-inline: 10px }
+.favorites form, .favorites .fk-content > div { display: flex; align-items: center; gap: 8px; margin-top: 10px }
 .favorites input {
   min-width: 0; width: 0; flex: 1; background: none; border: 1px solid var(--line);
   padding: 8px; font-size: 12px; border-radius: 8px;
 }
-.favorites > div button:first-child { text-align: left; flex: 1; overflow-wrap: anywhere }
+.favorites .fk-content > div button:first-child { text-align: left; flex: 1; overflow-wrap: anywhere }
 .favorites small { display: block; color: var(--muted); margin-top: 2px }
 .favorites p { color: var(--flow-error, #bd2443); margin-top: 6px }
 .dock-demo { width: min(100%, 390px); padding-inline: 8px }
@@ -449,21 +425,16 @@ h1 code {
 .island-line > div { width: 54px; height: 54px; overflow: hidden; border-radius: 12px }
 .island-line small { display: block; margin-top: 4px; color: #c2c1cc }
 .island-line .landscape small { display: none }
-.island-line button { margin-left: auto; border-radius: 24px; background: #ffffff26; padding: 10px; font-size: 12px; display: grid }
-.island-demo .island-line button:hover { color: white; background: #ffffff40 }
+.island-line button { margin-left: auto; --fk-soft: #ffffff26; --fk-color: white }
+.island-line .fk-button .fk-button-face { border-radius: 24px; padding: 10px }
+.island-line button:hover { --fk-soft: #ffffff40 }
 .island-demo progress { width: 100%; height: 7px; margin-top: 18px; accent-color: #8be8c1 }
 .record-demo { width: min(100%, 390px) }
 .landscape { height: 100%; position: relative; overflow: hidden }
 .landscape svg { width: 100%; height: 100%; display: block }
 .landscape small { position: absolute; left: 12px; bottom: 10px; font: 10px monospace; color: white; letter-spacing: 2px }
 .record-demo .fk-record-body small { color: var(--muted) }
-.record-demo .fk-record-body button {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; margin-top: 16px; padding: 12px; border-radius: 14px;
-  color: var(--accent); background: var(--soft); font-size: 14px;
-}
-.reset-filter { color: var(--accent); font-size: 13px }
-.reset-filter:disabled { opacity: .5 }
+.record-demo .fk-record-body button { width: 100%; margin-top: 16px }
 .search-results { min-height: 135px; font-size: 14px; line-height: 44px }
 .search-results > div { border-top: 1px solid var(--line) }
 .table-summary small { margin-right: auto; color: var(--muted); font-size: 12px }
@@ -486,7 +457,9 @@ h1 code {
   margin: 0 4px 12px;
   font-size: 15px;
 }
-.playlist-heading button { font-size: 12px; color: var(--accent) }
+.playlist-heading .fk-button .fk-button-face, .wheel-demo h3 .fk-button .fk-button-face {
+  font-size: 12px; padding: 4px; color: inherit;
+}
 .album-placeholder {
   display: grid; grid-template-columns: 46px 1fr; gap: 8px 16px; align-items: center; padding: 0 4px;
 }
@@ -502,7 +475,7 @@ h1 code {
   width: 20px;
   height: 20px;
 }
-.playlist-heading span {
+.playlist-heading > span {
   margin-left: auto;
   font-size: 12px;
   color: var(--muted);
@@ -526,8 +499,8 @@ h1 code {
 .track-menu .fk-context-trigger > span:last-child { margin-left: auto; color: var(--accent) }
 .track-menu p { font-size: 13px; color: var(--muted); margin: 18px 0 0 }
 .tip-tools { display: flex; gap: 12px; justify-content: center }
-.tip-tools button { width: 50px; height: 50px; display: grid; place-items: center; background: var(--tile); border-radius: 15px }
-.tip-tools button[aria-pressed=true] { color: var(--accent); background: var(--soft) }
+.tip-tools .fk-button-face { width: 50px; height: 50px; padding: 0; border-radius: 15px }
+.tip-tools button[aria-pressed=false], .icon-demo button[aria-pressed=false] { --fk-color: var(--ink); --fk-soft: var(--tile) }
 .toast-tools { display: flex; gap: 8px; flex-wrap: wrap }
 .toast-demo { width: min(100%, 350px); min-height: 306px; display: grid; gap: 28px; align-content: start }
 .queue { margin: 0; padding: 0; text-align: left }
@@ -553,17 +526,14 @@ h1 code {
   font-variant-numeric: tabular-nums;
 }
 .board-demo { width: min(100%, 410px) }
-.board-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
+.board-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px }
 .board-tools strong { margin-right: auto }
-.board-tools button { font-size: 13px; color: var(--accent) }
+.board-tools .fk-button .fk-button-face { padding: 7px 8px }
 .board-demo .fk-widget, .board-demo .fk-widget-slot { min-height: 108px }
 .board-demo .fk-widget strong { display: block; font-size: 19px; margin-top: 7px }
 .icon-demo { display: flex; gap: 10px }
-.icon-demo button {
-  flex: 1; display: grid; justify-items: center; gap: 12px; padding: 20px 0;
-  background: var(--tile); border-radius: 16px; font-size: 13px;
-}
-.icon-demo button[aria-pressed=true] { background: var(--soft); color: var(--accent) }
+.icon-demo button { flex: 1 }
+.icon-demo .fk-button-face { flex-direction: column; gap: 12px; padding: 20px 0; border-radius: 16px; font-size: 13px }
 .tree-demo .fk-tree { min-height: 300px }
 .split-demo { width: min(100%, 520px); font-size: 14px }
 .split-demo .fk-split { border: 1px solid var(--line) }
@@ -578,7 +548,6 @@ h1 code {
   .split-demo .cover { display: none }
 }
 .split-status { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--muted); font-size: 12px }
-.split-status button { color: var(--accent); padding: 6px }
 .fk-artwork .cover, .fk-page-cover .cover { width: 100% }
 .cover {
   width: 46px;
@@ -692,10 +661,7 @@ h1 code {
   margin: 0 0 20px;
   font-size: 16px;
 }
-.demo-card .validate, .demo-card .validate:hover {
-  margin-top: 20px; padding: 11px; width: 100%; border-radius: 10px;
-  color: var(--flow-on-primary); background: var(--flow-primary);
-}
+.demo-card .validate { margin-top: 20px; width: 100% }
 .demo-card .fk-selector svg,
 .demo-card > div > svg {
   width: 19px;
@@ -761,12 +727,7 @@ h1 code {
   font-size: 15px;
   gap: 9px;
 }
-.tuner h2 button {
-  color: var(--muted);
-  padding: 4px;
-  display: grid;
-  place-items: center;
-}
+.tuner h2 .fk-button .fk-button-face { padding: 6px; color: var(--muted) }
 .settings {
   padding: 22px 23px;
 }
@@ -785,23 +746,8 @@ h1 code {
   gap: 7px;
   margin-top: 12px;
 }
-.presets button {
-  flex: 1;
-  padding: 9px 0;
-  font-size: 12px;
-  border-radius: 9px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-}
-.presets b {
-  margin-right: 5px;
-  font-size: 13px;
-}
-.presets [aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--soft);
-}
+.presets button { flex: 1 }
+.presets .fk-button .fk-button-face { padding: 9px 0; font-size: 12px }
 .settings label {
   display: flex;
   align-items: center;
@@ -876,26 +822,8 @@ input::-moz-range-thumb {
   font-size: 10px;
   color: var(--dim);
 }
-.copy {
-  justify-content: center;
-  gap: 8px;
-  font-size: 13px;
-  padding: 10px 17px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-}
-.settings .copy {
-  width: 100%;
-  background: var(--flow-primary);
-  color: var(--flow-on-primary);
-  border: 0;
-  font-weight: 550;
-  height: 42px;
-}
-.settings .copy:hover {
-  filter: brightness(.92);
-  color: var(--flow-on-primary);
-}
+.copy .fk-button-face { width: 100% }
+.settings .copy { width: 100%; margin-top: 14px }
 .explain {
   margin-top: 20px;
   line-height: 1.8;
@@ -987,7 +915,6 @@ pre {
   .top a { display: none }
 }
 @media (max-width: 740px) {
-  .theme-menu { position: fixed; top: 54px; right: 4vw }
   .brand { margin-right: 0; gap: 6px }
   .brand small { display: none }
   .top {
@@ -1032,6 +959,8 @@ pre {
     gap: 12px;
   }
   .stage header button svg { display: none }
+  .stage header .fk-selector { font-size: 12px }
+  .stage header .fk-button .fk-button-face { padding-inline: 5px }
   .comparison { padding: 12px }
   .canvas {
     min-height: 395px;
