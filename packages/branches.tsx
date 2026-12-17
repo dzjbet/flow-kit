@@ -1,0 +1,68 @@
+"use client";
+import { useLayoutEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import { FlowButton } from "./index.js";
+import { FlowPopover } from "./popover.js";
+import { useFlow } from "./provider.js";
+import type { FlowOption } from "./filters.js";
+
+export type FlowBranch = FlowOption & { children?: readonly FlowBranch[] };
+type BranchProps = {
+  label: string; options: readonly FlowBranch[]; value: string; onChange: (id: string) => void;
+};
+
+function pathTo(options: readonly FlowBranch[], id: string): FlowBranch[] {
+  for (const item of options) {
+    if (item.id === id) return [item];
+    if (item.children) {
+      const tail = pathTo(item.children, id);
+      if (tail.length) return [item, ...tail];
+    }
+  }
+  return [];
+}
+
+export function FlowCascader({ label, options, value, onChange }: BranchProps) {
+  const [parent, setParent] = useState<string | null>(null);
+  const [cursor, point] = useState("");
+  const [hover, preview] = useState<number | null>(null);
+  const { transition } = useFlow("FlowSelector");
+  const list = useRef<HTMLDivElement>(null);
+  const selected = pathTo(options, value);
+  const path = parent ? pathTo(options, parent) : [];
+  const rows = path.at(-1)?.children ?? options;
+  const active = rows.findIndex(row => !row.disabled && row.id === cursor);
+  const current = active < 0 ? rows.findIndex(row => !row.disabled) : active;
+  useLayoutEffect(() => {
+    preview(null);
+    if (parent !== null) list.current?.querySelector<HTMLButtonElement>("button[tabindex='0']")?.focus();
+  }, [parent]);
+  function back() {
+    point(parent!);
+    setParent(path.at(-2)?.id ?? "");
+  }
+  return <FlowPopover label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || "请选择"}`}
+    open={parent !== null} onChange={open => { point(selected[0]?.id ?? ""); setParent(open ? "" : null); }}>
+    {path.length > 0 && <FlowButton variant="ghost" size="small" onClick={back}>‹ 返回 {path.at(-1)?.label}</FlowButton>}
+    <div ref={list} className="fk-options" onKeyDown={e => {
+      preview(null);
+      const buttons = Array.from(e.currentTarget.querySelectorAll("button:enabled")) as HTMLButtonElement[];
+      const i = buttons.indexOf(e.target as HTMLButtonElement);
+      if (e.key === "ArrowLeft" && parent) back();
+      else if (e.key === "ArrowRight" && rows[current]?.children?.length) buttons[i]?.click();
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") buttons[i + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+      else return;
+      e.preventDefault();
+    }} onPointerLeave={() => preview(null)}>
+      {current >= 0 && <motion.span initial={false} aria-hidden animate={{ y: `${(hover ?? current) * 100}%` }} transition={transition} />}
+      {rows.map((row, i) => <button type="button" key={row.id} disabled={row.disabled} tabIndex={i === current ? 0 : -1}
+        onFocus={() => point(row.id)} onPointerEnter={e => { if (!row.disabled && e.pointerType === "mouse") preview(i); }}
+        onClick={() => {
+          if (row.children?.length) { point(selected[path.length + 1]?.id ?? ""); setParent(row.id); }
+          else { setParent(null); if (row.id !== value) onChange(row.id); }
+        }}>
+        {row.label}<span aria-hidden>{row.children?.length ? "›" : row.id === value ? "✓" : ""}</span>
+      </button>)}
+    </div>
+  </FlowPopover>;
+}

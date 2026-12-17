@@ -30,6 +30,7 @@ export { FlowTooltip, FlowTooltipGroup } from "./tooltip.js";
 export { FlowContextMenu, type FlowMenuItem } from "./context-menu.js";
 export { ToastStack, type FlowToast } from "./toast.js";
 export { FlowSelect } from "./select.js";
+export { FlowCascader, type FlowBranch } from "./branches.js";
 export { FlowInput } from "./input.js";
 export { FlowSearch } from "./search.js";
 export { FlowFilters, type FlowOption } from "./filters.js";

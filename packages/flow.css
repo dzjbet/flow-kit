@@ -767,6 +767,19 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-calendar button:disabled { opacity: .35; cursor: default }
 .fk-calendar button:enabled:active { box-shadow: var(--fk-recessed) }
 .fk-calendar button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
+.fk-options { position: relative; max-height: 264px; overflow: auto; isolation: isolate }
+.fk-options > span {
+  position: absolute; inset: 0 0 auto; height: 44px; border-radius: 10px;
+  pointer-events: none; background: var(--fk-soft); z-index: -1;
+}
+.fk-options > button {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  border: none; background: transparent; width: 100%; height: 44px; padding: 0 12px;
+  color: inherit; font: inherit; cursor: pointer; border-radius: 10px; overflow: hidden;
+}
+.fk-options > button:disabled { opacity: .45; cursor: default }
+.fk-options > button:enabled:active { box-shadow: var(--fk-recessed) }
+.fk-options > button:focus-visible { outline: 2px solid var(--fk-color); outline-offset: -2px }
 .fk-command input {
   width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px;
   border: 1px solid var(--fk-edge); font: inherit; color: inherit; background: var(--fk-paper);
