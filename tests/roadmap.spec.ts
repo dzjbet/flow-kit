@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("project notes follow the task through a batch move", async ({ page }) => {
+  await page.goto("/#projects");
+  await page.getByLabel("封面", { exact: true }).check();
+  await page.getByLabel("封面备注").fill("第二版");
+  await page.getByLabel("文案", { exact: true }).check();
+  await page.getByRole("button", { name: "交付", exact: true }).click();
+  await page.getByText("移到列尾").click();
+  await expect(page.locator(".canvas")).toContainText("交付 2 / 3");
+  await page.getByLabel("封面", { exact: true }).check();
+  await expect(page.getByLabel("封面备注")).toHaveValue("第二版");
+});
+
 test("kanban cancels across columns, drops in an empty column and returns by keyboard", async ({ page }) => {
   await page.goto("/#kanban");
   const card = page.getByRole("button", { name: "主唱" });

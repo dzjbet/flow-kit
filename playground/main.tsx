@@ -55,7 +55,8 @@ import skill from "../skills/flow-interaction/SKILL.md?raw";
 import "../packages/flow.css";
 import "./style.css";
 
-const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace, ...extensions];
+import { cases } from "./cases";
+const demos = [...original, ...common, ...data, ...advanced, ...physics, ...feedback, ...workspace, ...extensions, ...cases];
 function entry(id: string, alternate?: string, primary = "基础") {
   const modes = (alternate ? [id, alternate] : [id]).map(key => {
     const demo = demos.find(d => d.id === key);
@@ -86,6 +87,7 @@ const channels = [
   ] },
   { name: "组合案例", home: "form", groups: [
     { title: "组合案例", items: [entry("form"), entry("table"), entry("dashboard"), entry("studio")] },
+    { title: "应用工作台", items: cases.map(c => entry(c.id)) },
   ] },
 ];
 const routes = channels.flatMap(channel => channel.groups.flatMap(group =>
