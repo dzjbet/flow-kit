@@ -114,6 +114,23 @@ test("reversing the separator and losing focus restores the accepted width", asy
   await expect.poll(async () => (await bar.boundingBox())!.x + 9).toBeCloseTo(x + width / 2, 0);
 });
 
+test("floating window cancels resizing and preserves size when minimized", async ({ page }) => {
+  await page.goto("/#panel");
+  const handle = page.getByRole("slider", { name: "迷你播放器宽度" });
+  await handle.press("ArrowRight");
+  await handle.hover();
+  await page.mouse.down();
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + 95, box.y);
+  await expect(handle).not.toHaveAttribute("aria-valuenow", "250");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.getByRole("button", { name: "最小化迷你播放器" }).click();
+  await expect(page.locator(".fk-floating [inert]")).toHaveCSS("height", "0px");
+  await page.getByRole("button", { name: "还原迷你播放器" }).click();
+  await expect(handle).toHaveAttribute("aria-valuenow", "250");
+});
+
 test("floating panel docks and cancels to its last edge", async ({ page }) => {
   await page.goto("/#panel");
   const button = page.getByRole("button", { name: "移动迷你播放器" });

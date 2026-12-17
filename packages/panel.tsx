@@ -1,12 +1,19 @@
 "use client";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { usePreview } from "./preview.js";
 import { motion, animate, useMotionValue, useTransform } from "motion/react";
 import { useFlow } from "./provider.js";
 
 /** Dock within a positioned parent. Its content box is the travel area. */
-export function FloatingPanel({ title, children }: { title: string; children: ReactNode }) {
+export function FloatingPanel({ title, children, resizable = false }: {
+  title: string; children: ReactNode; resizable?: boolean;
+}) {
   const { transition, reduced } = useFlow();
   const panel = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(240);
+  const [mini, minimize] = useState(false);
+  const { preview, start, events } = usePreview<number>(`${width}:${mini}:${resizable}`, setWidth);
+  const size = preview ?? width;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const bounds = useRef({ width: 0, height: 0 });
@@ -43,10 +50,12 @@ export function FloatingPanel({ title, children }: { title: string; children: Re
       window.removeEventListener("blur", resize);
     };
   }, [x, y]);
-  return <motion.div className="fk-floating" ref={panel} style={{ x: left, y: top }}>
+  return <motion.div className="fk-floating" ref={panel} style={{ x: left, y: top,
+    width: resizable ? size : undefined }}>
     <button type="button" aria-label={`移动${title}`}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0 || preview !== null) return;
+        e.currentTarget.focus({ preventScroll: true });
         e.currentTarget.setPointerCapture(e.pointerId);
         x.jump(left.get());
         y.jump(top.get());
@@ -80,6 +89,32 @@ export function FloatingPanel({ title, children }: { title: string; children: Re
       }}>
       <span aria-hidden>⠿</span> {title}
     </button>
-    {children}
+    {resizable ? <>
+      <button type="button" className="fk-mini" aria-expanded={!mini}
+        aria-label={`${mini ? "还原" : "最小化"}${title}`} onClick={() => minimize(!mini)}>{mini ? "□" : "−"}</button>
+      <motion.div initial={false} inert={mini} style={{ overflow: "hidden" }}
+        animate={{ height: mini ? 0 : "auto", opacity: mini ? 0 : 1 }} transition={transition}>
+        {children}
+      </motion.div>
+      <div role="slider" tabIndex={0} aria-label={`${title}宽度`} aria-valuenow={size}
+        aria-valuemin={180} aria-valuemax={560} className="fk-window-size"
+        {...events} onPointerDown={e => {
+          if (grab.current) return;
+          const origin = e.clientX;
+          const direction = dock.current.right ? -1 : 1;
+          const initial = panel.current!.offsetWidth;
+          const limit = panel.current!.parentElement!.clientWidth;
+          start(e, p => p.clientX === origin ? width :
+            Math.max(180, Math.min(560, limit, Math.round(initial + direction * (p.clientX - origin)))));
+        }} onKeyDown={e => {
+          if (preview !== null) return;
+          if (e.key === "ArrowLeft" || e.key === "ArrowDown") setWidth(Math.max(180, width - 10));
+          else if (e.key === "ArrowRight" || e.key === "ArrowUp") setWidth(Math.min(560, width + 10));
+          else if (e.key === "Home") setWidth(180);
+          else if (e.key === "End") setWidth(560);
+          else return;
+          e.preventDefault();
+        }} />
+    </> : children}
   </motion.div>;
 }

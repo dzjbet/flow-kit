@@ -316,6 +316,20 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   text-align: left; touch-action: none; cursor: grab; user-select: none;
 }
 .fk-floating > button:first-child:active { cursor: grabbing }
+.fk-floating:has(.fk-mini) > button:first-child { padding-right: 32px }
+.fk-mini {
+  position: absolute; right: 8px; top: 7px; width: 28px; height: 28px;
+  border: none; border-radius: 50%; background: var(--fk-sheen), var(--flow-soft);
+  color: inherit; box-shadow: var(--fk-raised); cursor: pointer;
+}
+.fk-mini:active { box-shadow: var(--fk-recessed) }
+.fk-window-size {
+  position: absolute; bottom: 0; left: 35%; width: 30%; height: 16px;
+  display: grid; place-items: center; touch-action: none; cursor: ew-resize;
+}
+.fk-window-size::after { content: ""; width: 30px; height: 4px; border-radius: 4px;
+  background: var(--flow-border, #ccc); box-shadow: var(--fk-raised) }
+.fk-window-size:active::after { background: var(--flow-accent, #6850ed) }
 .fk-tree { position: relative; isolation: isolate }
 .fk-tree-stem, .fk-tree-twig {
   position: absolute; pointer-events: none; background: color-mix(in srgb, var(--flow-accent, #6850ed) 30%, transparent);

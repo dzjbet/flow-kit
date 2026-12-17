@@ -56,7 +56,7 @@ function Studio() {
 
 function MiniPlayer() {
   return <div style={{ position: "relative", height: 316, width: "100%" }}>
-    <FloatingPanel title="迷你播放器">
+    <FloatingPanel resizable title="迷你播放器">
       <div className="playlist-heading">
         <div className="cover art-2"><i /><b /></div>
         <div className="track"><strong>Soft Focus</strong><small>June Park</small></div>
@@ -111,9 +111,9 @@ export const advanced = [
   {
     id: "panel", name: "磁吸浮动面板", api: "FloatingPanel", icon: Move, example: MiniPlayer,
     detail: "拖动迷你播放器，松手后沿移动方向吸附到左右边缘。",
-    hint: "抓住标题拖动或轻甩 · 方向键停靠 · Esc 取消",
+    hint: "拖标题停靠 · 横拖底柄调宽 · 右上角收起 · Esc 取消拖动",
     code: `return <div style={{position: "relative", height: 320}}>
-    <FloatingPanel title="迷你播放器">Soft Focus · June Park</FloatingPanel>
+    <FloatingPanel resizable title="迷你播放器">Soft Focus · June Park</FloatingPanel>
   </div>;`,
   },
   {
