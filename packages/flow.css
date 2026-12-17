@@ -410,11 +410,12 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-branch .fk-branch-toggle {
   width: 28px; cursor: pointer; touch-action: auto; color: var(--flow-accent, #6850ed);
-  border-radius: 8px; transition: background-color .12s, transform .12s;
+  border-radius: 8px;
 }
 .fk-branch-toggle span { display: inline-block }
 .fk-branch-toggle:enabled:hover { background: var(--flow-soft, #f1efff) }
 @media (prefers-reduced-motion: no-preference) {
+  .fk-branch .fk-branch-toggle { transition: background-color .12s, transform .12s }
   .fk-branch-toggle:enabled:active { transform: scale(.88) }
 }
 .fk-branch button {
@@ -773,6 +774,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-context-trigger {
   font: inherit; color: inherit; border: none; padding: 0; background: transparent; cursor: pointer;
+}
+.fk-context-trigger:enabled:active { box-shadow: var(--fk-recessed) }
+@media (prefers-reduced-motion: no-preference) {
+  .fk-context-trigger { transition: box-shadow .14s }
+  .fk-context-trigger:enabled:active { transition-duration: 65ms }
 }
 .fk-context {
   min-width: min(185px, 100vw - 16px); width: max-content; padding: 6px; border-radius: 16px;

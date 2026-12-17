@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
 import { motion } from "motion/react";
+import { version } from "../package.json";
 import {
   ArrowUpRight,
   Check,
@@ -600,7 +601,7 @@ export default function Demo() {
 }
 
 const install = `npm install motion
-npm install /path/to/flow-kit/flow-kit-react-0.10.0.tgz`;
+npm install /path/to/flow-kit/flow-kit-react-${version}.tgz`;
 function Docs({ page, config }: { page: number; config: FlowConfig }) {
   return (
     <article className="docs">
@@ -697,7 +698,7 @@ function App() {
       <header className="top">
         <div className="brand">
           <img src={mark} alt="" />
-          FlowKit<small>v0.10</small>
+          FlowKit<small>v{version}</small>
         </div>
         <nav aria-label="频道">
           <FlowIndicator className="channel-light" value={active} vertical={false} variant="stretch" />

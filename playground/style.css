@@ -554,14 +554,6 @@ h1 code {
   color: var(--muted);
   font-weight: 450;
 }
-.playlist .fk-item {
-  box-shadow:
-    0 6px 14px -7px #29205022,
-    0 2px 4px #29205006;
-}
-.playlist .fk-held .fk-item {
-  box-shadow: 0 14px 32px #39269a32;
-}
 .album-demo { display: flex; align-items: center; padding: 16px }
 .album-demo .fk-dialog-trigger { margin-left: auto; padding: 10px 14px }
 .album-demo .fk-dialog .cover { width: min(215px, 100%); margin: auto; border-radius: 16px }
