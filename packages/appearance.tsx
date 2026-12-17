@@ -2,10 +2,35 @@
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { FlowButton, FlowSelector } from "./index.js";
 import { useFlowAppearance, useFlowSettings } from "./provider.js";
-import { palettes, type FlowTheme, type Palette } from "./theme.js";
+import { materials, palettes, type FlowTheme, type Palette } from "./theme.js";
+import { FlowPopover } from "./popover.js";
 import { changeTheme } from "./reveal.js";
 
 const effects = ["reveal", "fade", "instant"] as const;
+
+export function FlowMaterialPicker({ inline = false }: {
+  /** Render the choices inside an existing panel. */
+  inline?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const { value: { material }, update } = useFlowAppearance();
+  const en = useFlowSettings().locale === "en-US";
+  const active = materials.findIndex(([id]) => id === material);
+  const label = en ? "Choose material" : "选择材质";
+  const list = <FlowSelector label={en ? "Material" : "控件材质"} vertical value={active}
+    onChange={i => update({ material: materials[i][0] })}
+    items={materials.map(([id, name, english]) => <span key={id} className="fk-material-option">
+      <i className="fk-sample" data-flow-material={id} />
+      {en ? english : name}{!en && <small>{english}</small>}
+      {id === material && <b aria-hidden>✓</b>}
+    </span>)} />;
+  return <div className="fk-materials">
+    {inline ? list : <FlowPopover label={label} open={open} onChange={setOpen}
+      trigger={<span title={materials[active][en ? 2 : 1]}><i className="fk-sample" data-flow-material={material} />{en ? "Material" : "材质"}</span>}>
+      <strong>{label}</strong>{list}
+    </FlowPopover>}
+  </div>;
+}
 
 function useThemeControl() {
   const { value: { theme, effect }, update } = useFlowAppearance();

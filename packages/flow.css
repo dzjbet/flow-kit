@@ -819,6 +819,20 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   width: 288px; padding: 18px; border: 1px solid var(--fk-edge); border-radius: 18px;
   background: var(--fk-paper); color: inherit; outline-offset: -3px;
 }
+.fk-materials .fk-sample {
+  display: block; width: 32px; height: 24px; border-radius: 8px;
+  background: var(--fk-sheen), color-mix(in srgb, var(--flow-accent, #6850ed) var(--fk-opacity), transparent);
+  box-shadow: var(--fk-raised);
+}
+.fk-materials .fk-dialog-trigger span { display: flex; align-items: center; gap: 7px }
+.fk-materials .fk-dialog-trigger .fk-sample { width: 18px; height: 18px; border-radius: 50% }
+.fk-materials .fk-panel { width: 260px; padding: 12px }
+.fk-materials strong { display: block; padding: 4px 10px; font-size: 14px }
+.fk-materials .fk-selector.fk-vertical { background: none; font-size: 14px; margin-top: 6px }
+.fk-materials .fk-selector.fk-vertical button { min-height: 46px; padding: 0 10px }
+.fk-material-option { display: flex; align-items: center; gap: 9px; width: 100% }
+.fk-material-option small { color: var(--flow-muted, inherit); font-weight: 400 }
+.fk-material-option b { margin-left: auto }
 .fk-theme-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
 .fk-theme-picker > label { display: flex; align-items: center; justify-content: space-between }
 .fk-theme-picker > label input { background: none; border: 0; cursor: pointer }

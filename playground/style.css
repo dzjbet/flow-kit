@@ -153,25 +153,9 @@ h1 code {
   border-radius: 3px 3px 0 0;
 }
 .component-search { margin-left: auto }
-.materials .sample {
-  display: block;
-  width: 32px;
-  height: 24px;
-  border-radius: 8px;
-  background: var(--fk-sheen), color-mix(in srgb, var(--accent) var(--fk-opacity), transparent);
-  box-shadow: var(--fk-raised);
-}
-.top .materials .fk-dialog-trigger span {
+.top .fk-materials .fk-dialog-trigger span {
   display: flex; gap: 7px; width: auto; padding: 0 8px; align-items: center; white-space: nowrap; font-size: 13px;
 }
-.materials .fk-dialog-trigger .sample { width: 18px; height: 18px; border-radius: 50% }
-.materials .fk-panel { width: 260px; padding: 12px }
-.materials strong { display: block; padding: 4px 10px; font-size: 14px }
-.top .materials .fk-selector { background: none; font-size: 14px; margin-top: 6px }
-.top .materials .fk-selector button { min-height: 46px; padding: 0 10px }
-.material-option { display: flex; align-items: center; gap: 9px; width: 100% }
-.material-option small { color: var(--muted); font-weight: 400 }
-.material-option svg { margin-left: auto }
 .top .fk-dialog-trigger { padding: 0; background: none; box-shadow: none }
 .top .fk-dialog-trigger span { display: grid; place-items: center; width: 34px; height: 34px }
 .top .fk-dialog-trigger svg { width: 19px }
@@ -990,7 +974,7 @@ pre {
 }
 @media (min-width: 741px) and (max-width: 800px), (max-width: 410px) {
   .top { column-gap: 5px }
-  .top .materials .fk-dialog-trigger span { padding: 0 3px }
+  .top .fk-materials .fk-dialog-trigger span { padding: 0 3px }
 }
 @media (max-width: 379px) {
   .brand img { display: none }

@@ -28,7 +28,7 @@ import {
   Waves,
 } from "lucide-react";
 import {
-  FlowProvider, FlowThemeToggle, FlowThemePicker,
+  FlowProvider, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker,
   useReducedMotion,
   FlowButton,
   FlowCommand,
@@ -135,21 +135,6 @@ const key = "flowkit.studio.v1";
 function validConfig(config: FlowConfig | null | undefined): config is FlowConfig {
   return !!config && controls.every(([k, , min, max]) =>
     Number.isFinite(config[k]) && config[k] >= min && config[k] <= max);
-}
-function MaterialPicker({ value, change }: { value: FlowMaterial; change: (next: FlowMaterial) => void }) {
-  const [open, setOpen] = useState(false);
-  const active = materials.findIndex(([id]) => id === value);
-  return <div className="materials">
-    <FlowPopover label="选择材质" open={open} onChange={setOpen}
-      trigger={<span title={`材质：${materials[active][1]}`}><i className="sample" />材质</span>}>
-      <strong>选择材质</strong>
-      <FlowSelector label="控件材质" vertical value={active} onChange={i => change(materials[i][0])}
-        items={materials.map(([id, label, name]) => <span key={id} className="material-option">
-          <i className="sample" data-flow-material={id} />
-          {label}<small>{name}</small>{id === value && <Check aria-hidden />}
-        </span>)} />
-    </FlowPopover>
-  </div>;
 }
 
 const shared = new URLSearchParams(location.search).get("flow");
@@ -739,7 +724,7 @@ function App() {
           ))}
         </nav>
         <ComponentSearch shortcut={page !== "command"} />
-        <MaterialPicker value={material} change={material => set(prev => ({ ...prev, material }))} />
+        <FlowMaterialPicker />
         <Tuner config={config} theme={theme} material={material} effect={effect} change={config => set(prev => ({ ...prev, config }))}
           api={doc >= 0 ? "" : demoProfiles[route.demo.api] ?? route.demo.api} />
         <div className="appearance">
