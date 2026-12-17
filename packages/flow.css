@@ -731,7 +731,16 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border-width: 0 1.5px 1.5px 0;
 }
 .fk-select [role=listbox] { overflow: hidden }
-.fk-select[data-floating=true] { position: relative }
+.fk-select { position: relative }
+.fk-select-query {
+  box-sizing: border-box; width: 100%; min-height: 42px; padding: 0 14px;
+  font: inherit; color: inherit; background: var(--fk-paper); border: 1px solid var(--fk-edge);
+  border-radius: 12px; box-shadow: var(--fk-recessed);
+}
+.fk-select-query:focus-visible { outline: 2px solid var(--fk-color) }
+.fk-select-clear { position: absolute; top: 4px; right: 4px }
+.fk-select:has(.fk-select-clear) > [role=combobox] { padding-right: 46px }
+.fk-option-group { display: block; padding: 6px 14px; opacity: .8 }
 .fk-select[data-floating=true] > .fk-select-scroll {
   position: absolute;
   inset: calc(100% + 7px) 0 auto;

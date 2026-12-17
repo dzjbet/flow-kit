@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { integrations } from "./integrations";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { spring } from "motion";
@@ -464,9 +465,15 @@ function Laboratory({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+  const [integrationId, integrate] = useState("");
+  const [enabled, configure] = useState(true);
+  const preset = integrations[id];
+  const integration = integrationId === id ? preset : undefined;
   const Example = demo.example;
-  const composite = "component" in demo ? demo.component : undefined;
-  const body = typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code;
+  const composite = integration?.source.replace('"../../packages"', '"@flowkit-ui/react"') ??
+    ("component" in demo ? demo.component : undefined);
+  const body = integration ? `return <Integration enabled={${enabled}} />;` :
+    typeof demo.code === "function" ? demo.code(enhanced, indicator, variant) : demo.code;
   const imports = new Set([demo.api, ...Array.from(body.matchAll(/<(Flow[A-Z]\w*)\b/g), match => match[1])]);
   const source = `"use client";
 import { FlowProvider, themeStyle${composite ? "" : `, ${[...imports].join(", ")}`} } from "@flowkit-ui/react";
@@ -522,7 +529,7 @@ export default function Demo() {
             {item.name}
             <code>{demo.api}</code>
           </h1>
-          <p>{demo.detail}</p>
+          <p>{integration?.api ?? demo.detail}</p>
           <div className="demo-controls">
           {item.modes.length > 1 && <FlowSelector label="组件用法"
             items={[item.primary, item.modes[1].name]} value={item.modes.indexOf(demo)}
@@ -534,7 +541,11 @@ export default function Demo() {
                 try { localStorage.setItem("flowkit.indicator", styles[i]); } catch { /* session only */ }
               }} />
           }
-          {choices &&
+          {preset && <FlowSelector label="接入方式" items={["基础", "进阶组合"]} value={integration ? 1 : 0}
+            onChange={i => { integrate(i ? id : ""); configure(true); }} />}
+          {integration && <FlowSelector label={integration.parameter} items={[`${integration.parameter}关`, `${integration.parameter}开`]}
+            value={Number(enabled)} onChange={i => configure(!!i)} />}
+          {!integration && choices &&
             <FlowSelector label="交互对比" items={choices} value={variant}
               onChange={index => setVariants({ ...variants, [id]: index })} />
           }
@@ -575,7 +586,8 @@ export default function Demo() {
               <motion.div ref={canvas} className="canvas" data-example={id} style={{ width: immersive ? previewWidths[widthIndex].width : undefined }}
                 layout={reduced ? false : "position"} layoutDependency={immersive}
                 transition={{ type: "spring", ...componentPhysics(config, "FlowDialog") }}>
-                <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />
+                {integration ? <integration.Example key={id + version} enabled={enabled} /> :
+                  <Example key={id + version} enhanced={enhanced} variant={variant} indicator={indicator} visible={view === "preview"} />}
               </motion.div>
             </div>
             {view === "comparison" ? <Comparison key={id} api={profile} config={config} /> : code ? (
@@ -585,7 +597,7 @@ export default function Demo() {
             ) : (
               <footer>
                 <MousePointer2 />
-                {demo.hint}
+                {integration ? "切换参数后，代码页同步生成当前组合。" : demo.hint}
               </footer>
             )}
           </section>
