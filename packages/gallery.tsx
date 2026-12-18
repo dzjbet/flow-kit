@@ -1,19 +1,20 @@
 "use client";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 /** A short two-column collection. Keep the source slot and button during expansion. */
 export function FlowGallery<T extends { id: string; title: string }>({
-  items, value, onChange, artwork, detail,
+  items, value, onChange, artwork, detail, size,
 }: {
+  size?: FlowSize;
   items: readonly T[];
   value: string | null;
   onChange: (id: string | null) => void;
   artwork: (item: T) => ReactNode;
   detail: (item: T) => ReactNode;
 }) {
-  const { transition, reduced, en } = useFlow("FlowGallery");
+  const { transition, reduced, en, size: inherited } = useFlow("FlowGallery");
   const active = items.find(item => item.id === value);
   const root = useRef<HTMLDivElement>(null);
   const last = useRef(active?.id);
@@ -25,7 +26,7 @@ export function FlowGallery<T extends { id: string; title: string }>({
     const index = items.findIndex(item => item.id === target);
     root.current?.children[index]?.querySelector("button")?.focus({ preventScroll: true });
   }, [active, items]);
-  return <div className="fk-gallery" ref={root} onKeyDown={e => {
+  return <div className="fk-gallery" data-flow-size={size ?? inherited} ref={root} onKeyDown={e => {
     if (active && e.key === "Escape" && !e.defaultPrevented) {
       e.stopPropagation();
       onChange(null);

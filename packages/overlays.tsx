@@ -157,6 +157,7 @@ export function FlowDialog({ trigger, label, title, size, triggerSize, open, onC
 
 type Snap = 0 | 1 | 2;
 type SheetProps = {
+  size?: FlowSize;
   label: string;
   footer?: ReactNode;
   dismissible?: boolean;
@@ -200,12 +201,12 @@ export function BottomSheet({ background, ...props }: SheetProps & (DefaultStops
   </>;
 }
 
-function SheetPanel({ label, snap, onChange, children, footer, dismissible = true, depth, height, progress,
+function SheetPanel({ label, snap, onChange, children, footer, dismissible = true, depth, height, progress, size,
   maxHeight: limit = 620, halfRatio = .5, snapPoints }: SheetProps & {
     height: MotionValue<number>; progress: MotionValue<number>; snap: number; onChange: (snap: number) => void;
     halfRatio?: number; snapPoints?: readonly number[];
   }) {
-  const { transition, reduced, en } = useFlow("BottomSheet");
+  const { transition, reduced, en, size: inherited } = useFlow("BottomSheet");
   const present = useIsPresent();
   const grab = useRef<Swipe & { id: number; height: number } | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -316,7 +317,7 @@ function SheetPanel({ label, snap, onChange, children, footer, dismissible = tru
     <ModalFrame label={label} dismiss={dismissible ? () => onChange(0) : undefined}>
       {tactile && <motion.div className="fk-shade" aria-hidden
         style={{ opacity: shade }} exit={{ opacity: 0 }} transition={transition} />}
-      <motion.section className="fk-sheet" style={{ height,
+      <motion.section className="fk-sheet" data-flow-size={size ?? inherited} style={{ height,
         borderTopLeftRadius: spatial ? radius : 24, borderTopRightRadius: spatial ? radius : 24 }}
         exit={spatial ? { opacity: 0 } : { y: "100%" }} transition={transition}>
         <div className="fk-sheet-title">

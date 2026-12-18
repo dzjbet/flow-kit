@@ -41,7 +41,7 @@ export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, o
   function reset() {
     if (items.length) reveal(Math.max(0, items.findIndex(item => itemKey(item) === value)));
   }
-  return <FlowScrollbar><div ref={root} className="fk-virtual" data-flow-size={controlSize} role="listbox" aria-label={label} tabIndex={0}
+  return <FlowScrollbar size={controlSize}><div ref={root} className="fk-virtual" data-flow-size={controlSize} role="listbox" aria-label={label} tabIndex={0}
     aria-activedescendant={active === null ? undefined : `${id}-${active}`} style={{ height: rows * pitch }}
     onScroll={e => scroll(Math.floor(e.currentTarget.scrollTop / pitch))}
     onFocus={e => { if (e.currentTarget.matches(":focus-visible")) reset(); }}

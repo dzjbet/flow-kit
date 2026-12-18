@@ -9,11 +9,11 @@ import { useFlow } from "./provider.js";
 
 export function FlowTransfer({ label, options, value, onChange, disabled, size }: Choices) {
   const group = useId();
-  const { transition, reduced, en } = useFlow("FlowSelector");
+  const { transition, reduced, en, size: inherited } = useFlow("FlowSelector");
   const [checked, mark] = useState<string[]>([]);
   const selected = new Set(value);
   const pending = new Set(checked);
-  return <div className="fk-transfer" role="group" aria-label={label}
+  return <div className="fk-transfer" data-flow-size={size ?? inherited} role="group" aria-label={label}
     onKeyDown={e => {
       if (checked.length && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); mark([]); }
     }}>

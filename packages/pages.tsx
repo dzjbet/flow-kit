@@ -1,10 +1,11 @@
 "use client";
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 /** Two mounted views preserve scroll, focus targets and unfinished fields. */
-export function FlowPages({ title, artwork, summary, children, open, onChange }: {
+export function FlowPages({ title, artwork, summary, children, open, onChange, size }: {
+  size?: FlowSize;
   title: string;
   artwork: ReactNode;
   summary: ReactNode;
@@ -12,7 +13,7 @@ export function FlowPages({ title, artwork, summary, children, open, onChange }:
   open: boolean;
   onChange: (open: boolean) => void;
 }) {
-  const { reduced, transition, en } = useFlow();
+  const { reduced, transition, en, size: inherited } = useFlow();
   const previousBox = useRef<DOMRect | null>(null);
   const launch = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
@@ -46,7 +47,7 @@ export function FlowPages({ title, artwork, summary, children, open, onChange }:
       {artwork}
     </span>
   );
-  return <div className="fk-pages" onKeyDown={e => {
+  return <div className="fk-pages" data-flow-size={size ?? inherited} onKeyDown={e => {
     if (open && e.key === "Escape" && !e.defaultPrevented) {
       e.stopPropagation();
       onChange(false);

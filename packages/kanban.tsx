@@ -2,13 +2,15 @@
 import { useLayoutEffect, useMemo, type KeyboardEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { usePreview } from "./preview.js";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 
 export type FlowLane = { id: string; label: string; cards: string[] };
 type Slot = { col: number; row: number };
 type Drop = { id: string; to: Slot | null };
-const pitch = 58;
-const header = 40;
+const geometry = {
+  mini: { pitch: 40, header: 28 }, small: { pitch: 48, header: 32 },
+  medium: { pitch: 58, header: 40 }, large: { pitch: 68, header: 48 },
+};
 function positions(lanes: readonly FlowLane[]) {
   const slots = new Map<string, Slot>();
   lanes.forEach((lane, col) => lane.cards.forEach((id, row) => slots.set(id, { col, row })));
@@ -16,12 +18,16 @@ function positions(lanes: readonly FlowLane[]) {
 }
 
 /** Fixed rows, stable card nodes even when a column changes. */
-export function FlowKanban({ lanes, label, onChange, renderCard }: {
+export function FlowKanban({ lanes, label, onChange, renderCard, size }: {
+  size?: FlowSize;
   lanes: readonly FlowLane[]; label: string; onChange: (next: FlowLane[]) => void;
   renderCard: (id: string) => ReactNode;
 }) {
+  const inherited = useFlowSettings().size;
+  const controlSize = size ?? inherited;
+  const { header, pitch } = geometry[controlSize];
   const slots = useMemo(() => positions(lanes), [lanes]);
-  const source = useMemo(() => JSON.stringify(lanes), [lanes]);
+  const source = useMemo(() => JSON.stringify([controlSize, lanes]), [lanes, controlSize]);
   function move(id: string, to: Slot) {
     const from = slots.get(id)!;
     const next = lanes.map(lane => ({ ...lane, cards: lane.cards.slice() }));
@@ -40,12 +46,12 @@ export function FlowKanban({ lanes, label, onChange, renderCard }: {
     ? positions(move(preview.id, preview.to)) : slots;
   const width = 100 / lanes.length;
   const height = header + pitch * (1 + Math.max(0, ...lanes.map(lane => lane.cards.length)));
-  return <div role="group" aria-label={label} className="fk-board" style={{ height }}>
+  return <div role="group" aria-label={label} className="fk-board" data-flow-size={controlSize} style={{ height }}>
     {lanes.map(lane => <div key={lane.id} className="fk-lane" style={{ width: `${width}%` }}>{lane.label}</div>)}
     {/* Reordering DOM nodes during a drag can release pointer capture. */}
     {Array.from(slots, ([id, from]) => {
       return <Card key={`card:${id}`} id={id} lanes={lanes} from={from} slot={layout.get(id)!}
-        drag={drag} onKeyDown={e => {
+        size={controlSize} drag={drag} onKeyDown={e => {
           if (preview) return;
           let { col, row } = from;
           if (e.key === "ArrowLeft") col--;
@@ -60,12 +66,14 @@ export function FlowKanban({ lanes, label, onChange, renderCard }: {
   </div>;
 }
 
-function Card({ id, lanes, from, slot, drag, onKeyDown, children }: {
+function Card({ id, lanes, from, slot, drag, onKeyDown, children, size }: {
+  size: FlowSize;
   id: string; lanes: readonly FlowLane[]; from: Slot; slot: Slot;
   drag: ReturnType<typeof usePreview<Drop>>;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void; children: ReactNode;
 }) {
   const { reduced, transition, en } = useFlow("FlowKanban");
+  const { header, pitch } = geometry[size];
   const x = useMotionValue(0), y = useMotionValue(0);
   const held = drag.preview?.id === id;
   const width = 100 / lanes.length;
@@ -79,7 +87,7 @@ function Card({ id, lanes, from, slot, drag, onKeyDown, children }: {
   return <motion.button type="button" initial={false} onKeyDown={onKeyDown}
     aria-description={en ? `${lanes[from.col].label}, item ${from.row + 1}. Arrow keys move, Escape cancels dragging.` :
       `${lanes[from.col].label}，第 ${from.row + 1} 项。方向键移动，Esc 取消拖动`}
-    style={{ width: `calc(${width}% - 8px)`, zIndex: held ? 2 : 1, x, y }}
+    style={{ width: `calc(${width}% - 8px)`, height: pitch - 8, zIndex: held ? 2 : 1, x, y }}
     data-held={held} animate={{
       left: `${(held ? from.col : slot.col) * width}%`, top: header + (held ? from.row : slot.row) * pitch,
       scale: held && !reduced ? 1.035 : 1,

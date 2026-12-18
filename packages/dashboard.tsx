@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { moveItem } from "./motion.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type Widget = { id: string; title: string; wide?: boolean };
 type Drag = {
@@ -17,17 +17,19 @@ type Drag = {
 };
 
 /** Short, two-column dashboards. The host owns the draft and any persistence. */
-export function FlowDashboard<T extends Widget>({ items, editing, onChange, render }: {
+export function FlowDashboard<T extends Widget>({ items, editing, onChange, render, size }: {
+  size?: FlowSize;
   items: readonly T[];
   editing: boolean;
   onChange: (items: T[]) => void;
   render: (item: T) => ReactNode;
 }) {
-  const { reduced, transition, en } = useFlow("FlowDashboard");
+  const { reduced, transition, en, size: inherited } = useFlow("FlowDashboard");
+  const controlSize = size ?? inherited;
   const root = useRef<HTMLDivElement>(null);
   const [gesture, setDrag] = useState<Drag | null>(null);
   const drag = editing && gesture?.source === items ? gesture : null;
-  useEffect(() => setDrag(null), [items, editing]);
+  useLayoutEffect(() => setDrag(null), [items, editing, controlSize]);
   useLayoutEffect(() => {
     if (!drag) return;
     // A wide tile can create another row and shift a centered grid under the pointer.
@@ -63,7 +65,7 @@ export function FlowDashboard<T extends Widget>({ items, editing, onChange, rend
   function commit(from: number, to: number) {
     if (from !== to && to >= 0 && to < items.length) onChange(moveItem(items, from, to));
   }
-  return <div ref={root} className="fk-dashboard" role="list">
+  return <div ref={root} className="fk-dashboard" data-flow-size={controlSize} role="list">
     {drag && <motion.div aria-hidden className="fk-widget-slot" data-wide={items[drag.from].wide}
       layout={!reduced} transition={transition}
       style={{ order: drag.to, minHeight: drag.boxes[drag.from].height }} />}

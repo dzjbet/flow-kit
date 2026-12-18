@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type TreeItem = { id: string; label: string; children?: TreeItem[] };
 type Entry = { item: TreeItem; depth: number; parent: TreeItem | null; index: number; span: number };
 type Target = { parent: TreeItem | null; index: number };
-const pitch = 50;
+const pitches = { mini: 32, small: 40, medium: 50, large: 60 };
 
 function flatten(items: TreeItem[], collapsed: Set<string>) {
   const rows: Entry[] = [];
@@ -30,13 +30,16 @@ function Branch(props: ComponentProps<typeof motion.div>) {
   return <motion.div {...props} inert={!present} aria-hidden={!present} />;
 }
 
-export function SortableTree({ items, onChange, collapse, magnetic = false }: {
+export function SortableTree({ items, onChange, collapse, magnetic = false, size }: {
+  size?: FlowSize;
   items: TreeItem[];
   onChange: (next: TreeItem[]) => void;
   collapse?: { ids: readonly string[]; onChange: (ids: string[]) => void };
   magnetic?: boolean;
 }) {
-  const { transition, reduced, en } = useFlow("SortableTree");
+  const { transition, reduced, en, size: inherited } = useFlow("SortableTree");
+  const controlSize = size ?? inherited;
+  const pitch = pitches[controlSize];
   const rootLabel = en ? "Root" : "根目录";
   const root = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapse?.ids), [collapse?.ids]);
@@ -69,7 +72,8 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
     if (!opened?.size) return;
     const top = root.current!.getBoundingClientRect().top + source * pitch;
     setDrag(g => g ? { ...g, shift: g.top - top } : null);
-  }, [opened, source]);
+  }, [opened, source, pitch]);
+  useLayoutEffect(() => setDrag(null), [pitch]);
   useEffect(() => {
     setDrag(null);
     const cancel = () => setDrag(null);
@@ -151,7 +155,7 @@ export function SortableTree({ items, onChange, collapse, magnetic = false }: {
   const destination = active?.destination;
   const level = destination?.parent ? rows.find(r => r.item === destination.parent)!.depth + 1 : 0;
   const tactile = magnetic && !reduced;
-  return <motion.div className="fk-tree" ref={root} role="list" initial={false}
+  return <motion.div className="fk-tree" data-flow-size={controlSize} ref={root} role="list" initial={false}
     animate={{ height: rows.length * pitch }} transition={active ? { duration: 0 } : transition}>
     <span role="status" className="fk-sr">{message}</span>
     {active?.destination && <motion.div className="fk-tree-line" initial={false} transition={tactile ? transition : { duration: 0 }}

@@ -2,18 +2,20 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePreview } from "./preview.js";
 import { motion, animate, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 /** Dock within a positioned parent. Its content box is the travel area. */
-export function FloatingPanel({ title, children, resizable = false }: {
+export function FloatingPanel({ title, children, resizable = false, size }: {
+  size?: FlowSize;
   title: string; children: ReactNode; resizable?: boolean;
 }) {
-  const { transition, reduced, en } = useFlow();
+  const { transition, reduced, en, size: inherited } = useFlow();
+  const controlSize = size ?? inherited;
   const panel = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(240);
   const [mini, minimize] = useState(false);
-  const { preview, start, events } = usePreview<number>(`${width}:${mini}:${resizable}`, setWidth);
-  const size = preview ?? width;
+  const { preview, start, events } = usePreview<number>(`${width}:${mini}:${resizable}:${controlSize}`, setWidth);
+  const panelWidth = preview ?? width;
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const bounds = useRef({ width: 0, height: 0 });
@@ -50,8 +52,8 @@ export function FloatingPanel({ title, children, resizable = false }: {
       window.removeEventListener("blur", resize);
     };
   }, [x, y]);
-  return <motion.div className="fk-floating" ref={panel} style={{ x: left, y: top,
-    width: resizable ? size : undefined }}>
+  return <motion.div className="fk-floating" data-flow-size={controlSize} ref={panel} style={{ x: left, y: top,
+    width: resizable ? panelWidth : undefined }}>
     <button type="button" aria-label={`${en ? "Move " : "移动"}${title}`}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0 || preview !== null) return;
@@ -96,7 +98,7 @@ export function FloatingPanel({ title, children, resizable = false }: {
         animate={{ height: mini ? 0 : "auto", opacity: mini ? 0 : 1 }} transition={transition}>
         {children}
       </motion.div>
-      <div role="slider" tabIndex={0} aria-label={`${title}${en ? " width" : "宽度"}`} aria-valuenow={size}
+      <div role="slider" tabIndex={0} aria-label={`${title}${en ? " width" : "宽度"}`} aria-valuenow={panelWidth}
         aria-valuemin={180} aria-valuemax={560} className="fk-window-size"
         {...events} onPointerDown={e => {
           if (grab.current) return;

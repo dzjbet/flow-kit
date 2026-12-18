@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 const shapes = {
   menu: [
@@ -17,14 +17,17 @@ const shapes = {
   ],
 };
 
+const pixels = { mini: 14, small: 18, medium: 24, large: 30 };
+
 /** Decorative icon; the parent control owns the accessible name and action. */
-export function FlowIconMorph({ kind, active, size = 24 }: {
+export function FlowIconMorph({ kind, active, size }: {
   kind: keyof typeof shapes;
   active: boolean;
-  size?: number;
+  size?: number | FlowSize;
 }) {
-  const { transition } = useFlow("FlowIconMorph");
-  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: size, height: size }}
+  const { transition, size: inherited } = useFlow("FlowIconMorph");
+  const length = typeof size === "number" ? size : pixels[size ?? inherited];
+  return <svg aria-hidden viewBox="0 0 24 24" style={{ width: length, height: length }}
     fill={kind === "play" ? "currentColor" : "none"}
     stroke={kind === "play" ? "none" : "currentColor"} strokeWidth={2}
     strokeLinecap="round" strokeLinejoin="round">

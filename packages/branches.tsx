@@ -46,7 +46,7 @@ export function FlowCascader({ label, options, value, onChange, size }: BranchPr
   return <FlowPopover triggerSize={size} label={label} trigger={`${label} · ${selected.map(n => n.label).join(" / ") || (en ? "Select" : "请选择")}`}
     open={parent !== null} onChange={open => { point(selected[0]?.id ?? ""); setParent(open ? "" : null); }}>
     {path.length > 0 && <FlowButton variant="ghost" size={size} onClick={back}>‹ {en ? "Back" : "返回"} {path.at(-1)?.label}</FlowButton>}
-    <FlowScrollbar><div ref={list} className="fk-choice-list" data-flow-size={size ?? inherited} onKeyDown={e => {
+    <FlowScrollbar size={size}><div ref={list} className="fk-choice-list" data-flow-size={size ?? inherited} onKeyDown={e => {
       preview(null);
       const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
       const i = buttons.indexOf(e.target as HTMLButtonElement);

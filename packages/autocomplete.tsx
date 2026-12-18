@@ -22,7 +22,7 @@ function Suggestions({ anchor, id, rows, index, point, choose, size }: {
   return <motion.div ref={panel} popover="manual" className="fk-popover fk-panel" inert={!present}
     initial={closed} animate={{ opacity: 1, scaleY: 1 }} exit={closed} transition={transition}
     onMouseDown={e => e.preventDefault()}>
-    <FlowScrollbar><div role="listbox" id={id} className="fk-choice-list" data-flow-size={size} onPointerLeave={() => point(null)}>
+    <FlowScrollbar size={size}><div role="listbox" id={id} className="fk-choice-list" data-flow-size={size} onPointerLeave={() => point(null)}>
       {index >= 0 && <motion.span aria-hidden initial={false} animate={{ y: `${index * 100}%` }} transition={transition} />}
       {rows.map((row, i) => <button key={row.id} type="button" tabIndex={-1} id={`${id}-${i}`}
         role="option" aria-selected={index === i} disabled={row.disabled}

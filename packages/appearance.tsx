@@ -37,19 +37,19 @@ export function FlowAppearance({ inline = false, trigger, triggerSize }: {
 }
 
 /** Edits the nearest appearance size, even inside a locally sized toolbar. */
-export function FlowSizePicker({ label }: { label?: string }) {
-  const { size, update } = useFlowAppearance();
+export function FlowSizePicker({ label, size }: { label?: string; size?: FlowSize }) {
+  const { size: selected, update } = useFlowAppearance();
   const en = useFlowSettings().locale === "en-US";
   const title = label ?? (en ? "Control size" : "控件尺寸");
   return <div className="fk-size-picker">
     <h3>{title}</h3>
-    <FlowSelector size="medium" label={title} indicator="stretch" value={sizes.indexOf(size)}
+    <FlowSelector size={size} label={title} indicator="stretch" value={sizes.indexOf(selected)}
       items={en ? ["Mini", "Small", "Medium", "Large"] : ["迷你", "小", "中", "大"]}
-      onChange={i => { if (size !== sizes[i]) update({ size: sizes[i] }); }} />
+      onChange={i => { if (selected !== sizes[i]) update({ size: sizes[i] }); }} />
   </div>;
 }
 
-export function FlowMotionPicker({ label }: { label?: string }) {
+export function FlowMotionPicker({ label, size }: { label?: string; size?: FlowSize }) {
   const { value: { config }, update } = useFlowAppearance();
   const en = useFlowSettings().locale === "en-US";
   const active = modes.findIndex(id => presets[id].stiffness === config.stiffness &&
@@ -58,7 +58,7 @@ export function FlowMotionPicker({ label }: { label?: string }) {
   const names = en ? ["Calm", "Smooth", "Springy"] : ["克制", "丝滑", "弹性"];
   return <div className="fk-motion-picker">
     <h3>{title}{active < 0 && <small>{en ? "Custom" : "自定义"}</small>}</h3>
-    <FlowSelector label={title} indicator="stretch" value={active}
+    <FlowSelector size={size} label={title} indicator="stretch" value={active}
       items={modes.map((id, i) => <span key={id}><b>{id}</b> {names[i]}</span>)}
       onChange={i => update({ config: { ...config, ...presets[modes[i]] } })} />
   </div>;
@@ -110,19 +110,21 @@ export function FlowThemeToggle({ children, size }: { children?: ReactNode; size
   </FlowButton>;
 }
 
-export function FlowThemePicker({ children }: {
+export function FlowThemePicker({ children, size }: {
+  size?: FlowSize;
   /** Extra settings before the palette reset button. */
   children?: ReactNode;
 }) {
   const { theme, effect, paint, update, en } = useThemeControl();
+  const inherited = useFlowSettings().size;
   const current = palettes[theme.palette];
   const effectLabel = en ? "Transition" : "换肤动效";
-  return <div className="fk-theme-picker">
+  return <div className="fk-theme-picker" data-flow-size={size ?? inherited}>
     <strong>{en ? "Color theme" : "色彩主题"}</strong>
     <div className="fk-swatches">
       {(Object.keys(palettes) as Palette[]).map(key => {
         const [name, light, night] = palettes[key];
-        return <FlowButton variant="ghost" size="small" key={key} aria-pressed={theme.palette === key && !theme.accent}
+        return <FlowButton variant="ghost" size={size} key={key} aria-pressed={theme.palette === key && !theme.accent}
           onClick={e => paint({ palette: key, dark: key === "oled" || theme.dark }, e)}>
           <i style={{ background: theme.dark || key === "oled" ? night : light }} />
           {en ? (key === "oled" ? "OLED" : key[0].toUpperCase() + key.slice(1)) : name}
@@ -134,10 +136,10 @@ export function FlowThemePicker({ children }: {
         onChange={e => paint({ ...theme, accent: e.target.value })} />
     </label>
     <strong>{effectLabel}</strong>
-    <FlowSelector label={effectLabel} indicator="stretch" items={en ? ["Reveal", "Fade", "Instant"] : ["圆形扩散", "柔和渐变", "即时"]}
+    <FlowSelector size={size} label={effectLabel} indicator="stretch" items={en ? ["Reveal", "Fade", "Instant"] : ["圆形扩散", "柔和渐变", "即时"]}
       value={effects.indexOf(effect)} onChange={i => update({ effect: effects[i] })} />
     {children}
-    <FlowButton size="small" variant="secondary" className="fk-reset-theme"
+    <FlowButton size={size} variant="secondary" className="fk-reset-theme"
       onClick={e => paint({ palette: "aurora", dark: false }, e)}>{en ? "Reset colors" : "恢复默认配色"}</FlowButton>
   </div>;
 }

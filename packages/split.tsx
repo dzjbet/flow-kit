@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { usePreview } from "./preview.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 const handleWidth = 18;
 const snapRadius = 4;
@@ -13,14 +13,15 @@ function landing(percent: number) {
   return Math.max(20, Math.round(percent));
 }
 
-export function SplitPane({ first, second, value, onChange, label }: {
+export function SplitPane({ first, second, value, onChange, label, size }: {
+  size?: FlowSize;
   first: ReactNode;
   second: ReactNode;
   value: number;
   onChange: (percent: number) => void;
   label: string;
 }) {
-  const { transition, reduced, en } = useFlow("SplitPane");
+  const { transition, reduced, en, size: inherited } = useFlow("SplitPane");
   const collapse = en ? "Release to collapse" : "松手折叠";
   const root = useRef<HTMLDivElement>(null);
   const percent = useMotionValue(value);
@@ -41,7 +42,7 @@ export function SplitPane({ first, second, value, onChange, label }: {
     if (reduced) percent.jump(value);
     else animate(percent, value, transition);
   }, [dragging, value, reduced, transition, percent, strain]);
-  return <div className="fk-split" ref={root} data-dragging={dragging}>
+  return <div className="fk-split" data-flow-size={size ?? inherited} ref={root} data-dragging={dragging}>
     <motion.div inert={value === 0} style={{ width }}>{first}</motion.div>
     <motion.div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={label}
       style={{ flexBasis: handleWidth, "--fk-strain": strain } as import("react").CSSProperties}
