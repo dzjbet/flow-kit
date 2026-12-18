@@ -316,6 +316,9 @@ export function Quality() {
 - `FlowDatePicker`、`FlowDateRangePicker`、`FlowCalendar`、`FlowTimePicker`、`FlowTimeWheel`、`WheelPicker`、`FlowColorPicker` 支持 `size`。滚轮每行 28 / 34 / 42 / 50px，字号 12 / 14 / 16 / 18px。刻度值、时间精度和业务确认保持原契约。
 - `FlowButton` 的 mini 单行表面高 20px，点击区至少 24px。`FlowDialog` 未指定宽度时按所在 Provider 取 320 / 360 / 420 / 480px，受视口限制；显式 `size` 优先，`triggerSize` 只影响入口。
 - `FlowSkeleton`、`ToastStack`、`SortableList` 接受 `size?: FlowSize`，默认继承。自定义占位可使用 `--fk-control-height`。切换尺寸不重置加载或通知计时。排序行距 48 / 60 / 80 / 96px，显式 `pitch` 优先，行距变化取消拖动预览并保留阅读位置，不触发 `onChange`。
+- `SortableTree`、`FlowKanban`、`FlowDashboard` 默认继承，也支持 `size?: FlowSize`。树行高 32 / 40 / 50 / 60px，看板卡片高 32 / 40 / 50 / 60px，卡片间距 8px。拖动中换档会取消预览，保持宿主的顺序与分组。看板自定义内容须适配所选行高。
+- `FlowPages`、`FlowGallery`、`FloatingPanel`、`FlowTimeline`、`SplitPane`、`BottomSheet` 支持 `size?: FlowSize`，控制内置按钮、图形或间距。分栏比例、窗口宽度、时间值和抽屉停靠点保持独立。自定义子控件通过 Provider 或自身属性设置。`FlowIconMorph` 接受四档（14 / 18 / 24 / 30px）或明确的像素数。
+- `FlowThemePicker`、`FlowMotionPicker` 和 `FlowSizePicker` 的 `size?: FlowSize` 只控制编辑器自身显示，默认继承。`FlowSizePicker` 的选中项始终来自最近的外观设置。
 - `FlowVirtualList` 按 `size` 取 28 / 34 / 44 / 52px 行距，显式 `pitch` 优先。`FlowCard` 的标题和封面、`FlowIsland` 的触发器、`FlowImagePreview` 工具按钮、`FlowThemeToggle` 和 `FlowMaterialPicker` 可用 `size`。`FlowAppearance` 的弹出按钮用 `triggerSize`。
 - `FlowTooltip`、`FlowScrollbar` 和 `SwipeActions` 也接受 `size?: FlowSize`，默认跟随所在区域。气泡尺寸独立于触发器，纯图标触发器用 `FlowButton iconOnly`。横纵滚动条静止粗细为 2 / 3 / 4 / 6px，抓取区保持 14px。滑动操作展开宽度为 64 / 72 / 88 / 104px，换档不执行操作。
 - `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。

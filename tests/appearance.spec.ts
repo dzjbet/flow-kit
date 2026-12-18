@@ -103,6 +103,73 @@ test("skeleton, toast and dialog scale without losing undo or focus", async ({ p
   }
 });
 
+test("tree and board use the current pitch and discard drags on a size change", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const picker = page.getByRole("group", { name: "全局控件尺寸" });
+  for (const id of ["tree", "kanban"]) {
+    await page.goto(`/#${id}`);
+    const tree = id === "tree";
+    const rows = page.locator(tree ? ".fk-branch" : ".fk-board > button");
+    for (const [size, treePitch, boardPitch] of [
+      ["mini", 32, 40], ["small", 40, 48], ["medium", 50, 58], ["large", 60, 68],
+    ] as const) {
+      await picker.getByText(size).click();
+      const pitch = tree ? treePitch : boardPitch;
+      await expect(rows.first()).toHaveCSS("height", `${tree ? pitch : pitch - 8}px`);
+      await expect.poll(() => rows.evaluateAll(els =>
+        els[1].getBoundingClientRect().top - els[0].getBoundingClientRect().top)).toBeCloseTo(pitch, 0);
+    }
+    const grip = page.getByRole("button", { name: tree ? "移动 Soft Focus" : "主唱", exact: true });
+    const before = await rows.allTextContents();
+    await grip.hover();
+    const box = (await grip.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + (tree ? -120 : 68), { steps: 4 });
+    await picker.getByText("mini").evaluate(el => (el as HTMLElement).click());
+    await page.mouse.up();
+    expect(await rows.allTextContents()).toEqual(before);
+    if (tree) {
+      await grip.press("ArrowUp");
+      await expect(rows.last()).not.toContainText("Soft Focus");
+    } else {
+      await expect(grip).toHaveAccessibleDescription(/待录，第 1 项/);
+      await grip.press("ArrowRight");
+      await expect(grip).toHaveAccessibleDescription(/混音/);
+    }
+  }
+});
+
+test("narrow previews scale artwork, panel controls and sheet without changing snap height", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const picker = page.getByRole("group", { name: "全局控件尺寸" });
+  for (const [id, selector, mini, large] of [
+    ["gallery", ".fk-gallery-slot", 120, 220], ["pages", ".fk-page-small", 36, 66],
+    ["icon", ".icon-demo svg", 14, 30], ["dashboard", ".fk-widget", 72, 132],
+    ["panel", ".fk-floating > button:first-child", 30, 50], ["transfer", ".fk-transfer .fk-scroll", 120, 200],
+  ] as const) {
+    await page.goto(`/#${id}`);
+    for (const size of ["mini", "large"]) {
+      await picker.getByText(size).click();
+      await expect(page.locator(selector).first()).toHaveCSS("height", `${size === "mini" ? mini : large}px`);
+    }
+  }
+  await page.goto("/#projects");
+  const board = page.locator(".fk-board");
+  await expect(board).toBeVisible();
+  expect(await board.evaluate(el => el.getBoundingClientRect().right <= el.closest(".fk-split")!.getBoundingClientRect().right + 1)).toBe(true);
+  await page.goto("/#sheet");
+  for (const size of ["mini", "large"]) {
+    await picker.getByText(size).click();
+    const trigger = page.getByRole("button", { name: "查看队列" });
+    await trigger.click();
+    await expect(page.locator(".fk-sheet")).toHaveCSS("height", "310px");
+    await expect(page.locator(".fk-sheet .fk-close")).toHaveCSS("width", size === "mini" ? "24px" : "40px");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test("theme size, lab preview, copied source and saved preference agree without resetting edits", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -116,6 +183,8 @@ test("theme size, lab preview, copied source and saved preference agree without 
   await options.getByText("迷你").hover();
   await expect(surface).toHaveCSS("height", "36px");
   await options.getByText("迷你").press("Enter");
+  await expect(options.getByRole("button").first()).toHaveCSS("height", "24px");
+  await expect(page.locator(".appearance .fk-swatches button").first()).toHaveCSS("height", "24px");
   await expect(surface).toHaveCSS("height", "24px");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();

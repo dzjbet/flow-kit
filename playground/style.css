@@ -163,7 +163,6 @@ h1 code {
 .tuning .fk-panel { width: 332px; max-height: calc(100dvh - 74px); padding: 0 }
 .appearance .fk-panel { width: 310px; max-height: calc(100dvh - 74px) }
 .top .fk-selector { margin-top: 12px; background: var(--tile); border-radius: 10px; font-size: 12px }
-.top .fk-selector button { min-height: 38px }
 .top .fk-selector:not(:has([aria-pressed=true])) .fk-selection { visibility: hidden }
 .top .fk-selector .fk-selection::before { outline: 1px solid var(--accent); outline-offset: -1px }
 .top .theme .fk-button-face { padding: 7px; color: inherit }
@@ -469,7 +468,7 @@ h1 code {
 .timer-options small { color: var(--muted) }
 .dock-readout { display: grid; justify-items: center; gap: 9px; margin-bottom: 76px }
 .dock-readout > span { color: var(--accent) }
-.dock-readout svg { width: 40px; height: 40px; stroke-width: 1.5 }
+.dock-readout svg { width: calc(var(--fk-control-height) + 4px); height: auto; stroke-width: 1.5 }
 .dock-readout small { color: var(--muted); font-size: 13px }
 .dock-demo .fk-dock button:nth-child(1) { --hue: #697bea }
 .dock-demo .fk-dock button:nth-child(2) { --hue: #1eaaa0 }
@@ -526,8 +525,8 @@ h1 code {
 }
 .album-placeholder i { height: var(--fk-control-pad); border-radius: 7px; background: color-mix(in srgb, var(--accent) 14%, var(--line)) }
 .album-placeholder i:first-child { grid-row: span 2; height: calc(var(--fk-control-height) + 10px) }
-.loading-demo .cover { width: calc(var(--fk-control-height) + 10px) }
-.loading-demo .track, .playlist .track, .album-demo .track {
+.loading-demo .cover, .fk-floating .cover, .album-demo > .cover, .fk-sheet .cover { width: calc(var(--fk-control-height) + 10px) }
+.loading-demo .track, .playlist .track, .album-demo .track, .fk-floating .track, .fk-sheet .track {
   margin-left: var(--fk-control-pad); font-size: var(--fk-control-font); line-height: 1.15; gap: 2px;
 }
 .playlist .fk-item .cover { width: calc(var(--fk-control-height) + 10px); max-height: 90%; flex: none }
@@ -540,8 +539,8 @@ h1 code {
 .wheel-demo h3 button[aria-pressed=true] { color: var(--accent) }
 .playlist-heading svg {
   color: var(--accent);
-  width: 20px;
-  height: 20px;
+  width: var(--fk-control-icon);
+  height: var(--fk-control-icon);
 }
 .playlist-heading > span {
   margin-left: auto;
@@ -554,8 +553,10 @@ h1 code {
 .album-demo .fk-dialog .cover { width: min(var(--fk-control-height) * 6, 100%); margin: auto; border-radius: 16px }
 .track-menu .fk-context-trigger {
   width: 100%; display: flex; align-items: center; background: var(--tile); border-radius: 16px;
-  padding: 14px; text-align: left;
+  padding: var(--fk-control-pad); text-align: left;
 }
+.track-menu .fk-context-trigger .cover { width: calc(var(--fk-control-height) + 10px) }
+.track-menu .fk-context-trigger .track { font-size: inherit }
 .track-menu .fk-context-trigger > span:last-child { margin-left: auto; color: var(--accent) }
 .track-menu p { font-size: 13px; color: var(--muted); margin: 18px 0 0 }
 .tip-tools { display: flex; gap: 12px; justify-content: center }
@@ -566,7 +567,7 @@ h1 code {
 .toast-tools { display: flex; gap: 8px; flex-wrap: wrap }
 .toast-demo { width: min(100%, 170px + var(--fk-control-height) * 5); min-height: 306px; display: grid; gap: calc(var(--fk-control-pad) * 2); align-content: start }
 .queue { margin: 0; padding: 0; text-align: left }
-.queue li { display: flex; align-items: center; padding: 14px 0; border-top: 1px solid var(--line) }
+.queue li { display: flex; align-items: center; padding: var(--fk-control-pad) 0; border-top: 1px solid var(--line) }
 .queue time { margin-left: auto; color: var(--muted) }
 .track {
   display: grid;
@@ -590,21 +591,20 @@ h1 code {
 .board-demo { width: min(100%, 410px) }
 .board-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px }
 .board-tools strong { margin-right: auto }
-.board-tools .fk-button .fk-button-face { padding: 7px 8px }
-.board-demo .fk-widget, .board-demo .fk-widget-slot { min-height: 108px }
-.board-demo .fk-widget strong { display: block; font-size: 19px; margin-top: 7px }
+.board-tools .fk-button .fk-button-face { padding-inline: var(--fk-control-radius) }
+.board-demo .fk-widget, .board-demo .fk-widget-slot { min-height: calc(var(--fk-control-height) * 3) }
+.board-demo .fk-widget strong { display: block; font-size: calc(var(--fk-control-font) + 5px); margin-top: 7px }
 .icon-demo { display: flex; gap: 10px }
 .icon-demo button { flex: 1 }
-.icon-demo .fk-button-face { flex-direction: column; gap: 12px; padding: 20px 0; border-radius: 16px; font-size: 13px }
-.tree-demo { min-height: 350px }
+.icon-demo .fk-button .fk-button-face { flex-direction: column; gap: var(--fk-control-radius); padding: var(--fk-control-pad) 0 }
 .split-demo { width: min(100%, 520px); font-size: 14px }
 .split-demo .fk-split { border: 1px solid var(--line) }
 .split-demo .fk-split > div:last-child { overflow: hidden }
 .split-demo .fk-split > div > div { padding: 24px 10px; white-space: nowrap }
 .split-demo .fk-split strong { display: block; margin: 0 8px 16px }
-.split-demo .fk-split p { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: 44px; color: var(--muted) }
+.split-demo .fk-split p { display: flex; align-items: center; gap: 10px; padding: 0 8px; height: calc(var(--fk-control-height) + 8px); font-size: var(--fk-control-font); color: var(--muted) }
 .split-demo .fk-vertical button { padding-inline: 8px }
-.split-demo .cover { width: 28px; height: 28px; flex: none; border-radius: 7px }
+.split-demo .cover { width: calc(var(--fk-control-height) - 8px); flex: none; border-radius: 7px }
 .split-demo .fk-split p span:last-child { overflow: hidden; text-overflow: ellipsis }
 @media (max-width: 420px) {
   .split-demo .cover { display: none }
@@ -726,8 +726,8 @@ h1 code {
 .demo-card .validate { margin-top: 20px; width: 100% }
 .demo-card .fk-selector svg,
 .demo-card > div > svg {
-  width: 19px;
-  height: 19px;
+  width: var(--fk-control-icon);
+  height: var(--fk-control-icon);
 }
 .nav-example {
   width: min(266px, 100%);
@@ -758,9 +758,11 @@ h1 code {
   justify-content: center;
   gap: 9px;
 }
+.quality svg, .fk-island-trigger svg { width: var(--fk-control-icon); height: var(--fk-control-icon) }
 .switches > div {
-  gap: 12px;
-  height: 60px;
+  gap: var(--fk-control-pad);
+  min-height: calc(var(--fk-control-height) + 24px);
+  font-size: var(--fk-control-font);
   border-top: 1px solid var(--line);
 }
 .switches button {

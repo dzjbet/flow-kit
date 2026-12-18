@@ -25,14 +25,16 @@ export function Projects() {
         {tasks.map(id => <FlowCheckbox key={id} label={id} checked={checked.includes(id)}
           onChange={v => mark(v ? [...checked, id] : checked.filter(x => x !== id))} />)}
       </div>}
-      second={<div style={{ minWidth: 195 }}>
+      second={<div style={{ minWidth: 156 }}>
         <FlowKanban label="发行计划" lanes={lanes} onChange={set} renderCard={id => id} />
       </div>} />
     <p>已选 {checked.length} 项 · 交付 {lanes[2].cards.length} / {tasks.length}</p>
     {checked.length === 1 && <FlowInput label={`${checked[0]}备注`} value={notes[checked[0]] ?? ""}
       onChange={v => edit({ ...notes, [checked[0]]: v })} />}
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-      <FlowSelector label="目标阶段" items={lanes.map(l => l.label)} value={destination} onChange={choose} />
+      <div style={{ flex: "1 1 156px" }}>
+        <FlowSelector label="目标阶段" items={lanes.map(l => l.label)} value={destination} onChange={choose} />
+      </div>
       <FlowButton disabled={!checked.length} onClick={transfer}>移到列尾</FlowButton>
     </div>
   </div>;

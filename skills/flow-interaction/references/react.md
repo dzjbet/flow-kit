@@ -20,6 +20,7 @@
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
 用 `FlowProvider size` 全局设置或局部覆盖 `mini / small / medium / large`（单行基准 24 / 28 / 36 / 44px，默认 medium）。表格分页先试 small，触屏优先 large。表单、开关、滑块、分段、菜单、日期时间、表格和分页可单独传 `size`；弹窗和气泡内置按钮传 `triggerSize`。纯图标用 `iconOnly` 加可访问名称。`FlowAppearance` 内置 `FlowSizePicker`，已有主题面板可单独放入；受控草稿保留可选的 `size` 字段。检查旧 CSS 覆盖、切档不提交、开关中点、滚轮选中项、键盘回焦与窄屏。行距和浮层宽度独立处理。
 `FlowTooltip`、`FlowScrollbar`、`SwipeActions` 可独立传 `size`。气泡与触发按钮分别检查；滚动条检查横纵滑块粗细并保留抓取区；滑动操作检查展开宽度、Esc 回焦和切档不执行。示例按钮默认继承尺寸，避免固定宽高或写死 `small`。
+切换 `mini` 和 `large` 时对照实际字号、图标、行高及嵌套滚动区域。树、看板和仪表盘需验证拖动中换档取消预览。`FlowIconMorph` 显式数字锁定像素；常规调用直接继承。抽屉停靠点、分栏比例、浮窗宽度和时间轴取值仍由宿主管理。外观编辑器 `size` 仅改变自身显示，尺寸选中值由外观作用域提供。
 宿主首次接入运行 `npx @flowkit-ui/react init --dry-run` 预览，`init` 落地规则、Skill 与入口示例，按需选择 `--agent=opencode|codex|claude|cursor|all`。合并到已有入口后用 `check` 定位问题，再按真实任务验收。
 外观设置使用 `<FlowProvider defaultAppearance={{}}>` 和 `<FlowAppearance />`；可选 `storageKey` 本机记忆，按宿主和账号隔离。已有统一确认用 `appearance={draft}` 和 `onAppearanceChange={edit}` 搭配 `<FlowAppearance inline />`，取消丢弃草稿。局部复用 `FlowThemePicker`、`FlowThemeToggle`、`FlowMaterialPicker inline`、`FlowMotionPicker`；既有品牌不要无条件覆盖。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。

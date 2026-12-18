@@ -63,7 +63,7 @@ function Island() {
           <div><Landscape record={records[mode === 0 ? 1 : 0]} /></div>
           <span>{mode === 0 ? "Theo Vale" : "Afterglow"}<small>{["Ambient", "离线专辑", "我的收藏"][mode]}</small></span>
           {mode === 0 ? <FlowButton iconOnly variant="secondary" aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
-            <FlowIconMorph kind="play" active={playing} size={18} />
+            <FlowIconMorph kind="play" active={playing} />
           </FlowButton> : mode === 1 ? <FlowButton variant="secondary" onClick={() => {
             if (complete) setProgress(0);
             else pause(!paused);

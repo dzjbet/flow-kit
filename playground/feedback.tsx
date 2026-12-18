@@ -83,7 +83,7 @@ function Icons() {
       {(["menu", "play", "add"] as const).map((kind, i) =>
         <FlowButton variant="secondary" key={kind} aria-pressed={on[i]}
           onClick={() => set(old => old.map((v, index) => index === i ? !v : v))}>
-          <FlowIconMorph kind={kind} active={on[i]} size={32} />
+          <FlowIconMorph kind={kind} active={on[i]} />
           {on[i] ? ["关闭", "暂停", "已添加"][i] : ["菜单", "播放", "添加"][i]}
         </FlowButton>)}
     </div>
