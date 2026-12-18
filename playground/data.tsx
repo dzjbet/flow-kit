@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { PanelsTopLeft, Search, SlidersHorizontal, ListChecks } from "lucide-react";
-import { FlowButton, FlowPagination, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
+import { FlowButton, FlowSearch, FlowFilters, FlowMultiSelect } from "../packages";
+import { Pages } from "./pages";
+import pages from "./pages.tsx?raw";
 
 function Artists() {
   const [ids, set] = useState(["mira"]);
@@ -44,15 +46,6 @@ function SearchDemo() {
   </div>;
 }
 
-function Pages() {
-  const [page, set] = useState(1);
-  return <div className="demo-card">
-    <h3>收听历史</h3>
-    <p className="data-summary" aria-live="polite">第 {(page - 1) * 10 + 1}–{Math.min(page * 10, 236)} 条 · 共 236 条</p>
-    <FlowPagination sliding total={236} pageSize={10} page={page} onChange={set} />
-  </div>;
-}
-
 export const data = [
   {
     id: "multi", name: "搜索多选", api: "FlowMultiSelect", icon: ListChecks, example: Artists,
@@ -87,9 +80,8 @@ export const data = [
   },
   {
     id: "pagination", name: "分页", api: "FlowPagination", icon: PanelsTopLeft, example: Pages,
-    detail: "翻到第 4 页以后连续前进，再往回翻。页码沿窗口滑动，选中块指向当前页。",
+    detail: "切换控件尺寸，当前页保持不变。确认每页条数后回到首页，Esc 取消。",
     hint: "连续翻页 · ← → 切换 · Home / End 直达首尾",
-    code: `const [page, set] = useState(1);
-  return <FlowPagination sliding total={236} pageSize={10} page={page} onChange={set} />;`,
+    component: pages.replace('"../packages"', '"@flowkit-ui/react"'), code: "return <Pages />;",
   },
 ];

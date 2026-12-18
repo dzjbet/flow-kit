@@ -154,6 +154,37 @@ test("select-all affects only this page, global sort returns to page one", async
   await expect(page.getByLabel("选择 Afterglow")).toBeChecked();
 });
 
+test("pagination keeps state across sizes and only commits confirmed page limits", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#pagination");
+  const card = page.locator(".demo-card");
+  const select = card.getByRole("combobox");
+  const last = card.getByLabel("末页");
+  await last.click();
+  for (const [height, icon] of [[24, 14], [28, 16], [36, 18], [44, 20], [28, 16]]) {
+    await card.getByRole("button", { name: String(height), exact: true }).click();
+    await expect(select).toHaveCSS("height", `${height}px`);
+    await expect(last).toHaveCSS("height", `${height}px`);
+    await expect(last).toHaveCSS("width", `${height}px`);
+    await expect(last.locator("svg")).toHaveCSS("width", `${icon}px`);
+    await expect(card.getByLabel("第 24 页")).toHaveCSS("height", `${height}px`);
+    await expect(last).toBeDisabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await select.click();
+  await select.press("ArrowDown");
+  await select.press("Escape");
+  await expect(select).toBeFocused();
+  await expect(select).toContainText("10 条");
+  await expect(last).toBeDisabled();
+  await select.click();
+  await card.getByRole("option", { name: "50 条 / 页" }).click();
+  await expect(select).toBeFocused();
+  await expect(card.locator(".data-summary")).toContainText("1–50");
+  await expect(card.getByLabel("首页")).toBeDisabled();
+});
+
 test("pager has a bounded window and a short last page", async ({ page }) => {
   await page.goto("/#pagination");
   const pager = page.getByRole("navigation", { name: "分页" });
