@@ -9,7 +9,7 @@ import { FlowCheckbox } from "./checkbox.js";
 
 type MultiOptions = Choices & { maxSelected?: number; searchable?: boolean; selectAll?: boolean };
 
-function Options({ anchor, id, options, value, label, onChange, close, maxSelected,
+function Options({ anchor, id, options, value, label, onChange, close, maxSelected, size,
   searchable: searchProp, selectAll: allProp }: MultiOptions & {
   anchor: RefObject<HTMLButtonElement | null>;
   id: string;
@@ -17,7 +17,8 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
 }) {
   const panel = useFloating(anchor, "bottom");
   const present = useIsPresent();
-  const { reduced, transition, defaults, en } = useFlow("FlowMultiSelect");
+  const { reduced, transition, defaults, en, size: inherited } = useFlow("FlowMultiSelect");
+  const controlSize = size ?? inherited;
   const searchable = searchProp ?? defaults.multiSelect?.searchable ?? true;
   const selectAll = allProp ?? defaults.multiSelect?.selectAll ?? true;
   const searchLabel = `${en ? "Search " : "搜索"}${label}`;
@@ -64,7 +65,7 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
       animate(highlight, top, transition);
       animate(height, size, transition);
     }
-  }, [active, visibleKey, reduced, transition, highlight, height, drift]);
+  }, [active, visibleKey, reduced, transition, highlight, height, drift, controlSize]);
   useEffect(() => {
     if (!present) return;
     const outside = (e: Event) => {
@@ -81,7 +82,7 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
     };
   }, [present, close, panel, anchor]);
   const hidden = { opacity: 0, scale: reduced ? 1 : .96 };
-  return <motion.div className="fk-popover fk-multi-panel" ref={panel} popover="manual"
+  return <motion.div className="fk-popover fk-multi-panel" data-flow-size={controlSize} ref={panel} popover="manual"
     id={id} role="group" tabIndex={-1} aria-label={label} inert={!present} aria-hidden={!present}
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
     onKeyDown={e => {
@@ -112,7 +113,7 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
       if (!reduced) animate(drift, 0, transition);
     }}>
       <motion.div className="fk-multi-highlight" aria-hidden initial={false} style={{ y, height }} />
-      {visible.map(option => <FlowCheckbox key={option.id} ref={active === option.id ? activeRow : null}
+      {visible.map(option => <FlowCheckbox size={size} key={option.id} ref={active === option.id ? activeRow : null}
         label={option.label} disabled={option.disabled || blocked(option.id)} checked={selected.has(option.id)}
         onFocus={() => { setActive(option.id); drift.jump(0); }}
         onChange={() => onChange(toggleChoice(value, option.id))}
@@ -128,14 +129,12 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
   </motion.div>;
 }
 
-export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, size, ...props }: MultiOptions & {
-  /** Trigger size. Inherits provider size (default medium). */
-  size?: FlowSize;
+export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, ...props }: MultiOptions & {
   name?: string; tags?: boolean; renderTag?: (item: Choices["options"][number]) => ReactNode;
 }) {
   if (props.maxSelected !== undefined && (!Number.isSafeInteger(props.maxSelected) || props.maxSelected < 0))
     throw new RangeError("maxSelected must be a nonnegative integer.");
-  const { label, value, options, disabled } = props;
+  const { label, value, options, disabled, size } = props;
   const { transition, reduced, en, size: globalSize } = useFlow("FlowMultiSelect");
   const [expanded, expand] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);

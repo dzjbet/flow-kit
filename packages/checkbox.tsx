@@ -1,11 +1,12 @@
 "use client";
 import type { ComponentProps } from "react";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
-export function FlowCheckbox({ label, hideLabel, checked, indeterminate = false, onChange,
+export function FlowCheckbox({ label, hideLabel, checked, indeterminate = false, onChange, size,
   disabled, name, value, ref, onPointerMove, onFocus }: Pick<ComponentProps<"label">, "ref" | "onPointerMove" | "onFocus"> & {
   label: string;
+  size?: FlowSize;
   hideLabel?: boolean;
   checked: boolean;
   indeterminate?: boolean;
@@ -14,8 +15,8 @@ export function FlowCheckbox({ label, hideLabel, checked, indeterminate = false,
   name?: string;
   value?: string;
 }) {
-  const { transition } = useFlow("FlowCheckbox");
-  return <label ref={ref} className="fk-checkbox" data-disabled={disabled} onPointerMove={onPointerMove} onFocus={onFocus}>
+  const { transition, size: inherited } = useFlow("FlowCheckbox");
+  return <label ref={ref} className="fk-checkbox" data-flow-size={size ?? inherited} data-disabled={disabled} onPointerMove={onPointerMove} onFocus={onFocus}>
     <input type="checkbox" checked={checked} disabled={disabled} name={name} value={value}
       aria-label={hideLabel ? label : undefined}
       ref={node => { if (node) node.indeterminate = indeterminate; }}

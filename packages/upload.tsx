@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FlowButton } from "./index.js";
-import { useFlowSettings } from "./provider.js";
+import { useFlowSettings, type FlowSize } from "./provider.js";
 
 /** The host owns transport and must reject failed uploads. */
-export function FlowUpload({ label, onUpload, maxBytes }: {
+export function FlowUpload({ label, onUpload, maxBytes, size }: {
+  size?: FlowSize;
   label: string; onUpload: (file: File, signal: AbortSignal) => Promise<void>; maxBytes?: number;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -78,8 +79,8 @@ export function FlowUpload({ label, onUpload, maxBytes }: {
     <div role="status">{file?.name} {typeof message === "string" ? messages[message] :
       message ? `${message.uploaded} ${en ? "uploaded" : "上传完成"}` :
       !file && (en ? "Drop a file or click to choose" : "拖入一个文件或点击选择")}</div>
-    <FlowButton ref={picker} variant="secondary" disabled={busy} onClick={() => input.current?.click()}>{en ? "Choose file" : "选择文件"}</FlowButton>
-    {file && <FlowButton ref={stop} variant="ghost" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>}
-    <FlowButton disabled={!file} loading={busy} onClick={upload}>{en ? "Upload" : "上传"}</FlowButton>
+    <FlowButton size={size} ref={picker} variant="secondary" disabled={busy} onClick={() => input.current?.click()}>{en ? "Choose file" : "选择文件"}</FlowButton>
+    {file && <FlowButton size={size} ref={stop} variant="ghost" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>}
+    <FlowButton size={size} disabled={!file} loading={busy} onClick={upload}>{en ? "Upload" : "上传"}</FlowButton>
   </div>;
 }

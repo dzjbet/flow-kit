@@ -1,20 +1,32 @@
 "use client";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { FlowScrollbar } from "./scrollbar.js";
+
+const pitches = { mini: 28, small: 34, medium: 44, large: 52 };
 
 /** Fixed pitch, single selection. Keep the keyboard cursor separate from the accepted key. */
 export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, onChange,
-  pitch = 44, rows = 6 }: {
+  pitch: explicitPitch, size, rows = 6 }: {
+  /** Explicit pitch takes precedence over the size preset. */
+  size?: FlowSize;
   items: readonly T[]; itemKey: (item: T) => string; renderItem: (item: T) => ReactNode;
   label: string; value: string | null; onChange: (id: string) => void; pitch?: number; rows?: number;
 }) {
+  const { transition, size: inherited } = useFlow();
+  const controlSize = size ?? inherited;
+  const pitch = explicitPitch ?? pitches[controlSize];
   if (![pitch, rows].every(n => Number.isSafeInteger(n) && n > 0)) throw new RangeError("Expected positive pitch and rows");
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const { transition } = useFlow();
   const [top, scroll] = useState(0);
+  const previousPitch = useRef(pitch);
+  useLayoutEffect(() => {
+    if (previousPitch.current === pitch) return;
+    previousPitch.current = pitch;
+    if (root.current) root.current.scrollTop = top * pitch;
+  }, [pitch, top]);
   const [cursor, point] = useState<number | null>(null);
   const first = Math.max(0, Math.min(top, items.length - rows) - 2);
   const visible = items.slice(first, first + rows + 5);
@@ -29,7 +41,7 @@ export function FlowVirtualList<T>({ items, itemKey, renderItem, label, value, o
   function reset() {
     if (items.length) reveal(Math.max(0, items.findIndex(item => itemKey(item) === value)));
   }
-  return <FlowScrollbar><div ref={root} className="fk-virtual" role="listbox" aria-label={label} tabIndex={0}
+  return <FlowScrollbar><div ref={root} className="fk-virtual" data-flow-size={controlSize} role="listbox" aria-label={label} tabIndex={0}
     aria-activedescendant={active === null ? undefined : `${id}-${active}`} style={{ height: rows * pitch }}
     onScroll={e => scroll(Math.floor(e.currentTarget.scrollTop / pitch))}
     onFocus={e => { if (e.currentTarget.matches(":focus-visible")) reset(); }}

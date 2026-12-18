@@ -3,7 +3,7 @@ import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { FlowDialog } from "./overlays.js";
 import { MenuHighlight } from "./menu-highlight.js";
-import { useFlowSettings } from "./provider.js";
+import { useFlowSettings, type FlowSize } from "./provider.js";
 
 export type CommandItem = {
   id: string;
@@ -14,13 +14,15 @@ export type CommandItem = {
 };
 
 type Commands = {
+  size?: FlowSize;
   items: readonly CommandItem[];
   itemName?: string;
   onSelect: (id: string) => void;
 };
 
-function CommandList({ items, itemName: name, onSelect }: Commands) {
-  const en = useFlowSettings().locale === "en-US";
+function CommandList({ items, itemName: name, onSelect, size }: Commands) {
+  const { locale, size: inherited } = useFlowSettings();
+  const en = locale === "en-US";
   const itemName = name ?? (en ? "commands" : "命令");
   const searchLabel = `${en ? "Search " : "搜索"}${itemName}`;
   const id = useId();
@@ -58,7 +60,7 @@ function CommandList({ items, itemName: name, onSelect }: Commands) {
     if (item.children) navigate([...path.slice(0, depth), item.id]);
     else onSelect(item.id);
   }
-  return <div className="fk-command" onKeyDown={e => {
+  return <div className="fk-command" data-flow-size={size ?? inherited} onKeyDown={e => {
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "Escape" && depth) {
       e.preventDefault();
@@ -94,7 +96,7 @@ function CommandList({ items, itemName: name, onSelect }: Commands) {
   </div>;
 }
 
-export function FlowCommand({ label, trigger, open, onChange, shortcut, items, itemName, onSelect }: Commands & {
+export function FlowCommand({ label, trigger, open, onChange, shortcut, items, itemName, onSelect, size }: Commands & {
   label: string;
   trigger?: ReactNode;
   open: boolean;
@@ -112,7 +114,7 @@ export function FlowCommand({ label, trigger, open, onChange, shortcut, items, i
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [shortcut, open, onChange]);
-  return <FlowDialog label={label} trigger={trigger} open={open} onChange={onChange} fromTrigger={false}>
-    <CommandList items={items} itemName={itemName} onSelect={key => { onChange(false); onSelect(key); }} />
+  return <FlowDialog label={label} triggerSize={size} trigger={trigger} open={open} onChange={onChange} fromTrigger={false}>
+    <CommandList size={size} items={items} itemName={itemName} onSelect={key => { onChange(false); onSelect(key); }} />
   </FlowDialog>;
 }

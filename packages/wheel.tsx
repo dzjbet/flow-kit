@@ -1,12 +1,11 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
-const pitch = 42;
+const pitches = { mini: 28, small: 34, medium: 42, large: 50 };
 const radians = Math.PI / 9;
-const radius = pitch / radians;
 type Grab = Swipe & {
   id: number;
   origin: number;
@@ -15,7 +14,7 @@ type Grab = Swipe & {
   caughtAt: number;
 };
 
-function resist(position: number, limit: number) {
+function resist(position: number, limit: number, pitch: number) {
   const extra = position - limit;
   return limit + extra / (2 + Math.abs(extra) / pitch);
 }
@@ -24,7 +23,8 @@ function wrap(index: number, count: number) {
   return ((index % count) + count) % count;
 }
 
-export function WheelPicker({ items, label, value, onChange, kinetic = false, loop = false, onTick }: {
+export function WheelPicker({ items, label, value, onChange, kinetic = false, loop = false, onTick, size }: {
+  size?: FlowSize;
   items: readonly string[];
   label: string;
   value: number;
@@ -35,7 +35,9 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
   /** Decorative feedback for passing a mark, never a selection event. */
   onTick?: () => void;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced, size: inherited } = useFlow();
+  const pitch = pitches[size ?? inherited];
+  const radius = pitch / radians;
   const node = useRef<HTMLDivElement>(null);
   const grab = useRef<Grab | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -55,6 +57,13 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
     return cycle ? index + cycle * Math.round((-y.get() / pitch - index) / cycle) : index;
   }
   const elastic = !reduced;
+  // Re-anchor before subscribing to ticks. A size change is never a selection.
+  const previousPitch = useRef(pitch);
+  useLayoutEffect(() => {
+    if (previousPitch.current === pitch) return;
+    previousPitch.current = pitch;
+    y.jump(-value * pitch);
+  }, [pitch, value, y]);
   useLayoutEffect(() => {
     if (!onTick || reduced) return;
     let mark = clamp(Math.round(-y.get() / pitch));
@@ -63,7 +72,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
       if (next !== mark) onTick();
       mark = next;
     });
-  }, [onTick, reduced, last, cycle, y]);
+  }, [onTick, reduced, last, cycle, y, pitch]);
   // B coasts for 180ms per decay interval. Bound extreme custom settings.
   const coastSeconds = "mass" in transition
     ? Math.max(.09, Math.min(.30, 5.4 * transition.mass / transition.damping))
@@ -118,7 +127,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
       clearTimeout(timer.current);
       y.stop();
     };
-  }, [value, last, cycle, release, elastic, kinetic, y]);
+  }, [value, last, cycle, release, elastic, kinetic, y, pitch]);
 
   useLayoutEffect(() => {
     const el = node.current;
@@ -161,7 +170,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
       el.removeEventListener("wheel", wheel);
       window.removeEventListener("blur", cancel);
     };
-  }, [value, last, cycle, elastic, y]);
+  }, [value, last, cycle, elastic, y, pitch]);
 
   if (!items.length) return null;
   const track = {
@@ -172,7 +181,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
     "--fk-radius": `${radius}px`,
   };
   return (
-    <div ref={node} className="fk-wheel" data-drum={elastic} data-kinetic={kinetic && elastic} role="spinbutton" tabIndex={0}
+    <div ref={node} className="fk-wheel" data-flow-size={size ?? inherited} data-drum={elastic} data-kinetic={kinetic && elastic} role="spinbutton" tabIndex={0}
       aria-label={label} aria-valuemin={0} aria-valuemax={last}
       aria-valuenow={value} aria-valuetext={items[value]}
       onKeyDown={(e) => {
@@ -213,7 +222,7 @@ export function WheelPicker({ items, label, value, onChange, kinetic = false, lo
           raw -= strength * 1.65 * Math.sin(2 * Math.PI * raw / pitch);
         }
         const limit = -pitch * clamp(-raw / pitch);
-        y.set(elastic ? resist(raw, limit) : limit);
+        y.set(elastic ? resist(raw, limit, pitch) : limit);
       }}
       onPointerUp={(e) => {
         const g = grab.current;

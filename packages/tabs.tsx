@@ -3,12 +3,13 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { moveItem } from "./motion.js";
 import { usePreview } from "./preview.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type FlowTab = { id: string; label: string };
 
 /** Equal-width tabs. The host chooses the next active ID when closing a tab. */
-export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onReorder, onClose, children }: {
+export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onReorder, onClose, children, size }: {
+  size?: FlowSize;
   label: string;
   items: readonly T[];
   value: string;
@@ -19,7 +20,7 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
 }) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
-  const { transition, en } = useFlow("FlowSelector");
+  const { transition, en, size: inherited } = useFlow("FlowSelector");
   const keys = JSON.stringify(items.map(item => item.id));
   const selected = items.findIndex(item => item.id === value);
   const tab = (i: number) => list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[i];
@@ -52,7 +53,7 @@ export function FlowTabs<T extends FlowTab>({ label, items, value, onChange, onR
     }
     return { initial: false as const, animate: { x: `${position * 100}%` }, transition: held ? { duration: 0 } : transition };
   }
-  return <div className="fk-tabs">
+  return <div className="fk-tabs" data-flow-size={size ?? inherited}>
     <div role="tablist" aria-label={label} ref={list} {...events}>
       {items.map((item, i) => {
         const held = preview?.from === i;

@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFloating, type Point } from "./floating.js";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 import { MenuHighlight } from "./menu-highlight.js";
 
 export type FlowMenuItem = {
@@ -17,12 +17,13 @@ export type FlowMenuItem = {
   content?: ReactNode;
 };
 type MenuProps = {
+  size?: FlowSize;
   label: string;
   items: readonly FlowMenuItem[];
   onSelect: (id: string) => void;
 };
 
-function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & {
+function Menu({ anchor, id, label, items, point, close, onSelect, size }: MenuProps & {
   anchor: RefObject<HTMLButtonElement | null>;
   id: string;
   point: Point | "bottom";
@@ -61,7 +62,7 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
   }, [present, point, close, panel, anchor]);
   const hidden = { opacity: 0, scale: reduced ? 1 : .94 };
   return <motion.div popover="manual" ref={panel} id={id} role="menu" aria-label={label}
-    inert={!present} aria-hidden={!present} className="fk-popover fk-context"
+    inert={!present} aria-hidden={!present} className="fk-popover fk-context" data-flow-size={size}
     initial={hidden} animate={{ opacity: 1, scale: 1 }} exit={hidden} transition={transition}
     onContextMenu={e => e.preventDefault()}
     onBlur={e => {
@@ -116,6 +117,8 @@ function Menu({ anchor, id, label, items, point, close, onSelect }: MenuProps & 
 
 /** A menu button also supporting secondary click and Shift+F10. */
 export function FlowContextMenu({ children, ...props }: MenuProps & { children: ReactNode }) {
+  const { size: inherited } = useFlowSettings();
+  const size = props.size ?? inherited;
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [point, setPoint] = useState<Point | "bottom" | null>(null);
@@ -127,7 +130,7 @@ export function FlowContextMenu({ children, ...props }: MenuProps & { children: 
     if (restore) anchor.current?.focus({ preventScroll: true });
   }
   return <>
-    <button ref={anchor} className="fk-context-trigger" type="button" aria-haspopup="menu"
+    <button ref={anchor} className="fk-context-trigger" data-flow-size={size} type="button" aria-haspopup="menu"
       aria-expanded={open} aria-controls={open ? id : undefined} aria-label={props.label} disabled={disabled}
       onClick={() => setPoint(open ? null : "bottom")}
       onContextMenu={e => {
@@ -141,7 +144,7 @@ export function FlowContextMenu({ children, ...props }: MenuProps & { children: 
         }
       }}>{children}</button>
     <AnimatePresence>
-      {open && <Menu {...props} id={id} anchor={anchor} point={point} close={close} />}
+      {open && <Menu {...props} size={size} id={id} anchor={anchor} point={point} close={close} />}
     </AnimatePresence>
   </>;
 }

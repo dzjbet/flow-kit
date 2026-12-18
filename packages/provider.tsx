@@ -26,7 +26,8 @@ export type FlowDefaults = {
   timePicker?: { precision?: "minute" | "second"; loop?: boolean };
 };
 export type FlowLocale = "zh-CN" | "en-US";
-export type FlowSize = "mini" | "small" | "medium" | "large";
+export const sizes = ["mini", "small", "medium", "large"] as const;
+export type FlowSize = typeof sizes[number];
 
 const Flow = createContext<{
   reduced: boolean;
@@ -49,6 +50,8 @@ type ProviderProps = {
 };
 
 export type FlowAppearanceValue = {
+  /** Optional for saved preferences and controlled values created before sizing. */
+  size?: FlowSize;
   theme: FlowTheme;
   material: FlowMaterial;
   config: FlowConfig;
@@ -72,6 +75,7 @@ type AppearanceProps = {
 };
 const Appearance = createContext<{
   value: FlowAppearanceValue;
+  size: FlowSize;
   page: boolean;
   update: (patch: Partial<FlowAppearanceValue>) => void;
 } | null>(null);
@@ -84,13 +88,13 @@ export function useFlowAppearance() {
 
 function restore(key: string): FlowAppearanceValue | undefined {
   try {
-    const { theme, config, effect, material } = JSON.parse(localStorage.getItem(key) ?? "null");
+    const { theme, config, effect, material, size } = JSON.parse(localStorage.getItem(key) ?? "null");
     if (typeof theme.palette !== "string" || !Object.hasOwn(palettes, theme.palette) ||
       typeof theme.dark !== "boolean" || (theme.accent !== undefined && !/^#[\da-f]{6}$/i.test(theme.accent)) ||
       !materials.some(([id]) => id === material) || !["reveal", "fade", "instant"].includes(effect) ||
       ![config.stiffness, config.damping, config.mass].every(n => Number.isFinite(n) && n > 0) ||
       (config.adaptive !== undefined && typeof config.adaptive !== "boolean")) return;
-    return { theme, config, effect, material };
+    return { theme, config, effect, material, size: sizes.includes(size) ? size : undefined };
   } catch { return; }
 }
 
@@ -101,7 +105,7 @@ export function FlowProvider(props: ProviderProps & AppearanceProps) {
 }
 
 function AppearanceScope(props: ProviderProps & AppearanceProps) {
-  const page = useContext(Flow) === null;
+  const parent = useContext(Flow);
   const { storageKey, appearance, onAppearanceChange, children } = props;
   const [initial] = useState(() => ({
     ...defaultAppearance, ...props.defaultAppearance,
@@ -123,8 +127,9 @@ function AppearanceScope(props: ProviderProps & AppearanceProps) {
     }
     onAppearanceChange?.(next);
   }
-  return <Appearance.Provider value={{ value, update, page }}>
-    <BaseProvider {...props} config={value.config} material={undefined}>
+  const size = value.size ?? props.defaultAppearance?.size ?? props.size ?? parent?.size ?? "medium";
+  return <Appearance.Provider value={{ value, size, update, page: !parent }}>
+    <BaseProvider {...props} config={value.config} size={size} material={undefined}>
       <div data-flow-material={value.material} data-palette={value.theme.palette}
         data-theme={value.theme.dark ? "dark" : "light"} style={themeStyle(value.theme)}>{children}</div>
     </BaseProvider>

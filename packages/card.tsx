@@ -1,18 +1,19 @@
 "use client";
 import { useId, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
-export function FlowCard({ title, artwork, open, onChange, children }: {
+export function FlowCard({ title, artwork, open, onChange, children, size }: {
+  size?: FlowSize;
   title: string;
   artwork: ReactNode;
   open: boolean;
   onChange: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced, size: inherited } = useFlow();
   const id = useId();
-  return <motion.article className="fk-card" layout={!reduced} transition={transition}
+  return <motion.article className="fk-card" data-flow-size={size ?? inherited} layout={!reduced} transition={transition}
     style={{ borderRadius: 18 }}>
     <button type="button" aria-expanded={open} aria-controls={id} onClick={() => onChange(!open)}>
       <motion.span layout={!reduced} className="fk-artwork" aria-hidden transition={transition}>

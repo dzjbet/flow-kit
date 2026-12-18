@@ -3,14 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { FlowButton } from "./index.js";
 import { FlowDialog } from "./overlays.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
-type ImageProps = { src: string; alt: string };
+type ImageProps = { src: string; alt: string; size?: FlowSize };
 type Point = { x: number; y: number };
 type View = Point & { scale: number };
 const initial = { x: 0, y: 0, scale: 1 };
 
-function Viewer({ src, alt }: ImageProps) {
+function Viewer({ src, alt, size }: ImageProps) {
   const { transition, reduced, en } = useFlow("FlowDialog");
   const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -106,18 +106,18 @@ function Viewer({ src, alt }: ImageProps) {
       <motion.img ref={image} src={src} alt={alt} draggable={false} style={{ x, y, scale }} />
     </div>
     <div className="fk-image-actions">
-      <FlowButton size="small" variant="secondary" aria-label={en ? "Zoom out" : "缩小"} onClick={() => zoom(target.current - .5)}>−</FlowButton>
+      <FlowButton size={size} iconOnly variant="secondary" aria-label={en ? "Zoom out" : "缩小"} onClick={() => zoom(target.current - .5)}>−</FlowButton>
       <motion.output>{percent}</motion.output>
-      <FlowButton size="small" variant="secondary" aria-label={en ? "Zoom in" : "放大"} onClick={() => zoom(target.current + .5)}>+</FlowButton>
-      <FlowButton size="small" variant="ghost" onClick={() => zoom(1)}>{en ? "Reset" : "还原"}</FlowButton>
+      <FlowButton size={size} iconOnly variant="secondary" aria-label={en ? "Zoom in" : "放大"} onClick={() => zoom(target.current + .5)}>+</FlowButton>
+      <FlowButton size={size} variant="ghost" onClick={() => zoom(1)}>{en ? "Reset" : "还原"}</FlowButton>
     </div>
   </>;
 }
 
-export function FlowImagePreview({ src, alt }: ImageProps) {
+export function FlowImagePreview({ src, alt, size }: ImageProps) {
   const [open, toggle] = useState(false);
-  return <FlowDialog label={alt} open={open} onChange={toggle}
+  return <FlowDialog label={alt} triggerSize={size} open={open} onChange={toggle}
     trigger={<img className="fk-image-thumb" src={src} alt={alt} />}>
-    <Viewer key={src} src={src} alt={alt} />
+    <Viewer key={src} src={src} alt={alt} size={size} />
   </FlowDialog>;
 }

@@ -5,10 +5,10 @@ import { FlowButton } from "./index.js";
 import { FlowInput } from "./input.js";
 import { FlowSlider } from "./slider.js";
 import { FlowPopover } from "./popover.js";
-import { useFlow, useFlowSettings } from "./provider.js";
+import { FlowProvider, useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 import { WheelPicker } from "./wheel.js";
 
-type PickerProps = { label: string; value: string; onChange: (value: string) => void };
+type PickerProps = { size?: FlowSize; label: string; value: string; onChange: (value: string) => void };
 
 const marks = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
 const hours = marks.slice(0, 24);
@@ -18,30 +18,31 @@ function PickerActions({ cancel, confirm, disabled }: {
 }) {
   const en = useFlowSettings().locale === "en-US";
   return <div className="fk-modal-actions">
-    <FlowButton size="small" variant="secondary" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>
-    <FlowButton size="small" disabled={disabled} onClick={confirm}>{en ? "Confirm" : "确定"}</FlowButton>
+    <FlowButton variant="secondary" onClick={cancel}>{en ? "Cancel" : "取消"}</FlowButton>
+    <FlowButton disabled={disabled} onClick={confirm}>{en ? "Confirm" : "确定"}</FlowButton>
   </div>;
 }
 
 type DraftProps = { value: string; cancel: () => void; confirm: (draft: string) => void };
 
-function DraftPicker({ label, value, onChange, render, swatch }: PickerProps & {
+function DraftPicker({ label, value, onChange, render, swatch, size }: PickerProps & {
   render: (props: DraftProps) => ReactNode; swatch?: ReactNode;
 }) {
   const [open, toggle] = useState(false);
   const [session, restart] = useState(0);
-  return <FlowPopover label={label} trigger={<>{swatch}{label} · {value}</>} open={open}
+  const { size: inherited } = useFlowSettings();
+  return <FlowPopover triggerSize={size} label={label} trigger={<>{swatch}{label} · {value}</>} open={open}
     onChange={next => {
       // Reset only the editor when reversing an exit, including pending wheel gestures.
       if (next) restart(n => n + 1);
       toggle(next);
     }}>
-    <Fragment key={`${session}:${value}`}>
+    <FlowProvider key={`${session}:${value}`} size={size ?? inherited}>
       {render({ value, cancel: () => toggle(false), confirm: draft => {
         toggle(false);
         if (draft !== value) onChange(draft);
       } })}
-    </Fragment>
+    </FlowProvider>
   </FlowPopover>;
 }
 
@@ -68,7 +69,7 @@ export function FlowTimeWheel(props: FlowTimeProps) {
   return <div className="fk-time" role="group" aria-label={label} data-seconds={precision === "second"}>
     {parts.map((part, i) => <Fragment key={i}>
       {i > 0 && <b aria-hidden>:</b>}
-      <WheelPicker kinetic loop={loop} label={labels[i]}
+      <WheelPicker size={props.size} kinetic loop={loop} label={labels[i]}
         items={i === 0 ? hours : marks} value={Number(part)}
         onChange={next => onChange(parts.map((text, j) => j === i ? marks[next] : text).join(":"))} />
     </Fragment>)}
@@ -150,7 +151,7 @@ type Bounds = {
   disabledDate?: (date: string) => boolean;
   shortcuts?: readonly { label: string; date: string }[];
 };
-type RangeProps = Bounds & { label: string; value: readonly [string, string]; onChange: (dates: [string, string]) => void };
+type RangeProps = Bounds & { size?: FlowSize; label: string; value: readonly [string, string]; onChange: (dates: [string, string]) => void };
 type CalendarProps = (PickerProps & Bounds & { range?: false }) | (RangeProps & { range: true });
 
 export function FlowCalendar(props: CalendarProps) {
@@ -172,7 +173,8 @@ function Calendar(props: CalendarProps & { inline?: boolean }) {
   const [cursor, move] = useState<string | null>(null);
   const [hover, preview] = useState<number | null>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const { transition, en } = useFlow("FlowSelector");
+  const { transition, en, size: inherited } = useFlow("FlowSelector");
+  const size = props.size ?? inherited;
   useLayoutEffect(() => {
     const focus = document.activeElement;
     if ((cursor || inline) && grid.current && ((!inline && focus === document.body) || grid.current.contains(focus) ||
@@ -236,21 +238,21 @@ function Calendar(props: CalendarProps & { inline?: boolean }) {
   }
   const trigger = props.range ? `${label} · ${value} – ${end}` : `${label} · ${value}`;
   const content = <>
-    {shortcuts?.map(item => <FlowButton key={item.label} size="small" variant="secondary"
+    {shortcuts?.map(item => <FlowButton key={item.label} size={size} variant="secondary"
       disabled={!validDate(item.date) || blocked(item.date)} onClick={() => choose(item.date)}>{item.label}</FlowButton>)}
     {props.range && <div className="fk-date-status" role="status">{en ?
       anchor ? `From ${anchor} · Choose end date` : "Choose start date" :
       anchor ? `起点 ${anchor} · 请选择终点` : "请选择起点"}</div>}
     <div className="fk-calendar-head">
-      <FlowButton size="small" variant="ghost" aria-label={en ? "Previous month" : "上个月"} disabled={month === min.slice(0, 7)}
+      <FlowButton size={size} iconOnly variant="ghost" aria-label={en ? "Previous month" : "上个月"} disabled={month === min.slice(0, 7)}
         onClick={() => navigate(0, -1)}>‹</FlowButton>
       <strong aria-live="polite">{month}</strong>
-      <FlowButton size="small" variant="ghost" aria-label={en ? "Next month" : "下个月"} disabled={month === max.slice(0, 7)}
+      <FlowButton size={size} iconOnly variant="ghost" aria-label={en ? "Next month" : "下个月"} disabled={month === max.slice(0, 7)}
         onClick={() => navigate(0, 1)}>›</FlowButton>
     </div>
     <div className="fk-week" aria-hidden>{(en ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] :
       [..."一二三四五六日"]).map(d => <span key={d}>{d}</span>)}</div>
-    <div ref={grid} className="fk-calendar" tabIndex={-1} onPointerLeave={() => preview(null)}
+    <div ref={grid} className="fk-calendar" data-flow-size={size} tabIndex={-1} onPointerLeave={() => preview(null)}
       onKeyDown={e => {
         const delta: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
         if (e.key === "Home" || e.key === "End") {
@@ -284,5 +286,5 @@ function Calendar(props: CalendarProps & { inline?: boolean }) {
         toggle(false);
       }
     }}>{content}</div>;
-  return <FlowPopover label={label} trigger={trigger} open={cursor !== null} onChange={toggle}>{content}</FlowPopover>;
+  return <FlowPopover triggerSize={size} label={label} trigger={trigger} open={cursor !== null} onChange={toggle}>{content}</FlowPopover>;
 }

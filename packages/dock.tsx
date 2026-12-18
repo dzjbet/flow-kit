@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, type ReactNode } from "react";
 import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 
 type DockItem = { id: string; label: string; icon: ReactNode };
 
@@ -23,12 +23,14 @@ function Lens({ cursor, index, children }: {
 }
 
 /** The buttons stay put. Only the artwork moves under the pointer. */
-export function FlowDock({ items, label, value, onChange }: {
+export function FlowDock({ items, label, value, onChange, size }: {
+  size?: FlowSize;
   items: readonly DockItem[];
   label: string;
   value: string;
   onChange: (id: string) => void;
 }) {
+  const { size: inherited } = useFlowSettings();
   const cursor = useMotionValue(-10);
   const reset = () => cursor.set(-10);
   useEffect(() => {
@@ -36,7 +38,7 @@ export function FlowDock({ items, label, value, onChange }: {
     window.addEventListener("blur", clear);
     return () => window.removeEventListener("blur", clear);
   }, [cursor]);
-  return <div className="fk-dock" role="group" aria-label={label}
+  return <div className="fk-dock" data-flow-size={size ?? inherited} role="group" aria-label={label}
     onPointerMove={e => {
       if (e.pointerType === "touch") return;
       const box = e.currentTarget.getBoundingClientRect();

@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 /** Integer range. Pointer snapping is separate from the native keyboard step. */
-export function FlowSlider({ value, label, onChange, name, disabled,
+export function FlowSlider({ value, label, onChange, name, disabled, size,
   min = 0, max = 100, step = 1, marks, snap = true, formatValue }: {
   value: number;
+  size?: FlowSize;
   label: string;
   onChange: (value: number) => void;
   name?: string;
@@ -18,7 +19,7 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   snap?: boolean | "progressive";
   formatValue?: (value: number) => string;
 }) {
-  const { transition, reduced } = useFlow("FlowSlider");
+  const { transition, reduced, size: inherited } = useFlow("FlowSlider");
   const [pointer, setPointer] = useState<number | null>(null);
   const range = max - min;
   if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || !Number.isSafeInteger(step)
@@ -61,7 +62,7 @@ export function FlowSlider({ value, label, onChange, name, disabled,
   const anchor = position < 10 ? 10 + position * 4 : position > 90 ? 90 - (100 - position) * 4 : 50;
   const release = () => setPointer(null);
   return (
-    <div className="fk-slider" data-disabled={disabled} dir="ltr">
+    <div className="fk-slider" data-flow-size={size ?? inherited} data-disabled={disabled} dir="ltr">
       <div className="fk-rail">
         <motion.div initial={false} animate={{ scaleX: position / 100 }}
           transition={follow} className="fk-fill" />

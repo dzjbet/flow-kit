@@ -1,7 +1,7 @@
 "use client";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { FlowButton, FlowSelector } from "./index.js";
-import { useFlowAppearance, useFlowSettings } from "./provider.js";
+import { sizes, useFlowAppearance, useFlowSettings, type FlowSize } from "./provider.js";
 import { materials, palettes, type FlowTheme, type Palette } from "./theme.js";
 import { FlowPopover } from "./popover.js";
 import { presets } from "./motion.js";
@@ -11,7 +11,8 @@ const effects = ["reveal", "fade", "instant"] as const;
 const modes = ["A", "B", "C"] as const;
 
 /** Immediate edits in the nearest appearance scope. For drafts, control that scope. */
-export function FlowAppearance({ inline = false, trigger }: {
+export function FlowAppearance({ inline = false, trigger, triggerSize }: {
+  triggerSize?: FlowSize;
   /** Embed in a settings page or dialog instead of opening a popover. */
   inline?: boolean;
   /** Non-interactive content for the built-in button. */
@@ -22,15 +23,29 @@ export function FlowAppearance({ inline = false, trigger }: {
   const label = en ? "Appearance" : "外观设置";
   const editor = <FlowThemePicker>
     <FlowThemeToggle />
+    <FlowSizePicker />
     <FlowMotionPicker />
     <strong>{en ? "Material" : "材质"}</strong>
     <FlowMaterialPicker inline />
   </FlowThemePicker>;
   if (inline) return editor;
   return <div className="fk-appearance">
-    <FlowPopover label={label} trigger={trigger ?? label} open={open} onChange={setOpen}>
+    <FlowPopover triggerSize={triggerSize} label={label} trigger={trigger ?? label} open={open} onChange={setOpen}>
       {editor}
     </FlowPopover>
+  </div>;
+}
+
+/** Edits the nearest appearance size, even inside a locally sized toolbar. */
+export function FlowSizePicker({ label }: { label?: string }) {
+  const { size, update } = useFlowAppearance();
+  const en = useFlowSettings().locale === "en-US";
+  const title = label ?? (en ? "Control size" : "控件尺寸");
+  return <div className="fk-size-picker">
+    <h3>{title}</h3>
+    <FlowSelector size="medium" label={title} indicator="stretch" value={sizes.indexOf(size)}
+      items={en ? ["Mini", "Small", "Medium", "Large"] : ["迷你", "小", "中", "大"]}
+      onChange={i => { if (size !== sizes[i]) update({ size: sizes[i] }); }} />
   </div>;
 }
 
@@ -49,7 +64,8 @@ export function FlowMotionPicker({ label }: { label?: string }) {
   </div>;
 }
 
-export function FlowMaterialPicker({ inline = false }: {
+export function FlowMaterialPicker({ inline = false, size }: {
+  size?: FlowSize;
   /** Render the choices inside an existing panel. */
   inline?: boolean;
 }) {
@@ -58,7 +74,7 @@ export function FlowMaterialPicker({ inline = false }: {
   const en = useFlowSettings().locale === "en-US";
   const active = materials.findIndex(([id]) => id === material);
   const label = en ? "Choose material" : "选择材质";
-  const list = <FlowSelector label={en ? "Material" : "控件材质"} vertical value={active}
+  const list = <FlowSelector size={size} label={en ? "Material" : "控件材质"} vertical value={active}
     onChange={i => update({ material: materials[i][0] })}
     items={materials.map(([id, name, english]) => <span key={id} className="fk-material-option">
       <i className="fk-sample" data-flow-material={id} />
@@ -66,7 +82,7 @@ export function FlowMaterialPicker({ inline = false }: {
       {id === material && <b aria-hidden>✓</b>}
     </span>)} />;
   return <div className="fk-materials">
-    {inline ? list : <FlowPopover label={label} open={open} onChange={setOpen}
+    {inline ? list : <FlowPopover triggerSize={size} label={label} open={open} onChange={setOpen}
       trigger={<span title={materials[active][en ? 2 : 1]}><i className="fk-sample" data-flow-material={material} />{en ? "Material" : "材质"}</span>}>
       <strong>{label}</strong>{list}
     </FlowPopover>}
@@ -84,10 +100,10 @@ function useThemeControl() {
   return { theme, effect, paint, update, en };
 }
 
-export function FlowThemeToggle({ children }: { children?: ReactNode }) {
+export function FlowThemeToggle({ children, size }: { children?: ReactNode; size?: FlowSize }) {
   const { theme, paint, en } = useThemeControl();
   const label = theme.dark ? (en ? "Switch to light" : "切换浅色") : (en ? "Switch to dark" : "切换深色");
-  return <FlowButton variant="ghost" size="small" aria-label={label}
+  return <FlowButton variant="ghost" size={size} aria-label={label}
     onClick={e => paint({ ...theme, dark: !theme.dark,
       palette: theme.palette === "oled" && theme.dark ? "mono" : theme.palette }, e)}>
     {children ?? label}

@@ -1,9 +1,11 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { FlowInput } from "./input.js";
+import type { FlowSize } from "./provider.js";
 
 /** Text is immediate. Only user edits / Enter issue searches; the host owns the results. */
-export function FlowSearch({ label, value, onChange, onSearch, delay = 250, disabled, name }: {
+export function FlowSearch({ label, value, onChange, onSearch, delay = 250, disabled, name, size }: {
+  size?: FlowSize;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -34,7 +36,7 @@ export function FlowSearch({ label, value, onChange, onSearch, delay = 250, disa
       latest.current(text);
     }, delay) };
   }
-  return <FlowInput label={label} value={value} name={name} disabled={disabled}
+  return <FlowInput size={size} label={label} value={value} name={name} disabled={disabled}
     enterKeyHint="search" clearable autoComplete="off"
     onCompositionStart={() => { cancel(); composing.current = true; }}
     onCompositionEnd={e => { composing.current = false; schedule(e.currentTarget.value); }}

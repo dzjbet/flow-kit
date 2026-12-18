@@ -1,10 +1,14 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { useDragCancel } from "./preview.js";
 
-export function FlowSwitch({ checked, onChange, label, disabled, name, value = "on", draggable = false }: {
+// The knob travels exactly one diameter between the two padded stops.
+const travelBySize = { mini: 16, small: 18, medium: 20, large: 24 };
+
+export function FlowSwitch({ checked, onChange, label, disabled, name, value = "on", draggable = false, size }: {
+  size?: FlowSize;
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
@@ -13,7 +17,9 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
   value?: string;
   draggable?: boolean | "elastic";
 }) {
-  const { transition, reduced } = useFlow("FlowSwitch");
+  const { transition, reduced, size: inherited } = useFlow("FlowSwitch");
+  const controlSize = size ?? inherited;
+  const distance = travelBySize[controlSize];
   const gesture = useRef<{ id: number; owner: HTMLButtonElement; start: number; moved: boolean } | null>(null);
   const [preview, show] = useState<number | null>(null);
   const skipClick = useRef(false);
@@ -25,9 +31,9 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
     skipClick.current = true;
     show(null);
   }
-  useLayoutEffect(cancel, [checked, disabled, draggable]);
+  useLayoutEffect(cancel, [checked, disabled, draggable, controlSize]);
   useDragCancel(preview !== null, cancel);
-  const offset = (delta: number) => Math.max(0, Math.min(1, Number(checked) + delta / 20));
+  const offset = (delta: number) => Math.max(0, Math.min(1, Number(checked) + delta / distance));
   const elastic = draggable === "elastic";
   const progress = preview ?? Number(checked);
   const held = preview !== null && !reduced;
@@ -41,6 +47,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
   const stretch = elastic ? .24 + .18 * Math.sin(progress * Math.PI) : .14;
   return <>
     <button type="button" className="fk-switch" aria-label={label} role="switch"
+      data-flow-size={controlSize} style={{ width: distance * 2 + 8, height: distance + 8 }}
       aria-checked={checked} disabled={disabled} data-drag={!!draggable} data-elastic={elastic}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0 || gesture.current) return;
@@ -48,7 +55,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
         if (!draggable || disabled) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         gesture.current = { id: e.pointerId, owner: e.currentTarget, start: e.clientX, moved: false };
-        if (elastic && !reduced) cursor.jump(Number(checked) * 20);
+        if (elastic && !reduced) cursor.jump(Number(checked) * distance);
         show(Number(checked));
       }}
       onPointerMove={e => {
@@ -58,7 +65,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
         g.moved ||= Math.abs(delta) >= 4;
         if (g.moved) {
           const next = offset(delta);
-          if (elastic && !reduced) cursor.set(next * 20);
+          if (elastic && !reduced) cursor.set(next * distance);
           show(next);
         }
       }}

@@ -18,8 +18,8 @@ import { FlowScrollbar } from "./scrollbar.js";
 export { FlowScrollbar };
 export { FlowIndicator, type IndicatorStyle };
 export { FlowProvider, useReducedMotion, useFlowSettings, type FlowDefaults, type FlowLocale, type FlowSize } from "./provider.js";
-export { defaultAppearance, useFlowAppearance, type FlowAppearanceValue } from "./provider.js";
-export { FlowAppearance, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker, FlowMotionPicker } from "./appearance.js";
+export { defaultAppearance, sizes, useFlowAppearance, type FlowAppearanceValue } from "./provider.js";
+export { FlowAppearance, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker, FlowMotionPicker, FlowSizePicker } from "./appearance.js";
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
@@ -68,6 +68,7 @@ export * from "./theme.js";
 export { changeTheme, type ThemeEffect } from "./reveal.js";
 
 export function FlowSelector({
+  size,
   items,
   value,
   onChange,
@@ -76,16 +77,18 @@ export function FlowSelector({
   label,
 }: {
   items: readonly ReactNode[];
+  size?: FlowSize;
   value: number;
   onChange: (index: number) => void;
   vertical?: boolean;
   indicator?: IndicatorStyle;
   label: string;
 }) {
-  const { transition } = useFlow("FlowSelector");
+  const { transition, size: inherited } = useFlow("FlowSelector");
   return (
     <div
       className={`fk-selector${vertical ? " fk-vertical" : ""}`}
+      data-flow-size={size ?? inherited}
       role="group"
       aria-label={label}
       style={{ "--fk-size": `${100 / items.length}%` } as CSSProperties}
@@ -109,6 +112,7 @@ export function FlowSelector({
 }
 
 export function FlowDisclosure({
+  size,
   title,
   children,
   open,
@@ -116,6 +120,7 @@ export function FlowDisclosure({
   spatial = false,
 }: {
   title: ReactNode;
+  size?: FlowSize;
   children: ReactNode;
   open: boolean;
   onChange: (open: boolean) => void;
@@ -123,7 +128,7 @@ export function FlowDisclosure({
 }) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
-  const { transition, reduced } = useFlow("FlowDisclosure");
+  const { transition, reduced, size: inherited } = useFlow("FlowDisclosure");
   const depth = spatial && !reduced;
   return (
     <section className="fk-disclosure" onKeyDown={e => {
@@ -134,6 +139,7 @@ export function FlowDisclosure({
       }
     }}>
       <motion.button
+        data-flow-size={size ?? inherited}
         ref={trigger}
         whileTap={depth ? { scale: .982, y: 1.5 } : undefined}
         transition={transition}

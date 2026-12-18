@@ -1,10 +1,10 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { usePreview } from "./preview.js";
 
-type Scale = { label: string; min?: number; max?: number; step?: number; disabled?: boolean };
+type Scale = { label: string; size?: FlowSize; min?: number; max?: number; step?: number; disabled?: boolean };
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
 
 // Count steps as integers so fractional increments never accumulate rounding errors.
@@ -33,7 +33,7 @@ type NumberProps = Scale & {
   { allowEmpty?: false; value: number; onChange: (value: number) => void });
 
 export function FlowNumberField(props: NumberProps) {
-  const { reduced, transition, defaults, en } = useFlow("FlowSlider");
+  const { reduced, transition, defaults, en, size } = useFlow("FlowSlider");
   const { label, value, onChange, min = 0, max = 100, step = 1, disabled, wheel = defaults.numberField?.wheel ?? false,
     precision, format, prefix, suffix } = props;
   if (precision !== undefined && (!Number.isInteger(precision) || precision < 0 || precision > 100))
@@ -111,7 +111,7 @@ export function FlowNumberField(props: NumberProps) {
       window.removeEventListener("blur", reset);
     };
   }, [wheel, disabled, preview, base, parsed, source, onChange, reduced, transition, offset]);
-  return <div className="fk-number" data-active={preview !== null}>
+  return <div className="fk-number" data-flow-size={props.size ?? size} data-active={preview !== null}>
     <span aria-hidden className="fk-scrub" {...events} onPointerDown={e => {
       if (disabled || parsed === null) return;
       e.preventDefault();
@@ -150,12 +150,12 @@ export function FlowNumberField(props: NumberProps) {
 }
 
 type Pair = [number, number];
-export function FlowRangeSlider({ label, value, onChange, min = 0, max = 100, step = 1, disabled }: Scale & {
+export function FlowRangeSlider({ label, value, onChange, min = 0, max = 100, step = 1, disabled, size }: Scale & {
   value: readonly [number, number];
   onChange: (value: Pair) => void;
 }) {
   const { at, index, count } = scale(min, max, step);
-  const { reduced, transition, en } = useFlow("FlowSlider");
+  const { reduced, transition, en, size: inherited } = useFlow("FlowSlider");
   const [low, high] = value.map(index);
   function commit([a, b]: Pair) {
     if (!disabled && (low !== a || high !== b)) onChange([at(a), at(b)]);
@@ -181,7 +181,7 @@ export function FlowRangeSlider({ label, value, onChange, min = 0, max = 100, st
   }, [dragging, reduced, low, high, count, left, right, transition]);
   const change = (upper: boolean, n: number): Pair => upper
     ? [low, clamp(n, low, count)] : [clamp(n, 0, high), high];
-  return <div className="fk-range" role="group" aria-label={label} aria-disabled={disabled}>
+  return <div className="fk-range" data-flow-size={size ?? inherited} role="group" aria-label={label} aria-disabled={disabled}>
     <div>{label}<strong>{at(a)} – {at(b)}</strong></div>
     <div className="fk-range-rail" data-grip={preview?.grip} {...events} onPointerDown={e => {
       if (disabled || preview || !e.isPrimary || e.button !== 0) return;

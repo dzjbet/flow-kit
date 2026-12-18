@@ -4,7 +4,7 @@ import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from "reac
 import { animate, motion, useMotionValue } from "motion/react";
 import { useTableColumns } from "./table-columns.js";
 import { FlowCheckbox } from "./checkbox.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { FlowPagination, pageWindow, type Pagination } from "./pagination.js";
 import { changeSubset } from "./filters.js";
 import { FlowSkeleton } from "./skeleton.js";
@@ -23,7 +23,8 @@ export type FlowColumn<T> = {
 
 export function FlowTable<T>({ label, rows, rowKey, columns, selection, pagination, loading = false,
   sort: controlled, onSortChange,
-  compact = false, empty, flowing = true, onColumnsChange, detail }: {
+  compact = false, size, empty, flowing = true, onColumnsChange, detail }: {
+  size?: FlowSize;
   label: string;
   rows: readonly T[];
   rowKey: (row: T) => string;
@@ -52,7 +53,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
   };
   empty?: ReactNode;
 }) {
-  const { reduced, transition, en } = useFlow();
+  const { reduced, transition, en, size: inherited } = useFlow();
   const editor = useTableColumns(columns, onColumnsChange);
   const prefix = useId();
   const span = columns.length + Number(!!selection) + Number(!!detail);
@@ -81,7 +82,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     ? { ...transition, stiffness: transition.stiffness * 1.35, damping: transition.damping * 1.16 }
     : transition;
   return <>
-  <FlowScrollbar><div className="fk-table" data-compact={compact} data-selectable={!!selection} data-track={track}
+  <FlowScrollbar><div className="fk-table" data-flow-size={size ?? inherited} data-compact={compact} data-selectable={!!selection} data-track={track}
     data-flowing={flowing} data-editable={!!onColumnsChange} data-moving={editor.moving}
     onKeyDown={e => {
       clearPreview();
@@ -95,7 +96,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     <table aria-label={label} aria-busy={loading} style={{ width: editor.widths.every(Boolean) ? "auto" : undefined }}>
       <thead><tr>
         {selection && <th scope="col" aria-label={en ? "Select" : "选择"}>
-          {selection.selectAll && <FlowCheckbox hideLabel label={en ? "Select page" : "全选本页"} disabled={!eligible.length}
+          {selection.selectAll && <FlowCheckbox size={size} hideLabel label={en ? "Select page" : "全选本页"} disabled={!eligible.length}
             indeterminate={count > 0 && count < eligible.length}
             checked={count > 0 && count === eligible.length}
             onChange={next => selection.onChange(changeSubset(selection.ids, eligible, next))} />}
@@ -153,7 +154,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
             {selection && <td>
               {track && <motion.i className="fk-row-mark" aria-hidden initial={false}
                 animate={{ scaleY: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={lead} />}
-              <FlowCheckbox hideLabel label={selection.label(row)} checked={checked} disabled={selection.disabled?.(row)}
+              <FlowCheckbox size={size} hideLabel label={selection.label(row)} checked={checked} disabled={selection.disabled?.(row)}
                 onChange={() => selection.onChange(checked
                   ? selection.ids.filter(key => key !== id) : [...selection.ids, id])} />
             </td>}
@@ -184,6 +185,6 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
       </tbody>
     </table>
   </div></FlowScrollbar>
-  {pagination && <FlowPagination {...pagination} disabled={loading} total={pagination.total ?? ordered.length} label={`${label}${en ? " pagination" : "分页"}`} />}
+  {pagination && <FlowPagination {...pagination} size={pagination.size ?? size} disabled={loading} total={pagination.total ?? ordered.length} label={`${label}${en ? " pagination" : "分页"}`} />}
   </>;
 }

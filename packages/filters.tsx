@@ -1,9 +1,10 @@
 "use client";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type FlowOption = { id: string; label: string; disabled?: boolean; count?: number };
 export type Choices = {
+  size?: FlowSize;
   label: string;
   options: readonly FlowOption[];
   value: readonly string[];
@@ -26,10 +27,10 @@ export function changeSubset(value: readonly string[], ids: readonly string[], c
 }
 
 /** The host defines the meaning of an empty selection and how filters combine. */
-export function FlowFilters({ label, options, value, onChange, disabled, ink = false }: Choices & { ink?: boolean }) {
-  const { transition, reduced } = useFlow("FlowFilters");
+export function FlowFilters({ label, options, value, onChange, disabled, ink = false, size }: Choices & { ink?: boolean }) {
+  const { transition, reduced, size: inherited } = useFlow("FlowFilters");
   const ids = new Set(value);
-  return <div className="fk-filters" data-ink={ink} role="group" aria-label={label}>
+  return <div className="fk-filters" data-flow-size={size ?? inherited} data-ink={ink} role="group" aria-label={label}>
     {options.map(option => {
       const selected = ids.has(option.id);
       return <motion.button type="button" key={option.id} aria-pressed={selected}

@@ -4,10 +4,11 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type RefObject } fro
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { FlowInput } from "./input.js";
 import { useFloating } from "./floating.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import type { FlowOption } from "./filters.js";
 
-function Suggestions({ anchor, id, rows, index, point, choose }: {
+function Suggestions({ anchor, id, rows, index, point, choose, size }: {
+  size: FlowSize;
   anchor: RefObject<HTMLInputElement | null>; id: string; rows: readonly FlowOption[];
   index: number; point: (id: string | null) => void; choose: (option: FlowOption) => void;
 }) {
@@ -21,7 +22,7 @@ function Suggestions({ anchor, id, rows, index, point, choose }: {
   return <motion.div ref={panel} popover="manual" className="fk-popover fk-panel" inert={!present}
     initial={closed} animate={{ opacity: 1, scaleY: 1 }} exit={closed} transition={transition}
     onMouseDown={e => e.preventDefault()}>
-    <FlowScrollbar><div role="listbox" id={id} className="fk-choice-list" onPointerLeave={() => point(null)}>
+    <FlowScrollbar><div role="listbox" id={id} className="fk-choice-list" data-flow-size={size} onPointerLeave={() => point(null)}>
       {index >= 0 && <motion.span aria-hidden initial={false} animate={{ y: `${index * 100}%` }} transition={transition} />}
       {rows.map((row, i) => <button key={row.id} type="button" tabIndex={-1} id={`${id}-${i}`}
         role="option" aria-selected={index === i} disabled={row.disabled}
@@ -32,7 +33,8 @@ function Suggestions({ anchor, id, rows, index, point, choose }: {
 }
 
 export function FlowAutoComplete({ label, value, onChange, options, onSelect, filter, loading,
-  error, empty, disabled, onSearch }: {
+  error, empty, disabled, onSearch, size }: {
+  size?: FlowSize;
   label: string; value: string; onChange: (text: string) => void;
   options: readonly FlowOption[]; onSelect?: (id: string) => void;
   filter?: false | ((option: FlowOption, query: string) => boolean);
@@ -41,7 +43,7 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect, fi
   onSearch?: (query: string) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
-  const { en } = useFlow();
+  const { en, size: inherited } = useFlow();
   const id = useId();
   const [open, show] = useState(false);
   const [cursor, point] = useState<string | null>(null);
@@ -60,7 +62,7 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect, fi
     onSelect?.(row.id);
   }
   return <>
-    <FlowInput ref={input} label={label} role="combobox" autoComplete="off" aria-autocomplete="list"
+    <FlowInput size={size} ref={input} label={label} role="combobox" autoComplete="off" aria-autocomplete="list"
       aria-expanded={visible} aria-controls={visible ? id : undefined}
       aria-activedescendant={visible && index >= 0 ? `${id}-${index}` : undefined}
       disabled={disabled} aria-busy={loading} error={error}
@@ -80,7 +82,7 @@ export function FlowAutoComplete({ label, value, onChange, options, onSelect, fi
         } else return;
         e.preventDefault();
       }} />
-    <AnimatePresence>{visible && <Suggestions anchor={input} id={id} rows={rows}
+    <AnimatePresence>{visible && <Suggestions size={size ?? inherited} anchor={input} id={id} rows={rows}
       index={index} point={point} choose={choose} />}</AnimatePresence>
   </>;
 }
