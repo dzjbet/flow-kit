@@ -315,6 +315,7 @@ export function Quality() {
 - `FlowSelector`、`FlowDisclosure`、`FlowTabs`、`FlowSteps`、`FlowDock`、`FlowContextMenu`、`FlowCommand`、`FlowPagination`、`FlowTable` 同样支持 `size`。表格 `compact` 进一步减少行内留白，`pagination.size` 可覆盖表格尺寸，`pageSize` 只控制条数。`FlowDialog` 和 `FlowPopover` 内置按钮用 `triggerSize`，弹窗 `size` 仍表示宽度。
 - `FlowDatePicker`、`FlowDateRangePicker`、`FlowCalendar`、`FlowTimePicker`、`FlowTimeWheel`、`WheelPicker`、`FlowColorPicker` 支持 `size`。开关行程、滑块和滚轮按结构缩放，滚轮每行 28 / 34 / 42 / 50px。刻度值、时间精度和业务确认保持原契约。布局容器、显式像素宽度及排序列表的 `pitch` 独立配置。
 - `FlowVirtualList` 按 `size` 取 28 / 34 / 44 / 52px 行距，显式 `pitch` 优先。`FlowCard` 的标题和封面、`FlowIsland` 的触发器、`FlowImagePreview` 工具按钮、`FlowThemeToggle` 和 `FlowMaterialPicker` 可用 `size`。`FlowAppearance` 的弹出按钮用 `triggerSize`。
+- `FlowTooltip`、`FlowScrollbar` 和 `SwipeActions` 也接受 `size?: FlowSize`，默认跟随所在区域。气泡尺寸独立于触发器，纯图标触发器用 `FlowButton iconOnly`。横纵滚动条静止粗细为 2 / 3 / 4 / 6px，抓取区保持 14px。滑动操作展开宽度为 64 / 72 / 88 / 104px，换档不执行操作。
 - `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。
 - `BottomSheet` 默认 `0 / 1 / 2`；传 `snapPoints={[0.4, 0.7, 1]}` 后 0 关闭、1 起按档位对应最大高度的比例。至少两档、正数严格递增、末项 1，与 `halfRatio` 互斥。最小档位需为标题和底部操作留足空间。
 - `FlowContextMenu` 用 `group`、非交互 `content` 和 `shortcut`。仅菜单打开且焦点在其中时响应快捷键，修饰键依次为 `Control+Alt+Shift+Meta`，例 `Control+Shift+K`；保留方向键、Home、End、Tab 和 Esc。

@@ -1,5 +1,50 @@
 import { test, expect } from "@playwright/test";
 
+test("button, tooltip, scrollbar and swipe examples follow all four sizes", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const picker = page.getByRole("group", { name: "全局控件尺寸" });
+  for (const [size, height, grip, width] of [
+    ["mini", 24, 2, 64], ["small", 28, 3, 72], ["medium", 36, 4, 88], ["large", 44, 6, 104],
+  ] as const) {
+    await page.goto("/#press");
+    await picker.getByText(size).click();
+    const buttons = page.locator(".press-demo button");
+    await expect(buttons).toHaveCount(2);
+    for (const button of await buttons.all()) await expect(button).toHaveCSS("height", `${height}px`);
+    await page.goto("/#tooltip");
+    const tool = page.getByRole("button", { name: "新歌提醒" });
+    await expect(tool).toHaveCSS("width", `${height}px`);
+    await expect(tool).toHaveCSS("height", `${height}px`);
+    await tool.hover();
+    const tip = page.getByRole("tooltip");
+    await expect(tip).toBeVisible();
+    await expect(tip.locator("span")).toHaveCSS("padding-top", `${(height - 20) / 2}px`);
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await page.goto("/#scrollbar");
+    await page.getByRole("button", { name: "双向", exact: true }).click();
+    for (const axis of ["x", "y"]) {
+      const thumb = page.locator(`.canvas .fk-scroll-${axis} > span`);
+      await expect(thumb).toBeVisible();
+      await expect(thumb).toHaveCSS(axis === "x" ? "height" : "width", "14px");
+      expect(await thumb.evaluate((el, axis) => {
+        const style = getComputedStyle(el, "::before");
+        return axis === "x" ? style.height : style.width;
+      }, axis)).toBe(`${grip}px`);
+    }
+    await page.goto("/#actions");
+    const face = page.getByRole("group", { name: "Afterglow 操作" });
+    await face.press("ArrowRight");
+    await expect.poll(() => face.evaluate(el =>
+      el.getBoundingClientRect().left - el.parentElement!.getBoundingClientRect().left)).toBe(width);
+    await face.press("Tab");
+    await page.keyboard.press("Escape");
+    await expect(face).toBeFocused();
+    await expect(page.getByText("未收藏 · 未入队")).toBeVisible();
+  }
+});
+
 test("theme size, lab preview, copied source and saved preference agree without resetting edits", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ reducedMotion: "reduce" });

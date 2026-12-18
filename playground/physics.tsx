@@ -62,13 +62,13 @@ function Island() {
         <div className="island-line">
           <div><Landscape record={records[mode === 0 ? 1 : 0]} /></div>
           <span>{mode === 0 ? "Theo Vale" : "Afterglow"}<small>{["Ambient", "离线专辑", "我的收藏"][mode]}</small></span>
-          {mode === 0 ? <FlowButton size="small" variant="secondary" aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
+          {mode === 0 ? <FlowButton iconOnly variant="secondary" aria-label={playing ? "暂停播放" : "继续播放"} onClick={() => play(!playing)}>
             <FlowIconMorph kind="play" active={playing} size={18} />
-          </FlowButton> : mode === 1 ? <FlowButton size="small" variant="secondary" onClick={() => {
+          </FlowButton> : mode === 1 ? <FlowButton variant="secondary" onClick={() => {
             if (complete) setProgress(0);
             else pause(!paused);
           }}>{complete ? "重试" : paused ? "继续" : "暂停"}</FlowButton>
-            : <FlowButton size="small" variant="secondary" onClick={() => expand(false)}>收起</FlowButton>}
+            : <FlowButton variant="secondary" onClick={() => expand(false)}>收起</FlowButton>}
         </div>
         {mode === 1 && <progress aria-label="模拟下载" value={progress} max={100} />}
       </FlowIsland>
@@ -115,7 +115,7 @@ export const physics = [
   const [paused, pause] = useState(false);
   return <FlowIsland title="Blue Hour" icon="♫" status={paused ? "暂停" : "播放中"}
     open={open} onChange={set}>
-    <FlowButton size="small" variant="secondary" onClick={() => pause(!paused)}>{paused ? "继续" : "暂停"}</FlowButton>
+    <FlowButton variant="secondary" onClick={() => pause(!paused)}>{paused ? "继续" : "暂停"}</FlowButton>
   </FlowIsland>;`,
   },
   {

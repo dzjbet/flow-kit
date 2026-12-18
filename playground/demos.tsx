@@ -90,7 +90,7 @@ function Playlist({ enhanced }: { enhanced: boolean }) {
     <div className="playlist">
       <div className="playlist-heading">
         <ListMusic size={18} /> 播放队列 <span>{items.length} 首曲目</span>
-        <FlowButton variant="ghost" size="small" onClick={() => setItems(items.length === songs.length ? [...items, ...encore]
+        <FlowButton variant="ghost" onClick={() => setItems(items.length === songs.length ? [...items, ...encore]
           : items.filter(song => songs.includes(song)))}>{items.length === songs.length ? "试试长列表" : "收起长列表"}</FlowButton>
       </div>
       <SortableList
@@ -262,7 +262,7 @@ function Press({ variant }: { variant: number }) {
           </>
         )}
       </FlowButton>
-      <FlowButton size="small" variant="secondary" onClick={() => busy(!loading)}>
+      <FlowButton variant="secondary" onClick={() => busy(!loading)}>
         {loading ? "结束等待" : "模拟等待"}
       </FlowButton>
     </div>
@@ -292,7 +292,7 @@ function TimerWheel() {
   return (
     <div className="demo-card wheel-demo">
       <h3>定时关闭
-        {typeof AudioContext !== "undefined" && <FlowButton variant="ghost" size="small" aria-pressed={sound} onClick={() => {
+        {typeof AudioContext !== "undefined" && <FlowButton variant="ghost" aria-pressed={sound} onClick={() => {
           if (sound) {
             void audio.current?.close();
             audio.current = null;
@@ -329,9 +329,9 @@ function QueueSheet({ enhanced }: { enhanced: boolean }) {
         <FlowButton onClick={() => set(1)}><ListMusic />查看队列</FlowButton>
       </div>}
       footer={<>
-        <FlowButton size="small" variant="secondary" aria-pressed={pinned}
+        <FlowButton variant="secondary" aria-pressed={pinned}
           onClick={() => pin(!pinned)}>{pinned ? "解除锁定" : "锁定抽屉"}</FlowButton>
-        <FlowButton size="small" onClick={() => { pin(false); set(0); }}>完成</FlowButton>
+        <FlowButton onClick={() => { pin(false); set(0); }}>完成</FlowButton>
       </>}>
       <ol className="queue">
         {[...songs, ...encore].map(([title, artist, time], i) => <li key={title}>
@@ -363,11 +363,11 @@ function Notifications({ variant }: { variant: number }) {
   }
   return <div className="toast-demo">
     <div className="toast-tools">
-      <FlowButton size="small" onClick={add}><Plus />模拟切歌</FlowButton>
-      <FlowButton size="small" variant="secondary" onClick={favorite} disabled={liked}>
+      <FlowButton onClick={add}><Plus />模拟切歌</FlowButton>
+      <FlowButton variant="secondary" onClick={favorite} disabled={liked}>
         {liked ? "已收藏" : "收藏"}
       </FlowButton>
-      <FlowButton size="small" variant="secondary" onClick={() => set([])} disabled={!items.length}>
+      <FlowButton variant="secondary" onClick={() => set([])} disabled={!items.length}>
         清空
       </FlowButton>
     </div>
@@ -392,8 +392,8 @@ function AlbumDialog({ enhanced }: { enhanced: boolean }) {
     <div className="track"><strong>{title}</strong><small>Theo Vale</small></div>
     <FlowDialog label="曲目信息" trigger="详情" fromTrigger={enhanced} open={open} onChange={set}
       dismissible={!dirty} footer={<>
-        <FlowButton size="small" variant="secondary" onClick={() => dirty ? ask(true) : close()}>取消</FlowButton>
-        <FlowButton size="small" disabled={!dirty || !draft.trim()}
+        <FlowButton variant="secondary" onClick={() => dirty ? ask(true) : close()}>取消</FlowButton>
+        <FlowButton disabled={!dirty || !draft.trim()}
           onClick={() => { save(draft); set(false); }}>保存修改</FlowButton>
       </>}>
       <div className="cover art-1"><i /><b /></div>
@@ -401,8 +401,8 @@ function AlbumDialog({ enhanced }: { enhanced: boolean }) {
       <FlowInput label="曲目名称" value={draft} onChange={edit} maxLength={32}
         hint={dirty ? "已修改，请保存或取消" : "可直接编辑名称"} />
       <FlowDialog label="放弃修改？" open={confirm} onChange={ask} footer={<>
-        <FlowButton variant="secondary" size="small" onClick={() => ask(false)}>继续编辑</FlowButton>
-        <FlowButton variant="danger" size="small" onClick={close}>放弃修改</FlowButton>
+        <FlowButton variant="secondary" onClick={() => ask(false)}>继续编辑</FlowButton>
+        <FlowButton variant="danger" onClick={close}>放弃修改</FlowButton>
       </>}>本次编辑的名称将被丢弃。</FlowDialog>
     </FlowDialog>
   </div>;
@@ -445,7 +445,7 @@ function Tips() {
         const name = ["新歌提醒", "云端同步", "电台模式"][i];
         return <FlowTooltip key={name}
           text={`${on[i] ? "关闭" : "开启"}${name}${i === 2 ? " · 连续播放相似歌曲" : ""}`}>
-          <FlowButton variant="secondary" aria-label={name} aria-pressed={on[i]}
+          <FlowButton iconOnly variant="secondary" aria-label={name} aria-pressed={on[i]}
             onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}><Icon /></FlowButton>
         </FlowTooltip>;
       })}
@@ -542,7 +542,7 @@ export const demos = [
     <FlowButton${variant === 2 ? ' magnetic="tilt"' : enhanced ? " magnetic" : ""} loading={loading} onClick={() => set(!added)}>
       {added ? "已收藏" : "加入收藏"}
     </FlowButton>
-    <FlowButton variant="secondary" size="small" onClick={() => busy(!loading)}>
+    <FlowButton variant="secondary" onClick={() => busy(!loading)}>
       {loading ? "结束等待" : "模拟等待"}
     </FlowButton>
   </>;`,
@@ -596,7 +596,7 @@ export const demos = [
     code: (enhanced: boolean) => `const [snap, set] = useState<0 | 1 | 2>(0);
   return <BottomSheet${enhanced ? " depth" : ""} label="播放队列" snap={snap} onChange={set} halfRatio={0.5} maxHeight={620}
     background={<FlowButton onClick={() => set(1)}>查看队列</FlowButton>}
-    footer={<FlowButton size="small" onClick={() => set(0)}>完成</FlowButton>}>Afterglow</BottomSheet>;`,
+    footer={<FlowButton onClick={() => set(0)}>完成</FlowButton>}>Afterglow</BottomSheet>;`,
   },
   {
     id: "toast", name: "消息通知", api: "ToastStack", icon: MessageSquare, example: Notifications,
@@ -618,7 +618,7 @@ export const demos = [
     hint: "详情 → 修改名称 → 取消 → Esc 退回编辑 · 保存仅在示例内生效",
     code: (enhanced: boolean) => `const [open, set] = useState(false);
   return <FlowDialog${enhanced ? "" : " fromTrigger={false}"} label="曲目信息" trigger="详情" open={open} onChange={set}
-    footer={<FlowButton size="small" onClick={() => set(false)}>完成</FlowButton>}>
+    footer={<FlowButton onClick={() => set(false)}>完成</FlowButton>}>
     Blue Hour · Theo Vale
   </FlowDialog>;`,
   },
@@ -639,8 +639,8 @@ export const demos = [
   return <FlowTooltipGroup>
     {["新歌提醒", "云端同步", "电台模式"].map((name, i) =>
       <FlowTooltip key={name} text={\`\${on[i] ? "关闭" : "开启"}\${name}\${i === 2 ? " · 连续播放相似歌曲" : ""}\`}>
-        <FlowButton variant="secondary" aria-pressed={on[i]}
-          onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}>{name}</FlowButton>
+        <FlowButton iconOnly variant="secondary" aria-label={name} aria-pressed={on[i]}
+          onClick={() => set(old => old.map((v, j) => j === i ? !v : v))}>{["♫", "☁", "◉"][i]}</FlowButton>
       </FlowTooltip>)}
   </FlowTooltipGroup>;`,
   },

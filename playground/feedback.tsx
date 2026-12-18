@@ -27,9 +27,9 @@ function Dashboard() {
     <div className="board-tools">
       <strong>本周收听</strong>
       {draft ? <>
-        <FlowButton size="small" variant="ghost" onClick={() => edit(widgets)}>还原</FlowButton>
-        <FlowButton size="small" variant="ghost" onClick={() => { edit(null); report(false); }}>取消</FlowButton>
-        <FlowButton size="small" onClick={() => {
+        <FlowButton variant="ghost" onClick={() => edit(widgets)}>还原</FlowButton>
+        <FlowButton variant="ghost" onClick={() => { edit(null); report(false); }}>取消</FlowButton>
+        <FlowButton onClick={() => {
           try {
             localStorage.setItem(storage, JSON.stringify(draft));
             set(draft);
@@ -37,7 +37,7 @@ function Dashboard() {
             report(false);
           } catch { report(true); }
         }}>保存</FlowButton>
-      </> : <FlowButton size="small" variant="secondary" onClick={() => edit(layout)}>编辑布局</FlowButton>}
+      </> : <FlowButton variant="secondary" onClick={() => edit(layout)}>编辑布局</FlowButton>}
     </div>
     {error && <p role="alert">保存失败，草稿已保留</p>}
     <FlowDashboard items={draft ?? layout} editing={!!draft} onChange={edit}
@@ -68,9 +68,9 @@ function Loading() {
       </FlowSkeleton>
     </div>
     <div className="presets">
-      <FlowButton size="small" variant="secondary" onClick={() => load(60)}>快 · 60ms</FlowButton>
-      <FlowButton size="small" variant="secondary" onClick={() => load(1100)}>慢 · 1.1s</FlowButton>
-      <FlowButton size="small" variant="secondary" onClick={() => load(250, true)}>失败</FlowButton>
+      <FlowButton variant="secondary" onClick={() => load(60)}>快 · 60ms</FlowButton>
+      <FlowButton variant="secondary" onClick={() => load(1100)}>慢 · 1.1s</FlowButton>
+      <FlowButton variant="secondary" onClick={() => load(250, true)}>失败</FlowButton>
     </div>
   </div>;
 }
@@ -106,7 +106,7 @@ export const feedback = [
     hint: "分别模拟快、慢和失败响应 · 可以中途重试",
     code: `const [loading, set] = useState(false);
   return <>
-    <FlowButton size="small" variant="secondary" onClick={() => set(!loading)}>切换加载</FlowButton>
+    <FlowButton variant="secondary" onClick={() => set(!loading)}>切换加载</FlowButton>
     <FlowSkeleton retain loading={loading}>Blue Hour · Theo Vale</FlowSkeleton>
   </>;`,
   },

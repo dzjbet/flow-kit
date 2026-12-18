@@ -53,9 +53,9 @@ export function Preferences() {
       <FlowCheckbox label="模拟下一次保存失败" checked={fail} disabled={saving} onChange={simulate} />
     </div>
     <div style={{ display: "flex", gap: 10 }}>
-      <FlowButton size="small" variant="secondary" disabled={saving}
+      <FlowButton variant="secondary" disabled={saving}
         onClick={() => { edit(initial); simulate(false); }}>重置方案</FlowButton>
-      <FlowButton size="small" type="submit" loading={saving}>
+      <FlowButton type="submit" loading={saving}>
         {phase === "failed" ? "重试" : "保存方案"}
       </FlowButton>
     </div>

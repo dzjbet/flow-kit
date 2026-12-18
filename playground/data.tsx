@@ -28,7 +28,7 @@ function Filters() {
     <h3>按风格筛选</h3>
     <FlowFilters ink label="音乐风格" options={options} value={ids} onChange={set} />
     <p role="status" className="data-summary">匹配 {total} 首 · {ids.length ? `已选 ${ids.length} 种` : "全部风格"}</p>
-    <FlowButton size="small" variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
+    <FlowButton variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
   </div>;
 }
 
@@ -64,7 +64,7 @@ export const data = [
     <FlowFilters ink label="音乐风格" options={[
       { id:"pop", label:"流行", count:25 }, { id:"jazz", label:"爵士", count:8 }
     ]} value={ids} onChange={set} />
-    <FlowButton size="small" variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
+    <FlowButton variant="ghost" disabled={!ids.length} onClick={() => set([])}>清除筛选</FlowButton>
   </>;`,
   },
   {

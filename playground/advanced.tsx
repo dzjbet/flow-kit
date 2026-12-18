@@ -49,7 +49,7 @@ function Studio() {
         <p key={song}><span className={`cover art-${i + 1}`} /><span>{song}</span></p>)}</div>} />
     <div className="split-status">
       <span>{value ? `左栏 ${value}% · 右栏 ${100 - value}%` : "左栏已折叠"}</span>
-      <FlowButton size="small" variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
+      <FlowButton variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
     </div>
   </div>;
 }
@@ -127,7 +127,7 @@ export const advanced = [
     <SplitPane label="资料库宽度" value={value} onChange={set}
       first={<FlowSelector vertical label="资料库" items={library} value={section} onChange={select} />}
       second={<p>{library[section]}</p>} />
-    <FlowButton size="small" variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
+    <FlowButton variant="ghost" onClick={() => set(value ? 0 : 50)}>{value ? "折叠左栏" : "展开左栏"}</FlowButton>
   </>;`,
   },
   {

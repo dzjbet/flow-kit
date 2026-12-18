@@ -56,7 +56,7 @@ export function Library({ compact }: { compact: boolean }) {
     <FlowMultiSelect tags label="艺人" options={artists} value={artist} onChange={next => { pick(next); turn(1); }} />
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       <FlowFilters ink label="曲库风格" options={genres} value={genre} onChange={next => { filter(next); turn(1); }} />
-      <FlowButton variant="ghost" size="small" onClick={reset}>重置筛选</FlowButton>
+      <FlowButton variant="ghost" onClick={reset}>重置筛选</FlowButton>
     </div>
     <FlowTable label="播放记录" rowKey={row => row.id} columns={columns}
       rows={rows} compact={compact} pagination={{ page, pageSize: 4, onChange: turn }}
@@ -64,13 +64,13 @@ export function Library({ compact }: { compact: boolean }) {
       empty="没有匹配的歌曲" />
     <div className="table-summary" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
       <small aria-live="polite">匹配 {rows.length} 首 · 跨页已选 {ids.length} 首</small>
-      <FlowButton variant="secondary" size="small" disabled={!ids.length} onClick={() => select([])}>清空选择</FlowButton>
-      <FlowButton size="small" disabled={!ids.length || !!queue.length} onClick={arrange}>生成歌单</FlowButton>
+      <FlowButton variant="secondary" disabled={!ids.length} onClick={() => select([])}>清空选择</FlowButton>
+      <FlowButton disabled={!ids.length || !!queue.length} onClick={arrange}>生成歌单</FlowButton>
     </div>
     {!!queue.length && <div>
       <small>歌单快照 · 后续筛选和勾选不会改动这里的顺序</small>
       <SortableTree items={queue} onChange={setQueue} collapse={{ ids: collapsed, onChange: fold }} />
-      <FlowButton size="small" variant="ghost" onClick={() => setQueue([])}>移除歌单</FlowButton>
+      <FlowButton variant="ghost" onClick={() => setQueue([])}>移除歌单</FlowButton>
     </div>}
   </div>;
 }

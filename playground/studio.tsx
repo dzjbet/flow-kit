@@ -34,7 +34,7 @@ export function ClipStudio() {
   }
   return <div style={{ width: "100%", minWidth: 0, display: "grid", gap: 16, gridTemplateColumns: "minmax(0, 1fr)" }}>
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-      <FlowButton variant="ghost" size="small" aria-expanded={width !== 0} onClick={() => resize(width ? 0 : 28)}>
+      <FlowButton variant="ghost" aria-expanded={width !== 0} onClick={() => resize(width ? 0 : 28)}>
         {width ? "收起曲目" : "展开曲目"}
       </FlowButton>
       <FlowCommand label="打开曲目" trigger="打开曲目" open={open} onChange={show}
@@ -65,7 +65,7 @@ export function ClipStudio() {
             <div role="status" style={{ fontVariantNumeric: "tabular-nums", fontSize: 13, lineHeight: 1.6, color: "var(--flow-muted, inherit)" }}>
               {clock(from)} – {clock(to)} · <span style={{ whiteSpace: "nowrap" }}>预计 {((to - from) / clip.speed).toFixed(1)} 秒</span>
             </div>
-            <FlowButton variant="secondary" size="small" onClick={() => update(defaults)}>还原当前选段与倍速</FlowButton>
+            <FlowButton variant="secondary" onClick={() => update(defaults)}>还原当前选段与倍速</FlowButton>
           </div>
         </FlowTabs>
       </div>} />
