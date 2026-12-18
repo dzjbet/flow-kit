@@ -1330,7 +1330,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-slider:has(:focus-visible) { outline: 2px solid var(--fk-color); outline-offset: 8px }
 .fk-slider[data-disabled=true] { opacity: .55 }
 .fk-slider input[type=range]:disabled { cursor: not-allowed }
-.fk-rail, .fk-fill, .fk-switch, .fk-switch-fill,
+.fk-rail, .fk-fill, .fk-switch-track, .fk-switch-fill,
 .fk-range-rail::before, .fk-range-rail [data-part=band]::before {
   box-shadow: var(--fk-recessed);
 }
@@ -1584,19 +1584,27 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   opacity: 0.65;
 }
 .fk-switch {
-  display: block;
+  display: grid;
+  place-items: center;
   flex: none;
+  width: fit-content;
+  height: fit-content;
+  min-height: 24px;
+  border-radius: 20px;
+}
+.fk-switch-track {
+  display: block;
+  position: relative;
   box-sizing: border-box;
   background: var(--fk-edge);
-  border-radius: 20px;
-  padding: 4px;
+  border-radius: inherit;
   transition: background 0.16s;
 }
 .fk-switch[data-drag=true] { touch-action: pan-y; user-select: none }
-.fk-switch[aria-checked="true"]:not([data-elastic=true]) {
+.fk-switch[aria-checked="true"]:not([data-elastic=true]) .fk-switch-track {
   background: var(--fk-color);
 }
-.fk-switch[data-elastic=true] { position: relative; transition: none }
+.fk-switch[data-elastic=true] .fk-switch-track { transition: none }
 .fk-switch-fill { position: absolute; inset: 0; background: var(--fk-color); border-radius: inherit }
 .fk-switch[data-elastic=true] .fk-knob { position: relative }
 @media (prefers-reduced-motion: no-preference) {
@@ -1756,7 +1764,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 }
 @media (prefers-reduced-motion: reduce) {
   .fk-input,
-  .fk-switch,
+  .fk-switch-track,
   .fk-knob,
   .fk-thumb,
   .fk-thumb::before,

@@ -4,8 +4,10 @@ import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "mo
 import { useFlow, type FlowSize } from "./provider.js";
 import { useDragCancel } from "./preview.js";
 
-// The knob travels exactly one diameter between the two padded stops.
-const travelBySize = { mini: 16, small: 18, medium: 20, large: 24 };
+const tracks = {
+  mini: { width: 28, height: 16 }, small: { width: 34, height: 20 },
+  medium: { width: 44, height: 24 }, large: { width: 56, height: 32 },
+};
 
 export function FlowSwitch({ checked, onChange, label, disabled, name, value = "on", draggable = false, size }: {
   size?: FlowSize;
@@ -19,7 +21,9 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
 }) {
   const { transition, reduced, size: inherited } = useFlow("FlowSwitch");
   const controlSize = size ?? inherited;
-  const distance = travelBySize[controlSize];
+  const { width, height } = tracks[controlSize];
+  // The circular knob moves one diameter, independently of the hit target.
+  const distance = width - height;
   const gesture = useRef<{ id: number; owner: HTMLButtonElement; start: number; moved: boolean } | null>(null);
   const [preview, show] = useState<number | null>(null);
   const skipClick = useRef(false);
@@ -47,7 +51,7 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
   const stretch = elastic ? .24 + .18 * Math.sin(progress * Math.PI) : .14;
   return <>
     <button type="button" className="fk-switch" aria-label={label} role="switch"
-      data-flow-size={controlSize} style={{ width: distance * 2 + 8, height: distance + 8 }}
+      data-flow-size={controlSize}
       aria-checked={checked} disabled={disabled} data-drag={!!draggable} data-elastic={elastic}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0 || gesture.current) return;
@@ -93,12 +97,14 @@ export function FlowSwitch({ checked, onChange, label, disabled, name, value = "
         if (gesture.current || (e.detail && skipClick.current)) return;
         onChange(!checked);
       }}>
-      {elastic && <motion.span className="fk-switch-fill" initial={false}
-        animate={{ opacity: travel }} transition={preview === null ? transition : { duration: 0 }} />}
-      <motion.span className="fk-knob" data-held={preview !== null} initial={false}
-        style={knobStyle}
-        animate={{ x: `${100 * travel}%`, scaleX: held ? 1 + stretch : 1, scaleY: held && elastic ? .96 : 1 }}
-        transition={preview === null ? transition : { ...transition, x: { duration: 0 } }} />
+      <span className="fk-switch-track" style={{ width, height, padding: (height - distance) / 2 }}>
+        {elastic && <motion.span className="fk-switch-fill" initial={false}
+          animate={{ opacity: travel }} transition={preview === null ? transition : { duration: 0 }} />}
+        <motion.span className="fk-knob" data-held={preview !== null} initial={false}
+          style={knobStyle}
+          animate={{ x: `${100 * travel}%`, scaleX: held ? 1 + stretch : 1, scaleY: held && elastic ? .96 : 1 }}
+          transition={preview === null ? transition : { ...transition, x: { duration: 0 } }} />
+      </span>
     </button>
     {name && checked && <input type="hidden" name={name} value={value} disabled={disabled} />}
   </>;

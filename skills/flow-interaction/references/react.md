@@ -32,7 +32,7 @@
 组件均由宿主管理最终业务状态。`FlowSelector` 接索引，`FlowSwitch`、`FlowDisclosure`
 接布尔值。`FlowButton` 默认普通按钮，提交时显式指定 `type="submit"`。先取表单数据再禁用，
 `loading` 仅用于等待反馈及禁用按钮；宿主负责请求去重、提示、重试与草稿重置。
-`FlowSwitch draggable` 松手才请求改值；`draggable="elastic"` 仅改变形变与底色反馈。未开启时不提交。
+`FlowSwitch draggable` 松手才请求改值；`draggable="elastic"` 仅改变形变与底色反馈。未开启时不提交。四档轨道为 28×16 / 34×20 / 44×24 / 56×32px，最小点击高度 24px。拖动中点按可见轨道行程验证。
 `FlowSelect formValue` 可与展示文字分离。
 `FlowButton` mini 检查 20px 单行表面和至少 24px 命中区。核对滚轮实际字号、`FlowSkeleton` 自定义占位和 `ToastStack` 的尺寸；弹窗正文跟随 Provider，`size` 仍指定宽度。`SortableList` 行距按档位为 48 / 60 / 80 / 96px，显式 `pitch` 优先，切档检查拖动取消及阅读位置。
 `SortableList` 只支持固定行距、同层、唯一稳定字符串 ID；鼠标拖整行，触屏长按或直接拖手柄，

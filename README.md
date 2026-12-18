@@ -277,6 +277,7 @@ export function Quality() {
 - `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`。纯图标用 `iconOnly`（默认关闭）并提供 `aria-label` 或 `aria-labelledby`，例如 `<FlowButton iconOnly size="small" aria-label="下一页" onClick={next}>›</FlowButton>`。
 - `FlowInput` 的 `ref` 指向原生输入框，`showCount` 按 `maxLength` 的 UTF-16 单位计数。业务校验与组合输入仍交给宿主。
 - [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，`draggable` 跟手拖动，`draggable="elastic"` 增加圆点拉伸、两端吸附感和底色渐变。拖动只预览，松手按原始位移是否过半请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
+- `FlowSwitch size` 默认继承。`mini / small / medium / large` 的可见轨道为 28×16 / 34×20 / 44×24 / 56×32px；点击高度至少 24px。滑钮行程为轨道宽高之差，换档取消未完成的拖动。
 - `FlowSelect items` 以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
 - 动态单选用 `options: FlowOption[]` 或为业务对象提供 `getValue`、`getLabel`，可选 `isDisabled`、`getGroup`、`renderOption`。字符串 ID 唯一、稳定，未选择用 `null`；`clearable` 清空回传 `null`。表单默认提交 ID，`formValue` 可覆盖。`searchable` 按文本搜索，分组按连续同名项显示，插槽不嵌套交互控件。
 - `FlowMultiSelect` 默认开启 `searchable`、`selectAll`。`maxSelected` 统计全部已选 ID，包括筛选外和禁用项；全选会超限时禁用，不截断。`renderTag` 自定义标签，不替换朗读文本。

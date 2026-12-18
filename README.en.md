@@ -50,6 +50,8 @@ Try `#dialog`, `#sheet`, `#toast`, `#tooltip` and `#context`. Dialogs and sheets
 
 Try `#form` for a complete controlled form. Capture `FormData` before disabling controls. `FlowButton` defaults to `type="button"`; use `type="submit"` for submission. Use `FlowSwitch draggable`, `FlowSelect formValue`, `FlowInput showCount`, and `FlowSlider` with an integer range divisible by its positive step.
 
+`FlowSwitch` inherits `size`. Tracks measure 28×16 / 34×20 / 44×24 / 56×32px for `mini / small / medium / large`, with a minimum target height of 24px. Knob travel equals track width minus height. Changing size cancels an unfinished drag.
+
 Explore Flow Physics: `FlowGallery` expands a grid tile in place, `FlowIsland` reveals host-owned tasks, and `FlowDock` previews tools before activation. Try horizontal stretch indicators, `FlowButton magnetic` and nested disclosures.
 
 `FlowDatePicker` (`#date`) takes `label`, `value`, `onChange` and optional inclusive `min`/`max` as YYYY-MM-DD (years 0001–9999). Arrows and Page Up/Down preview; click or Enter selects. Escape cancels.

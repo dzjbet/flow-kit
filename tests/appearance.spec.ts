@@ -215,16 +215,31 @@ test("wheel pitch and switch midpoint follow size without committing a new value
   }
   await page.goto("/#switch");
   const toggle = page.getByRole("switch", { name: "新歌提醒" });
-  for (const size of ["mini", "small", "large"]) {
+  for (const [size, width, height] of [
+    ["mini", 28, 16], ["small", 34, 20], ["medium", 44, 24], ["large", 56, 32],
+  ] as const) {
     await preview.getByText(size).click();
+    const track = toggle.locator(".fk-switch-track");
+    await expect(track).toHaveCSS("width", `${width}px`);
+    await expect(track).toHaveCSS("height", `${height}px`);
+    await expect(toggle.locator(".fk-knob")).toHaveCSS("width", `${width - height}px`);
+    await expect(toggle.locator(".fk-knob")).toHaveCSS("height", `${width - height}px`);
     const box = (await toggle.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
+    expect(box.height).toBe(Math.max(24, height));
+    expect(box.width).toBe(width);
+    await page.mouse.move(box.x + height / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 4 + (box.width - box.height) / 2, box.y + box.height / 2);
+    await page.mouse.move(box.x + width / 2, box.y + box.height / 2);
     await expect(toggle.locator(".fk-switch-fill")).toHaveCSS("opacity", "0.5");
     await page.keyboard.press("Escape");
     await page.mouse.up();
     await expect(toggle).not.toBeChecked();
+    if (height < 24) {
+      await toggle.click({ position: { x: width / 2, y: 1 } });
+      await expect(toggle).toBeChecked();
+      await toggle.press("Space");
+      await expect(toggle).not.toBeChecked();
+    }
   }
 });
 
