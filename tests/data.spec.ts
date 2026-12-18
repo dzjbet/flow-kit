@@ -162,8 +162,8 @@ test("pagination keeps state across sizes and only commits confirmed page limits
   const select = card.getByRole("combobox");
   const last = card.getByLabel("末页");
   await last.click();
-  for (const [height, icon] of [[24, 14], [28, 16], [36, 18], [44, 20], [28, 16]]) {
-    await card.getByRole("button", { name: String(height), exact: true }).click();
+  for (const [size, height, icon] of [["mini", 24, 14], ["small", 28, 16], ["medium", 36, 18], ["large", 44, 20], ["small", 28, 16]] as const) {
+    await page.getByRole("group", { name: "全局控件尺寸" }).getByRole("button", { name: size }).click();
     await expect(select).toHaveCSS("height", `${height}px`);
     await expect(last).toHaveCSS("height", `${height}px`);
     await expect(last).toHaveCSS("width", `${height}px`);

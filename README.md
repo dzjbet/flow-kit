@@ -309,7 +309,12 @@ export function Quality() {
 
 - 显式属性优先，嵌套 Provider 逐项继承。根默认 `presets.B`、`zh-CN`、`medium`。`en-US` 切换内置文案和读屏标签；业务文字、日期格式、时区与数值精度归宿主。修改时间精度时同步传匹配的时间字符串。`useFlowSettings()` 可读取当前语言、尺寸、默认项和物理配置。
 - `FlowSize` 为 `mini / small / medium / large`，单行基准高度分别为 **24 / 28 / 36 / 44px**，按钮直属 SVG 为 14 / 16 / 18 / 20px。桌面密集表格可用 `mini`，触屏建议 `large`。长文本和自定义内容可撑高控件。升级时注意旧档位也已缩小，移除宿主写死的高度和内边距，保留 `FlowButton size="regular"` 作为 `medium` 别名。
-- 全局或局部用 `<FlowProvider size="small">…</FlowProvider>`。`FlowButton`、`FlowSelect`（含选项）、`FlowMultiSelect`（触发器）、`FlowPagination`、`FlowInput` 可用 `size` 覆盖。输入框的数字 `size` 仍传给原生输入；`mini / small` 标签同行，其余浮动。`FlowDialog` 和 `FlowPopover` 内置按钮用 `triggerSize`。切换尺寸不触发 `onChange`，不改变 `pageSize`、固定刻度或拖动行距。传 `size` 或 `material` 会创建 `display: contents` 样式边界；动态切换时始终保留该边界。
+- 实验室右上角「主题设置 → 控件尺寸」与示例上方四档按钮同步，分享链接和复制代码包含当前尺寸。`FlowAppearance` 已内置 `<FlowSizePicker />`，可在外观作用域内单独用 `label?: string` 配置标题。`FlowAppearanceValue.size?: FlowSize` 兼容旧偏好，默认继承，根默认为 `medium`。切换只更新外观；受控模式通过 `onAppearanceChange` 交给宿主保存或取消。可从包导入 `sizes`。
+- 普通调用用 `<FlowProvider size="small">…</FlowProvider>`，局部可嵌套。组件显式值优先于最近的 Provider。启用外观时，当前外观中的 `size` 优先于同层 Provider 的后备尺寸。动态切换请始终传尺寸，保留 `display: contents` 样式边界。切换不主动提交业务值，原有失焦校验仍生效。
+- 可单独传 `size`：`FlowButton`、`FlowInput`、`FlowSearch`、`FlowAutoComplete`、`FlowSelect`、`FlowMultiSelect`、`FlowNumberField`、`FlowSwitch`、`FlowCheckbox`、`FlowSlider`、`FlowRangeSlider`、`FlowRate`、`FlowFilters`、`FlowTransfer`、`FlowUpload`、`FlowCascader`、`FlowTreeSelect`。`FlowInput` 的数字 `size` 仍传给原生输入；`mini / small` 标签同行，其余浮动。
+- `FlowSelector`、`FlowDisclosure`、`FlowTabs`、`FlowSteps`、`FlowDock`、`FlowContextMenu`、`FlowCommand`、`FlowPagination`、`FlowTable` 同样支持 `size`。表格 `compact` 进一步减少行内留白，`pagination.size` 可覆盖表格尺寸，`pageSize` 只控制条数。`FlowDialog` 和 `FlowPopover` 内置按钮用 `triggerSize`，弹窗 `size` 仍表示宽度。
+- `FlowDatePicker`、`FlowDateRangePicker`、`FlowCalendar`、`FlowTimePicker`、`FlowTimeWheel`、`WheelPicker`、`FlowColorPicker` 支持 `size`。开关行程、滑块和滚轮按结构缩放，滚轮每行 28 / 34 / 42 / 50px。刻度值、时间精度和业务确认保持原契约。布局容器、显式像素宽度及排序列表的 `pitch` 独立配置。
+- `FlowVirtualList` 按 `size` 取 28 / 34 / 44 / 52px 行距，显式 `pitch` 优先。`FlowCard` 的标题和封面、`FlowIsland` 的触发器、`FlowImagePreview` 工具按钮、`FlowThemeToggle` 和 `FlowMaterialPicker` 可用 `size`。`FlowAppearance` 的弹出按钮用 `triggerSize`。
 - `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。
 - `BottomSheet` 默认 `0 / 1 / 2`；传 `snapPoints={[0.4, 0.7, 1]}` 后 0 关闭、1 起按档位对应最大高度的比例。至少两档、正数严格递增、末项 1，与 `halfRatio` 互斥。最小档位需为标题和底部操作留足空间。
 - `FlowContextMenu` 用 `group`、非交互 `content` 和 `shortcut`。仅菜单打开且焦点在其中时响应快捷键，修饰键依次为 `Control+Alt+Shift+Meta`，例 `Control+Shift+K`；保留方向键、Home、End、Tab 和 Esc。

@@ -274,6 +274,7 @@ main {
 .api-panel code { white-space: normal; overflow-wrap: anywhere }
 .heading .fk-selector { margin-top: 12px; flex: 1 1 196px; max-width: 240px; font-size: 13px; background: var(--paper); border-radius: 10px }
 .heading .fk-selector button { min-height: 34px }
+.heading .fk-selector[aria-label="全局控件尺寸"] { flex-basis: 224px; min-width: min(224px, 100%); font-size: 12px }
 h1 {
   flex-wrap: wrap;
   font-size: 28px;

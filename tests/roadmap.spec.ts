@@ -127,4 +127,9 @@ test("virtual navigation mounts a bounded slice and only commits on activation",
   await list.press("End");
   await list.press("Enter");
   await expect(list.getByRole("option", { selected: true })).toContainText("录音 10000");
+  for (const size of ["mini", "large"]) {
+    await page.getByRole("group", { name: "全局控件尺寸" }).getByText(size).click();
+    await expect(list.getByRole("option", { selected: true })).toBeInViewport();
+    expect(await list.getByRole("option").count()).toBeLessThan(15);
+  }
 });

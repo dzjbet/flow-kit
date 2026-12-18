@@ -1,5 +1,79 @@
 import { test, expect } from "@playwright/test";
 
+test("theme size, lab preview, copied source and saved preference agree without resetting edits", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#input");
+  const field = page.getByRole("textbox");
+  const surface = page.locator(".canvas .fk-input");
+  await field.fill("编辑中");
+  const trigger = page.getByRole("button", { name: "主题设置" });
+  await trigger.click();
+  const options = page.getByRole("group", { name: "控件尺寸", exact: true });
+  await options.getByText("迷你").hover();
+  await expect(surface).toHaveCSS("height", "36px");
+  await options.getByText("迷你").press("Enter");
+  await expect(surface).toHaveCSS("height", "24px");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(field).toHaveValue("编辑中");
+  const preview = page.getByRole("group", { name: "全局控件尺寸" });
+  await expect(preview.getByText("mini")).toHaveAttribute("aria-pressed", "true");
+  await preview.getByText("large").click();
+  await expect(surface).toHaveCSS("height", "44px");
+  await expect(field).toHaveValue("编辑中");
+  await page.getByRole("button", { name: "代码", exact: true }).click();
+  await expect(page.locator("pre")).toContainText('<FlowProvider size="large"');
+  await page.reload();
+  await expect(surface).toHaveCSS("height", "44px");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("wheel pitch and switch midpoint follow size without committing a new value", async ({ page }) => {
+  await page.goto("/#wheel");
+  const preview = page.getByRole("group", { name: "全局控件尺寸" });
+  const wheel = page.getByRole("spinbutton");
+  for (const [size, pitch] of [["mini", 28], ["small", 34], ["large", 50], ["medium", 42]] as const) {
+    await preview.getByText(size).click();
+    await expect(wheel).toHaveAttribute("aria-valuenow", "5");
+    await expect(wheel).toHaveCSS("height", `${pitch * 5}px`);
+    await expect.poll(() => wheel.locator("> div").evaluate(el =>
+      new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(-5 * pitch, 0);
+  }
+  await page.goto("/#switch");
+  const toggle = page.getByRole("switch", { name: "新歌提醒" });
+  for (const size of ["mini", "small", "large"]) {
+    await preview.getByText(size).click();
+    const box = (await toggle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 4, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 4 + (box.width - box.height) / 2, box.y + box.height / 2);
+    await expect(toggle.locator(".fk-switch-fill")).toHaveCSS("opacity", "0.5");
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(toggle).not.toBeChecked();
+  }
+});
+
+test("compact controls scale together without changing numeric values or accepting a date preview", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#number");
+  await page.getByRole("group", { name: "全局控件尺寸" }).getByText("small").click();
+  await expect(page.locator(".canvas .fk-number").first()).toHaveCSS("height", "28px");
+  await expect(page.getByRole("spinbutton", { name: "倍速" })).toHaveValue("1");
+  await page.goto("/#slider");
+  await expect(page.locator(".canvas .fk-slider").first()).toHaveCSS("height", "28px");
+  await page.goto("/#date");
+  const trigger = page.getByRole("button", { name: "发行日期 · 2028-01-31" });
+  await expect(trigger).toHaveCSS("height", "28px");
+  await trigger.click();
+  const day = page.getByRole("button", { name: "2028-01-31", exact: true });
+  await expect(day).toHaveCSS("height", "28px");
+  await day.press("PageDown");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
 test("appearance panel persists only its own settings and keeps the input mounted", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -11,6 +85,8 @@ test("appearance panel persists only its own settings and keeps the input mounte
   const trigger = canvas.getByRole("button", { name: "外观设置" });
   await trigger.click();
   const panel = canvas.getByRole("dialog");
+  await panel.getByRole("button", { name: "小", exact: true }).click();
+  await expect(canvas.locator(".fk-input")).toHaveCSS("height", "28px");
   await panel.getByRole("button", { name: "海洋" }).click();
   await panel.getByRole("button", { name: "切换深色" }).click();
   await panel.getByRole("button", { name: /C\s*弹性/ }).click();
@@ -24,6 +100,7 @@ test("appearance panel persists only its own settings and keeps the input mounte
   await expect(scope).toHaveAttribute("data-palette", "ocean");
   await expect(scope).toHaveAttribute("data-theme", "dark");
   await expect(scope).toHaveAttribute("data-flow-material", "metal");
+  await expect(canvas.locator(".fk-input")).toHaveCSS("height", "28px");
   await trigger.click();
   await expect(panel.getByRole("button", { name: /C\s*弹性/ })).toHaveAttribute("aria-pressed", "true");
 });
@@ -34,12 +111,16 @@ test("embedded appearance previews until save and discards cancellation", async 
   const edit = page.getByRole("button", { name: "编辑外观" });
   await edit.click();
   const forest = page.getByRole("button", { name: "森林" });
+  const large = page.getByRole("button", { name: "大", exact: true });
+  await large.click();
+  await expect(large).toHaveAttribute("aria-pressed", "true");
   await forest.click();
   await expect(forest).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("Escape");
   await expect(edit).toBeFocused();
   await edit.click();
   await expect(forest).toHaveAttribute("aria-pressed", "false");
+  await expect(large).toHaveAttribute("aria-pressed", "false");
   await forest.click();
   await page.getByRole("button", { name: "保存", exact: true }).click();
   await expect(page.locator(".canvas")).toContainText("已保存：forest");

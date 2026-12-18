@@ -29,7 +29,8 @@ import {
   Waves,
 } from "lucide-react";
 import {
-  FlowProvider, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker,
+  FlowProvider, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker, FlowSizePicker,
+  sizes, useFlowAppearance, useFlowSettings, type FlowAppearanceValue,
   useReducedMotion,
   FlowButton,
   FlowCommand,
@@ -140,13 +141,13 @@ function validConfig(config: FlowConfig | null | undefined): config is FlowConfi
 }
 
 const shared = new URLSearchParams(location.search).get("flow");
-function initial(): { config: FlowConfig; theme: FlowTheme; effect: ThemeEffect; material: FlowMaterial } {
+function initial(): FlowAppearanceValue {
   const fallback = { config: defaults, theme: { palette: "aurora" as const, dark: false }, effect: "reveal" as const, material: "solid" as const };
   try {
-    const { config, dark, palette, accent, effect, material } = JSON.parse(shared ?? (localStorage.getItem(key) || "{}"));
+    const { config, dark, palette, accent, effect, material, size } = JSON.parse(shared ?? (localStorage.getItem(key) || "{}"));
     if (!validConfig(config)) return fallback;
     const { stiffness, damping, mass } = config;
-    return { material: materials.find(([id]) => id === material)?.[0] ?? fallback.material,
+    return { size: sizes.includes(size) ? size : undefined, material: materials.find(([id]) => id === material)?.[0] ?? fallback.material,
       config: { stiffness, damping, mass, adaptive: config.adaptive !== false }, effect: effect === "fade" || effect === "instant" ? effect : "reveal", theme: {
       dark: dark === true,
       palette: typeof palette === "string" && Object.hasOwn(palettes, palette) ? palette as FlowTheme["palette"] : "aurora",
@@ -290,15 +291,16 @@ function Tuner({
 }) {
   const [open, setOpen] = useState(false);
   const link = new URL(location.pathname, location.origin);
+  const { size } = useFlowSettings();
   link.hash = location.hash;
-  link.searchParams.set("flow", JSON.stringify({ config, ...theme, effect, material }));
+  link.searchParams.set("flow", JSON.stringify({ config, ...theme, effect, material, size }));
   const wrapper = `"use client";
 import type { ReactNode } from "react";
 import { FlowProvider, FlowAppearance } from "@flowkit-ui/react";
 import "@flowkit-ui/react/style.css";
 
 export function FlowRoot({ children }: { children: ReactNode }) {
-  return <FlowProvider defaultAppearance={${JSON.stringify({ config, theme, material, effect })}}>
+  return <FlowProvider defaultAppearance={${JSON.stringify({ config, theme, material, effect, size })}}>
     <FlowAppearance />
     {children}
   </FlowProvider>;
@@ -378,6 +380,8 @@ function Laboratory({
   theme: FlowTheme;
 }) {
   const styles = ["slide", "stretch", "liquid"] as const;
+  const { size } = useFlowSettings();
+  const { update } = useFlowAppearance();
   const [indicator, selectIndicator] = useState<IndicatorStyle>(() => {
     try { return styles.find(s => s === localStorage.getItem("flowkit.indicator")) ?? "stretch"; }
     catch { return "stretch"; }
@@ -474,7 +478,7 @@ function Example() {
 
 export default function Demo() {
   ${embedded ? "const [open, toggle] = useOpen(false);\n  " : ""}return (
-    <FlowProvider${english ? ' locale="en-US"' : ""} config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
+    <FlowProvider${english ? ' locale="en-US"' : ""} size="${size}" config={${JSON.stringify(config, null, 2).replaceAll("\n", "\n    ")}}>
       <div data-flow-material="${material}" style={themeStyle(${JSON.stringify(theme)})}>${embedded ?
         `<EmbeddedDialog label="${demo.name}" trigger="打开示例" open={open} onChange={toggle} size="${enabled ? "large" : "regular"}"><Example /></EmbeddedDialog>` : "<Example />"}</div>
     </FlowProvider>
@@ -485,7 +489,7 @@ export default function Demo() {
   const apiNames = new Set([demo.api, ...Array.from(source.matchAll(/<([A-Z]\w*)\b/g),
     match => match[1] === "EmbeddedDialog" ? "FlowDialog" : match[1])]);
   if (id === "appearance") {
-    for (const name of ["FlowThemePicker", "FlowThemeToggle", "FlowMotionPicker", "FlowMaterialPicker"]) apiNames.add(name);
+    for (const name of ["FlowThemePicker", "FlowThemeToggle", "FlowMotionPicker", "FlowMaterialPicker", "FlowSizePicker"]) apiNames.add(name);
   }
   return (
     <div className="workspace" data-immersive={immersive}>
@@ -527,6 +531,8 @@ export default function Demo() {
           </h1>
           <p>{integration?.api ?? demo.detail}</p>
           <div className="demo-controls">
+          <FlowSelector label="全局控件尺寸" size="medium" indicator="stretch"
+            items={sizes} value={sizes.indexOf(size)} onChange={i => update({ size: sizes[i] })} />
           {item.modes.length > 1 && <FlowSelector label="组件用法"
             items={[item.primary, item.modes[1].name]} value={item.modes.indexOf(demo)}
             onChange={index => navigate(item.modes[index].id)} />}
@@ -713,7 +719,7 @@ function App() {
   useEffect(() => {
     try { localStorage.setItem("flowkit.sidebar", mode); } catch { /* session only */ }
   }, [mode]);
-  const [{ config, theme, effect, material }, set] = useState(initial);
+  const [{ config, theme, effect, material, size }, set] = useState(initial);
   const { dark } = theme;
   const [open, setOpen] = useState(false);
   const [page, go] = useState(currentPage);
@@ -728,13 +734,13 @@ function App() {
   useEffect(() => {
     if (shared !== null) return;
     try {
-      localStorage.setItem(key, JSON.stringify({ config, ...theme, effect, material }));
+      localStorage.setItem(key, JSON.stringify({ config, ...theme, effect, material, size }));
     } catch {
       /* session only */
     }
-  }, [config, theme, effect, material]);
+  }, [config, theme, effect, material, size]);
   return (
-    <FlowProvider appearance={{ theme, material, effect, config }} onAppearanceChange={set}>
+    <FlowProvider appearance={{ theme, material, effect, config, size }} onAppearanceChange={set}>
     <div className="app" style={themeStyle(theme)} data-theme={dark ? "dark" : "light"} data-palette={theme.palette} data-flow-material={material}>
       <header className="top">
         <div className="brand">
@@ -762,13 +768,14 @@ function App() {
           <FlowPopover label="外观" open={open} onChange={setOpen}
             trigger={<span title="主题设置"><Palette aria-label="主题设置" /></span>}>
             <FlowThemePicker>
+              <FlowSizePicker />
               <strong>桌面侧栏</strong>
               <FlowSelector label="桌面侧栏" indicator="stretch" items={["固定", "推移", "悬浮"]}
                 value={sidebarModes.indexOf(mode)} onChange={i => setMode(sidebarModes[i])} />
             </FlowThemePicker>
           </FlowPopover>
         </div>
-        <div className="theme"><FlowThemeToggle>{dark ? <Sun /> : <Moon />}</FlowThemeToggle></div>
+        <div className="theme"><FlowThemeToggle size="small">{dark ? <Sun /> : <Moon />}</FlowThemeToggle></div>
         <a
           href="https://gitee.com/Mdzj/flow-kit"
           target="_blank"
