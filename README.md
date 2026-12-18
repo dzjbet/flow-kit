@@ -250,7 +250,7 @@ export function Quality() {
 }
 ```
 
-组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，固定行距 `pitch` 默认为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
+组件由宿主控制，均放在 `FlowProvider` 下。`SortableList` 需要唯一稳定的字符串 ID，同一列表行距固定，默认中档为 80px，适合短列表同层排序。嵌套、虚拟滚动、变高行、自动保存及业务校验不在此组件内。通过父级 CSS 变量 `--flow-accent`、`--flow-surface`、`--flow-border`、`--flow-soft` 适配品牌。实验室专用样式与音乐封面不进入组件包。
 
 ### 数据组件
 
@@ -313,7 +313,9 @@ export function Quality() {
 - 普通调用用 `<FlowProvider size="small">…</FlowProvider>`，局部可嵌套。组件显式值优先于最近的 Provider。启用外观时，当前外观中的 `size` 优先于同层 Provider 的后备尺寸。动态切换请始终传尺寸，保留 `display: contents` 样式边界。切换不主动提交业务值，原有失焦校验仍生效。
 - 可单独传 `size`：`FlowButton`、`FlowInput`、`FlowSearch`、`FlowAutoComplete`、`FlowSelect`、`FlowMultiSelect`、`FlowNumberField`、`FlowSwitch`、`FlowCheckbox`、`FlowSlider`、`FlowRangeSlider`、`FlowRate`、`FlowFilters`、`FlowTransfer`、`FlowUpload`、`FlowCascader`、`FlowTreeSelect`。`FlowInput` 的数字 `size` 仍传给原生输入；`mini / small` 标签同行，其余浮动。
 - `FlowSelector`、`FlowDisclosure`、`FlowTabs`、`FlowSteps`、`FlowDock`、`FlowContextMenu`、`FlowCommand`、`FlowPagination`、`FlowTable` 同样支持 `size`。表格 `compact` 进一步减少行内留白，`pagination.size` 可覆盖表格尺寸，`pageSize` 只控制条数。`FlowDialog` 和 `FlowPopover` 内置按钮用 `triggerSize`，弹窗 `size` 仍表示宽度。
-- `FlowDatePicker`、`FlowDateRangePicker`、`FlowCalendar`、`FlowTimePicker`、`FlowTimeWheel`、`WheelPicker`、`FlowColorPicker` 支持 `size`。开关行程、滑块和滚轮按结构缩放，滚轮每行 28 / 34 / 42 / 50px。刻度值、时间精度和业务确认保持原契约。布局容器、显式像素宽度及排序列表的 `pitch` 独立配置。
+- `FlowDatePicker`、`FlowDateRangePicker`、`FlowCalendar`、`FlowTimePicker`、`FlowTimeWheel`、`WheelPicker`、`FlowColorPicker` 支持 `size`。滚轮每行 28 / 34 / 42 / 50px，字号 12 / 14 / 16 / 18px。刻度值、时间精度和业务确认保持原契约。
+- `FlowButton` 的 mini 单行表面高 20px，点击区至少 24px。`FlowDialog` 未指定宽度时按所在 Provider 取 320 / 360 / 420 / 480px，受视口限制；显式 `size` 优先，`triggerSize` 只影响入口。
+- `FlowSkeleton`、`ToastStack`、`SortableList` 接受 `size?: FlowSize`，默认继承。自定义占位可使用 `--fk-control-height`。切换尺寸不重置加载或通知计时。排序行距 48 / 60 / 80 / 96px，显式 `pitch` 优先，行距变化取消拖动预览并保留阅读位置，不触发 `onChange`。
 - `FlowVirtualList` 按 `size` 取 28 / 34 / 44 / 52px 行距，显式 `pitch` 优先。`FlowCard` 的标题和封面、`FlowIsland` 的触发器、`FlowImagePreview` 工具按钮、`FlowThemeToggle` 和 `FlowMaterialPicker` 可用 `size`。`FlowAppearance` 的弹出按钮用 `triggerSize`。
 - `FlowTooltip`、`FlowScrollbar` 和 `SwipeActions` 也接受 `size?: FlowSize`，默认跟随所在区域。气泡尺寸独立于触发器，纯图标触发器用 `FlowButton iconOnly`。横纵滚动条静止粗细为 2 / 3 / 4 / 6px，抓取区保持 14px。滑动操作展开宽度为 64 / 72 / 88 / 104px，换档不执行操作。
 - `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。

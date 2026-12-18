@@ -100,7 +100,6 @@ function Playlist({ enhanced }: { enhanced: boolean }) {
         itemKey={(s) => s[0]}
         label={(s) => s[0]}
         onChange={setItems}
-        pitch={82}
         renderItem={(song) => (
           <>
             <div

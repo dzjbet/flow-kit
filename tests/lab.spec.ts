@@ -289,7 +289,8 @@ test("sort follows a reversal and cancels outside", async ({ page }) => {
   const list = page.getByRole("list");
   const box = (await list.boundingBox())!;
   const x = box.x + box.width / 2;
-  const y = box.y + 41;
+  const pitch = (await list.locator(".fk-row").first().boundingBox())!.height;
+  const y = box.y + pitch / 2;
   const order = list.locator(".track strong");
   const row = list.locator(".fk-held");
   await page.mouse.move(x, y);
@@ -297,8 +298,8 @@ test("sort follows a reversal and cancels outside", async ({ page }) => {
   await page.mouse.move(x + 55, y + 220, { steps: 8 });
   await expect.poll(() => row.locator(".fk-item").evaluate(el =>
     new DOMMatrix(getComputedStyle(el).transform).b)).toBeGreaterThan(.005);
-  await page.mouse.move(x, y + 84, { steps: 3 });
-  await expect.poll(async () => (await row.boundingBox())!.y - box.y).toBeCloseTo(84, 0);
+  await page.mouse.move(x, y + pitch + 2, { steps: 3 });
+  await expect.poll(async () => (await row.boundingBox())!.y - box.y).toBeCloseTo(pitch + 2, 0);
   await expect(order.first()).toHaveText("Afterglow");
   await page.mouse.up();
   await expect(order.nth(1)).toHaveText("Afterglow");

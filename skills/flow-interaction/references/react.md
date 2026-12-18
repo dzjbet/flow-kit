@@ -33,6 +33,7 @@
 `loading` 仅用于等待反馈及禁用按钮；宿主负责请求去重、提示、重试与草稿重置。
 `FlowSwitch draggable` 松手才请求改值；`draggable="elastic"` 仅改变形变与底色反馈。未开启时不提交。
 `FlowSelect formValue` 可与展示文字分离。
+`FlowButton` mini 检查 20px 单行表面和至少 24px 命中区。核对滚轮实际字号、`FlowSkeleton` 自定义占位和 `ToastStack` 的尺寸；弹窗正文跟随 Provider，`size` 仍指定宽度。`SortableList` 行距按档位为 48 / 60 / 80 / 96px，显式 `pitch` 优先，切档检查拖动取消及阅读位置。
 `SortableList` 只支持固定行距、同层、唯一稳定字符串 ID；鼠标拖整行，触屏长按或直接拖手柄，
 键盘聚焦手柄按 ↑ ↓。自定义交互区标记 `data-no-drag`。
 宿主自行校验、更新、持久化。不要把序号当 ID，不要给内容再套一层排序动画。

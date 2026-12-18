@@ -54,9 +54,9 @@ function Loading() {
     set("waiting");
     timer.current = setTimeout(() => set(fail ? "failed" : "ready"), ms);
   }
-  return <div className="demo-card">
+  return <div className="demo-card loading-demo">
     <h3>模拟加载 · 推荐专辑</h3>
-    <div style={{ minHeight: 108 }}>
+    <div style={{ minHeight: "calc(var(--fk-control-height) * 3)" }}>
       <FlowSkeleton retain loading={status === "waiting"}
         placeholder={<div className="album-placeholder"><i /><i /><i /><i /></div>}
         error={status === "failed" ? "加载失败，请重试" : undefined}>

@@ -11,7 +11,10 @@ test("button, tooltip, scrollbar and swipe examples follow all four sizes", asyn
     await picker.getByText(size).click();
     const buttons = page.locator(".press-demo button");
     await expect(buttons).toHaveCount(2);
-    for (const button of await buttons.all()) await expect(button).toHaveCSS("height", `${height}px`);
+    for (const button of await buttons.all()) {
+      await expect(button).toHaveCSS("height", `${height}px`);
+      await expect(button.locator(".fk-button-face")).toHaveCSS("height", `${size === "mini" ? 20 : height}px`);
+    }
     await page.goto("/#tooltip");
     const tool = page.getByRole("button", { name: "新歌提醒" });
     await expect(tool).toHaveCSS("width", `${height}px`);
@@ -42,6 +45,61 @@ test("button, tooltip, scrollbar and swipe examples follow all four sizes", asyn
     await page.keyboard.press("Escape");
     await expect(face).toBeFocused();
     await expect(page.getByText("未收藏 · 未入队")).toBeVisible();
+  }
+});
+
+test("sortable pitch follows size, keeps the reading position and cancels a live preview", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#sort");
+  await page.getByRole("button", { name: "试试长列表" }).click();
+  const picker = page.getByRole("group", { name: "全局控件尺寸" });
+  const port = page.locator(".fk-scroll-list");
+  const rows = page.locator(".fk-row");
+  await port.evaluate(el => { el.scrollTop = 160; });
+  await expect(rows.nth(2)).toBeInViewport();
+  for (const [size, pitch] of [["large", 96], ["small", 60], ["medium", 80], ["mini", 48]] as const) {
+    await picker.getByText(size).click();
+    await expect(rows.first()).toHaveCSS("height", `${pitch}px`);
+    await expect.poll(() => port.evaluate(el => el.scrollTop)).toBe(2 * pitch);
+  }
+  const grip = rows.nth(2).getByRole("button");
+  const name = await grip.getAttribute("aria-label");
+  await grip.hover();
+  await page.mouse.down();
+  const box = (await grip.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 64, { steps: 5 });
+  await expect(page.locator(".fk-held")).toHaveCount(1);
+  await picker.getByText("large").evaluate(el => (el as HTMLElement).click());
+  await expect(page.locator(".fk-held")).toHaveCount(0);
+  await page.mouse.up();
+  await expect(grip).toHaveAttribute("aria-label", name!);
+  await grip.press("ArrowDown");
+  await expect(rows.nth(3).getByRole("button")).toHaveAttribute("aria-label", name!);
+});
+
+test("skeleton, toast and dialog scale without losing undo or focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const picker = page.getByRole("group", { name: "全局控件尺寸" });
+  for (const [size, cover, toast, width, close] of [
+    ["mini", 34, 38, 320, 24], ["small", 38, 42, 360, 24],
+    ["medium", 46, 58, 420, 32], ["large", 54, 74, 480, 40],
+  ] as const) {
+    await page.goto("/#skeleton");
+    await picker.getByText(size).click();
+    await page.getByText("慢 · 1.1s").click();
+    await expect(page.locator(".album-placeholder i").first()).toHaveCSS("height", `${cover}px`);
+    await page.goto("/#toast");
+    await expect(page.locator(".fk-toast-face")).toHaveCSS("height", `${toast}px`);
+    await page.getByRole("button", { name: "收藏", exact: true }).click();
+    await page.getByRole("button", { name: "撤销", exact: true }).click();
+    await expect(page.getByRole("button", { name: "收藏", exact: true })).toBeEnabled();
+    await page.goto("/#dialog");
+    const trigger = page.getByRole("button", { name: "详情", exact: true });
+    await trigger.click();
+    await expect(page.locator(".fk-dialog")).toHaveCSS("width", `${width}px`);
+    await expect(page.locator(".fk-dialog .fk-close")).toHaveCSS("width", `${close}px`);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
   }
 });
 
@@ -78,10 +136,11 @@ test("wheel pitch and switch midpoint follow size without committing a new value
   await page.goto("/#wheel");
   const preview = page.getByRole("group", { name: "全局控件尺寸" });
   const wheel = page.getByRole("spinbutton");
-  for (const [size, pitch] of [["mini", 28], ["small", 34], ["large", 50], ["medium", 42]] as const) {
+  for (const [size, pitch, font] of [["mini", 28, 12], ["small", 34, 14], ["large", 50, 18], ["medium", 42, 16]] as const) {
     await preview.getByText(size).click();
     await expect(wheel).toHaveAttribute("aria-valuenow", "5");
     await expect(wheel).toHaveCSS("height", `${pitch * 5}px`);
+    await expect(wheel.locator("[data-selected=true]")).toHaveCSS("font-size", `${font}px`);
     await expect.poll(() => wheel.locator("> div").evaluate(el =>
       new DOMMatrix(getComputedStyle(el).transform).m42)).toBeCloseTo(-5 * pitch, 0);
   }
