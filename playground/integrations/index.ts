@@ -36,7 +36,7 @@ type Integration = {
 
 export const integrations: Record<string, Integration | undefined> = {
   readout: { Example: readout, source: readoutCode, parameter: "滚轮",
-    api: "value: number 只读，无提交事件。defaults.number 按字段继承，组件配置优先。mode 默认 count，可选 roll、instant；duration 默认 400ms，0 或减少动态效果时立即显示。precision 0–20，默认跟随原值；grouping 默认开启，signed 默认关闭。prefix / suffix 为文本。非有限值显示 —。" },
+    api: "value: number 只读，无提交事件。size 跟随容器，可选 mini / small / medium / large（12 / 13 / 14 / 16px）。字体与颜色继承，可用 className 或 style 覆盖。defaults.number 按字段继承，组件配置优先。mode 默认 count，可选 roll、instant；duration 默认 400ms，0 或减少动态效果时立即显示。precision 0–20，默认跟随原值；grouping 默认开启，signed 默认关闭。prefix / suffix 为文本。非有限值显示 —。" },
   input: { Example: input, source: inputCode, parameter: "紧凑",
     api: "size 支持 mini / small / medium（默认）/ large，对应 24 / 28 / 36 / 44px。紧凑模式下标签同行。切换局部尺寸保留输入，数字 size 透传原生输入框，预览按钮单独指定 medium。" },
   appearance: { Example: appearance, source: appearanceCode, parameter: "允许保存",

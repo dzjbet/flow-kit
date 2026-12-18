@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+test("readouts scale with controls and allow host typography on rolling digits", async ({ page }) => {
+  await page.goto("/#readout");
+  const sizes = page.getByRole("group", { name: "全局控件尺寸" });
+  const main = page.locator(".fk-readout").first();
+  await sizes.getByText("mini").click();
+  await expect(main).toHaveCSS("font-size", "30px");
+  await sizes.getByText("large").click();
+  await expect(main).toHaveCSS("font-size", "40px");
+  await page.getByRole("button", { name: "进阶组合", exact: true }).click();
+  const digit = main.locator(".fk-roll").first();
+  const count = page.locator(".fk-readout").nth(1);
+  for (const [name, px] of Object.entries({ mini: 12, small: 13, medium: 14, large: 16 })) {
+    await sizes.getByText(name).click();
+    await expect(count).toHaveCSS("font-size", `${px}px`);
+    await expect(digit).toHaveCSS("font-size", `${px * 2}px`);
+    await expect(digit).toHaveCSS("font-family", /monospace/);
+    await expect(main.locator(".fk-readout-target")).toHaveText("999.95");
+  }
+  await page.addStyleTag({ content: ".host-number { font: 600 23px/1.4 serif; color: rgb(20, 80, 120) }" });
+  await count.evaluate(node => node.classList.add("host-number"));
+  await expect(count).toHaveCSS("font-size", "23px");
+  await expect(count).toHaveCSS("font-family", "serif");
+  await expect(count).toHaveCSS("color", "rgb(20, 80, 120)");
+  await expect(digit).toHaveCSS("color", await main.evaluate(node => getComputedStyle(node).color));
+});
+
 test("offscreen updates settle without replay on return", async ({ page }) => {
   await page.goto("/#readout");
   await page.getByRole("button", { name: "进阶组合", exact: true }).click();

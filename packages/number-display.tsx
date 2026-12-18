@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
-import { useFlowSettings } from "./provider.js";
+import { useFlowSettings, type FlowSize } from "./provider.js";
 
 export type FlowNumberOptions = {
   /** Default count. Roll moves each digit independently. */
@@ -128,17 +128,19 @@ function Digit({ value, duration, magnitude }: { value: number; duration: number
 
 type Props = FlowNumberOptions & Omit<ComponentPropsWithoutRef<"span">, "children"> & {
   value: number;
+  /** Overrides the surrounding size. Use style or className for custom typography. */
+  size?: FlowSize;
   prefix?: string;
   suffix?: string;
 };
 
 export function FlowNumber({ value, prefix = "", suffix = "", mode, duration, precision,
-  grouping, signed, className = "", ...props }: Props) {
+  grouping, signed, size, className = "", ...props }: Props) {
   const number = useReadout(value, { mode, duration, precision, grouping, signed }, true);
   const { target, text } = number;
   const roll = number.mode === "roll" && number.duration > 0 && Number.isFinite(value);
   const point = target.includes(".") ? target.indexOf(".") : target.length;
-  return <span {...props} ref={number.ref} className={`fk-readout ${className}`}>
+  return <span {...props} ref={number.ref} data-flow-size={size} className={`fk-readout ${className}`}>
     {prefix}
     <span className="fk-readout-value">
       <span className="fk-readout-target">{target}</span>

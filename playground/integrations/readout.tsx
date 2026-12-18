@@ -6,7 +6,10 @@ export function Integration({ enabled }: { enabled: boolean }) {
   const [duration, change] = useState(600);
   return <FlowProvider defaults={{ number: { mode: enabled ? "roll" : "count", duration, precision: 2 } }}>
     <div style={{ display: "grid", gap: 16, width: "100%", fontVariantNumeric: "tabular-nums" }}>
-      <strong style={{ fontSize: 30 }}><FlowNumber value={value} prefix="¥" /></strong>
+      <FlowNumber value={value} prefix="¥" style={{
+        fontSize: "calc(2 * var(--fk-control-font, 14px))", fontWeight: 700,
+        fontFamily: "ui-monospace, monospace", color: "var(--flow-accent, currentColor)",
+      }} />
       <span>递增对照　<FlowNumber value={value} mode="count" signed /></span>
       <span>即时读数　<FlowNumber value={value} mode="instant" /></span>
       <FlowSlider label="时长（毫秒）" min={0} max={1200} step={100} value={duration} onChange={change} />

@@ -4,7 +4,7 @@ import { FlowButton, FlowNumber, FlowTimeline } from "../packages";
 function Readout() {
   const [value, set] = useState(1);
   return <div className="workspace-demo">
-    <strong style={{ fontSize: 36 }}><FlowNumber value={value} suffix=" 次" /></strong>
+    <strong><FlowNumber value={value} suffix=" 次" style={{ fontSize: "calc(2.5 * var(--fk-control-font, 14px))" }} /></strong>
     <FlowButton onClick={() => set(value === 1 ? 10 : 1)}>切换次数</FlowButton>
   </div>;
 }
@@ -97,7 +97,7 @@ export const workspace = [
     hint: "Enter 或空格切换 · 进阶组合对照滚轮、递增和即时读数",
     code: `const [value, set] = useState(1);
   return <div style={{ display: "grid", gap: 20 }}>
-    <strong style={{ fontSize: 36 }}><FlowNumber value={value} suffix=" 次" /></strong>
+    <strong><FlowNumber value={value} suffix=" 次" style={{ fontSize: "calc(2.5 * var(--fk-control-font, 14px))" }} /></strong>
     <FlowButton onClick={() => set(value === 1 ? 10 : 1)}>切换次数</FlowButton>
   </div>;`,
   },
