@@ -457,14 +457,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   border-radius: 12px; color: var(--flow-text, inherit); font: inherit; font-size: 14px;
 }
 .fk-multi-trigger {
-  display: flex; min-width: 0; gap: 10px; padding: var(--fk-multi-padding, 11px) 14px; width: 100%;
+  display: flex; min-width: 0; width: 100%;
   justify-content: space-between; align-items: center; cursor: pointer;
 }
 .fk-multi-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.fk-multi-tags { display: flex; flex: 1; align-items: center; gap: 6px; position: relative; height: 24px }
+.fk-multi-tags { display: flex; flex: 1; align-items: center; gap: 6px; position: relative; min-width: 0 }
 .fk-multi-tags > span:first-child:not(:only-child) { flex-shrink: 0; max-width: 40% }
 .fk-multi-tags > span:not(:first-child) {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; padding: 3px 7px;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; padding: 2px 6px;
   font-size: 12px; color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff);
 }
 .fk-multi-tags small { font-variant-numeric: tabular-nums }
@@ -514,13 +514,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-pagination, .fk-page-window { display: flex; justify-content: center; position: relative; min-width: 0 }
 .fk-pagination {
   --fk-soft: var(--flow-soft, #f1efff);
-  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+  font: inherit; font-size: var(--fk-control-font); font-variant-numeric: tabular-nums;
 }
 .fk-pagination button {
-  position: relative; width: 36px; min-width: 0; height: 36px; border: none; border-radius: 10px;
+  position: relative; width: var(--fk-control-height); min-width: 0; height: var(--fk-control-height);
+  border: none; border-radius: var(--fk-control-radius);
   font: inherit; background: transparent; color: inherit; padding: 0; cursor: pointer;
 }
-.fk-pagination > button { flex: none; font-size: 22px }
+.fk-pagination > button { flex: none; font-size: 1.5em; line-height: 1 }
 .fk-page-window[data-sliding=true] { overflow: clip }
 .fk-page-window button span { display: block; pointer-events: none }
 .fk-pagination button[aria-current] { color: var(--flow-accent, #6850ed); font-weight: 650 }
@@ -628,12 +629,14 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   .fk-table :is(tr, th, td, button, input), .fk-table input::before { transition: none !important }
 }
 .fk-input {
+  box-sizing: border-box;
+  min-height: var(--fk-control-height);
   display: flex;
   align-items: center;
   position: relative;
   background: var(--fk-paper);
   border: 1px solid var(--fk-edge);
-  border-radius: 13px;
+  border-radius: var(--fk-control-radius);
   transition: border-color .14s, box-shadow .14s;
 }
 .fk-input label {
@@ -642,8 +645,9 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  left: 14px;
-  font-size: 16px;
+  left: var(--fk-control-pad);
+  font-size: var(--fk-control-font);
+  line-height: 1;
   transform-origin: left;
   pointer-events: none;
   opacity: .7;
@@ -652,21 +656,27 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: var(--fk-input-padding, 23px 14px 7px);
+  padding: 1em var(--fk-control-pad) 0;
   font: inherit;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: var(--fk-control-font);
+  line-height: 1.15;
   border: none;
   background: transparent;
   outline: none;
   color: inherit;
   caret-color: var(--fk-color);
 }
+.fk-field:is([data-flow-size=mini], [data-flow-size=small]) .fk-input label {
+  position: static; max-width: 40%; flex-shrink: 0; margin-left: var(--fk-control-pad);
+  pointer-events: auto;
+}
+.fk-field:is([data-flow-size=mini], [data-flow-size=small]) input { padding-top: 0 }
 .fk-input button {
   flex: none;
-  width: 30px;
-  height: 30px;
-  margin-right: 10px;
+  width: min(30px, var(--fk-control-height));
+  height: min(30px, var(--fk-control-height));
+  margin-block: -1px;
+  margin-right: 2px;
   padding: 0;
   background: var(--fk-soft);
   color: inherit;
@@ -702,34 +712,34 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   opacity: 1;
   color: var(--fk-color);
 }
+[data-flow-size=mini] {
+  --fk-control-height: 24px; --fk-control-font: 12px; --fk-control-icon: 14px;
+  --fk-control-pad: 7px; --fk-control-radius: 6px;
+}
 [data-flow-size=small] {
-  --fk-control-height: 36px; --fk-trigger-padding: 8px 14px;
-  --fk-input-padding: 20px 14px 4px; --fk-multi-padding: 7px;
+  --fk-control-height: 28px; --fk-control-font: 13px; --fk-control-icon: 16px;
+  --fk-control-pad: 9px; --fk-control-radius: 7px;
 }
 [data-flow-size=medium] {
-  --fk-control-height: 42px; --fk-trigger-padding: 12px 20px;
-  --fk-input-padding: 23px 14px 7px; --fk-multi-padding: 11px;
+  --fk-control-height: 36px; --fk-control-font: 14px; --fk-control-icon: 18px;
+  --fk-control-pad: 13px; --fk-control-radius: 10px;
 }
 [data-flow-size=large] {
-  --fk-control-height: 50px; --fk-trigger-padding: 16px 26px;
-  --fk-input-padding: 27px 14px 11px; --fk-multi-padding: 15px;
+  --fk-control-height: 44px; --fk-control-font: 16px; --fk-control-icon: 20px;
+  --fk-control-pad: 17px; --fk-control-radius: 12px;
 }
 .fk-select > button, .fk-options [role=option] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   position: relative;
   font: inherit;
   color: inherit;
   cursor: pointer;
-  min-height: var(--fk-control-height, 42px);
-  padding: 0 14px;
 }
 .fk-select > button {
   width: 100%;
   border: 1px solid var(--fk-edge);
-  border-radius: 12px;
   background: var(--fk-paper);
 }
 .fk-select > button[aria-expanded=true] { border-color: var(--fk-color) }
@@ -737,21 +747,21 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-options [role=option] > span:first-of-type { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .fk-select > button .fk-arrow { flex: none }
 .fk-select > button .fk-arrow {
-  width: 7px;
-  height: 7px;
+  width: .5em;
+  height: .5em;
   border: solid currentColor;
   border-width: 0 1.5px 1.5px 0;
 }
 .fk-select [role=listbox] { overflow: hidden }
 .fk-select { position: relative }
 .fk-select-query {
-  box-sizing: border-box; width: 100%; min-height: var(--fk-control-height, 42px); padding: 0 14px;
+  width: 100%;
   font: inherit; color: inherit; background: var(--fk-paper); border: 1px solid var(--fk-edge);
-  border-radius: 12px; box-shadow: var(--fk-recessed);
+  box-shadow: var(--fk-recessed);
 }
 .fk-select-query:focus-visible { outline: 2px solid var(--fk-color) }
-.fk-select-clear { position: absolute; top: 4px; right: 4px }
-.fk-select:has(.fk-select-clear) > [role=combobox] { padding-right: 46px }
+.fk-select-clear { position: absolute; top: 0; right: 0; display: flex }
+.fk-select:has(.fk-select-clear) > [role=combobox] { padding-right: var(--fk-control-height) }
 .fk-option-group { display: block; padding: 6px 14px; opacity: .8 }
 .fk-select[data-floating=true] > .fk-select-scroll {
   position: absolute;
@@ -1141,8 +1151,15 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   color: var(--flow-accent, #6850ed);
   background: var(--flow-soft, #f1efff);
   border: 0;
-  border-radius: 12px;
-  padding: var(--fk-trigger-padding, 12px 20px);
+}
+.fk-button-face, .fk-dialog-trigger, .fk-multi-trigger, .fk-select > button, .fk-select-query, .fk-options [role=option] {
+  box-sizing: border-box;
+  min-height: var(--fk-control-height, 36px);
+  padding: 0 var(--fk-control-pad, 13px);
+  gap: .5em;
+  border-radius: var(--fk-control-radius, 10px);
+  font-size: var(--fk-control-font, 14px);
+  line-height: 1.25;
 }
 .fk-dialog {
   position: relative;
@@ -1438,10 +1455,13 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   padding: 0 15px;
   min-height: 46px;
 }
-.fk-button { position: relative; border-radius: 11px }
+.fk-button { position: relative; border-radius: var(--fk-control-radius) }
 .fk-button[data-tilt=true] { perspective: 360px }
-.fk-button[data-size=small] .fk-button-face { padding: 8px 14px; font-size: .875em; border-radius: 9px }
-.fk-button[data-size=large] .fk-button-face { padding: 17px 34px; font-size: 1.0625em }
+.fk-button[data-icon-only] { flex: none }
+.fk-button[data-icon-only] .fk-button-face { width: var(--fk-control-height); padding: 0 }
+.fk-button-face > svg, .fk-dialog-trigger > svg {
+  width: var(--fk-control-icon); height: var(--fk-control-icon); flex: none;
+}
 .fk-button[data-variant=primary] .fk-spinner { color: var(--flow-on-primary, white) }
 .fk-button[data-variant=danger] .fk-spinner { color: var(--flow-on-danger, white) }
 .fk-spinner {
@@ -1458,14 +1478,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
   background:
     radial-gradient(ellipse var(--fk-light-size) at calc(50% + var(--fk-light-x, 0) * 7%) calc(var(--fk-light-y, 0) * 10%), var(--fk-light), transparent),
     var(--fk-button-finish), color-mix(in srgb, var(--fk-fill) var(--fk-opacity), transparent);
   backdrop-filter: var(--fk-blur);
   color: var(--flow-on-primary, white);
-  border-radius: 11px;
-  padding: 14px 28px;
   box-shadow: var(--fk-bevel), 0 var(--fk-depth) var(--fk-rim), 0 4px 9px var(--fk-shadow);
   transition: translate 140ms ease-out, box-shadow 140ms ease-out;
 }

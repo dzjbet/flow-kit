@@ -2,7 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useFloating, type Placement } from "./floating.js";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 
 type PanelProps = {
   label: string;
@@ -53,13 +53,14 @@ function Panel({ anchor, id, label, placement = "bottom", onChange, children }: 
   </motion.div>;
 }
 
-export function FlowPopover({ trigger, anchor: external, open, ...props }: PanelProps & { open: boolean } &
-  ({ trigger: ReactNode; anchor?: never } | { trigger?: never; anchor: RefObject<HTMLElement | null> })) {
+export function FlowPopover({ trigger, triggerSize, anchor: external, open, ...props }: PanelProps & { open: boolean } &
+  ({ trigger: ReactNode; triggerSize?: FlowSize; anchor?: never } | { trigger?: never; triggerSize?: never; anchor: RefObject<HTMLElement | null> })) {
+  const { size } = useFlowSettings();
   const button = useRef<HTMLButtonElement>(null);
   const anchor = external ?? button;
   const id = useId();
   return <>
-    {!external && <button type="button" ref={button} className="fk-dialog-trigger" aria-haspopup="dialog"
+    {!external && <button type="button" ref={button} className="fk-dialog-trigger" data-flow-size={triggerSize ?? size} aria-haspopup="dialog"
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => props.onChange(!open)}
       onKeyDown={e => {
         if (open && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); props.onChange(false); }

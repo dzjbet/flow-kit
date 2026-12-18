@@ -2,7 +2,7 @@
 import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, usePresence, useTransform, type MotionValue } from "motion/react";
-import { useFlow, useFlowSettings, useReducedMotion } from "./provider.js";
+import { useFlow, useFlowSettings, useReducedMotion, type FlowSize } from "./provider.js";
 import { sample, releaseSpeed, type Swipe } from "./swipe.js";
 
 function ModalFrame({ label, dismiss, children }: {
@@ -95,7 +95,8 @@ function DialogSurface({ origin, children, size }: {
   </>;
 }
 
-export function FlowDialog({ trigger, label, title, size, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
+export function FlowDialog({ trigger, label, title, size, triggerSize, open, onChange, children, footer, dismissible = true, fromTrigger = true }: {
+  triggerSize?: FlowSize;
   title?: ReactNode;
   size?: DialogSize;
   trigger?: ReactNode;
@@ -110,7 +111,8 @@ export function FlowDialog({ trigger, label, title, size, open, onChange, childr
   const button = useRef<HTMLButtonElement>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const reduced = useReducedMotion();
-  const en = useFlowSettings().locale === "en-US";
+  const { locale, size: globalSize } = useFlowSettings();
+  const en = locale === "en-US";
   const anchored = fromTrigger && !reduced && trigger != null;
   function measure() {
     const box = button.current!.getBoundingClientRect();
@@ -127,7 +129,7 @@ export function FlowDialog({ trigger, label, title, size, open, onChange, childr
     return () => window.removeEventListener("resize", measure);
   }, [open, anchored]);
   return <>
-    {trigger != null && <button ref={button} type="button" className="fk-dialog-trigger" aria-haspopup="dialog"
+    {trigger != null && <button ref={button} type="button" className="fk-dialog-trigger" data-flow-size={triggerSize ?? globalSize} aria-haspopup="dialog"
       aria-expanded={open}
       onClick={() => {
         if (anchored) measure();

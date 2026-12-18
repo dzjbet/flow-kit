@@ -2,7 +2,7 @@
 import { FlowScrollbar } from "./scrollbar.js";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { changeSubset, toggleChoice, type Choices } from "./filters.js";
 import { useFloating } from "./floating.js";
 import { FlowCheckbox } from "./checkbox.js";
@@ -128,13 +128,15 @@ function Options({ anchor, id, options, value, label, onChange, close, maxSelect
   </motion.div>;
 }
 
-export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, ...props }: MultiOptions & {
+export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, size, ...props }: MultiOptions & {
+  /** Trigger size. Inherits provider size (default medium). */
+  size?: FlowSize;
   name?: string; tags?: boolean; renderTag?: (item: Choices["options"][number]) => ReactNode;
 }) {
   if (props.maxSelected !== undefined && (!Number.isSafeInteger(props.maxSelected) || props.maxSelected < 0))
     throw new RangeError("maxSelected must be a nonnegative integer.");
   const { label, value, options, disabled } = props;
-  const { transition, reduced, en } = useFlow("FlowMultiSelect");
+  const { transition, reduced, en, size: globalSize } = useFlow("FlowMultiSelect");
   const [expanded, expand] = useState(false);
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -144,7 +146,7 @@ export function FlowMultiSelect({ name, renderTag, tags = !!renderTag, ...props 
   const summary = selected.length ? `${label} · ${selected.map(item => item.label).join(en ? ", " : "、")}` : label;
   useEffect(() => { if (disabled) expand(false); }, [disabled]);
   return <>
-    <button type="button" className="fk-multi-trigger" ref={anchor} disabled={disabled}
+    <button type="button" className="fk-multi-trigger" data-flow-size={size ?? globalSize} ref={anchor} disabled={disabled}
       aria-label={tags ? summary : undefined} aria-expanded={open} aria-controls={open ? id : undefined}
       onClick={() => expand(!open)}
       onKeyDown={e => {

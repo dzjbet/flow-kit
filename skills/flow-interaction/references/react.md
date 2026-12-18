@@ -18,6 +18,7 @@
 通过 `--flow-accent`、`--flow-soft`、`--flow-surface` 和 `--flow-border` 覆盖颜色。
 
 使用 `config={presets.B}` 起步，按需调整 Motion 弹簧的刚度、阻尼和质量。
+用 `FlowProvider size` 全局设置或局部覆盖 `mini / small / medium / large`（24 / 28 / 36 / 44px，默认 medium）。表格分页先试 small，触屏优先 large。`FlowButton`、`FlowSelect`、`FlowMultiSelect` 触发器、`FlowInput`、`FlowPagination` 可单独传 `size`；弹窗和气泡内置按钮传 `triggerSize`。纯图标用 `iconOnly` 加可访问名称。检查宿主旧的宽高、内边距覆盖以及内部按钮面实际尺寸。验证切档不改选、不请求，窄屏和键盘可用。
 宿主首次接入运行 `npx @flowkit-ui/react init --dry-run` 预览，`init` 落地规则、Skill 与入口示例，按需选择 `--agent=opencode|codex|claude|cursor|all`。合并到已有入口后用 `check` 定位问题，再按真实任务验收。
 外观设置使用 `<FlowProvider defaultAppearance={{}}>` 和 `<FlowAppearance />`；可选 `storageKey` 本机记忆，按宿主和账号隔离。已有统一确认用 `appearance={draft}` 和 `onAppearanceChange={edit}` 搭配 `<FlowAppearance inline />`，取消丢弃草稿。局部复用 `FlowThemePicker`、`FlowThemeToggle`、`FlowMaterialPicker inline`、`FlowMotionPicker`；既有品牌不要无条件覆盖。
 手感参数在 `packages/motion.ts` 定义。另一个项目不必照搬调参界面或持久化方式。

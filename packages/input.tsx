@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentPropsWithRef } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 type InputProps = Omit<ComponentPropsWithRef<"input">,
-  "type" | "value" | "defaultValue" | "onChange"> & {
+  "type" | "value" | "defaultValue" | "onChange" | "size"> & {
+  /** Presets override the provider (default medium); numbers pass through to the native input. */
+  size?: FlowSize | number;
   label: string;
   value: string;
   onChange: (text: string) => void;
@@ -19,15 +21,17 @@ type InputProps = Omit<ComponentPropsWithRef<"input">,
 };
 
 export function FlowInput({
-  label, value, onChange, hint, error, clearable, rejection, success, showCount, ref: forwarded, ...input
+  label, value, onChange, hint, error, clearable, rejection, success, showCount, size, ref: forwarded, ...input
 }: InputProps) {
-  const { transition, reduced, en } = useFlow("FlowInput");
+  const { transition, reduced, en, size: globalSize } = useFlow("FlowInput");
+  const controlSize = typeof size === "string" ? size : globalSize;
+  const inline = controlSize === "mini" || controlSize === "small";
   const generated = useId();
   const id = input.id ?? generated;
   const ref = useRef<HTMLInputElement>(null);
   useImperativeHandle(forwarded, () => ref.current!, []);
   const [focused, setFocused] = useState(false);
-  const raised = focused || !!value || !!input.placeholder;
+  const raised = !inline && (focused || !!value || !!input.placeholder);
   const message = error || success || hint;
   const x = useMotionValue(0);
   const last = useRef(rejection);
@@ -38,12 +42,12 @@ export function FlowInput({
     else animate(x, [0, -5, 4, -2, 1, 0], { duration: .3, ease: "easeInOut" });
     return () => x.stop();
   }, [rejection, error, reduced, x]);
-  return <div className="fk-field" data-invalid={!!error}>
+  return <div className="fk-field" data-flow-size={controlSize} data-invalid={!!error}>
     <motion.div className="fk-input" style={{ x }}>
       <motion.label htmlFor={id} initial={false}
-        animate={{ y: raised ? -11 : 0, scale: raised ? .76 : 1 }}
+        animate={{ y: raised ? (controlSize === "large" ? -10 : -8) : 0, scale: raised ? .76 : 1 }}
         transition={value ? { duration: 0 } : transition}>{label}</motion.label>
-      <input {...input} ref={ref} id={id} value={value}
+      <input {...input} size={typeof size === "number" ? size : undefined} ref={ref} id={id} value={value}
         aria-invalid={error ? true : input["aria-invalid"]}
         aria-describedby={[input["aria-describedby"], message && `${id}-hint`].filter(Boolean).join(" ") || undefined}
         onFocus={e => { setFocused(true); input.onFocus?.(e); }}

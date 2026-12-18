@@ -12,7 +12,7 @@ import {
 } from "react";
 import { animate, motion, useMotionValue, useSpring } from "motion/react";
 import { moveItem } from "./motion.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 import { FlowIndicator, type IndicatorStyle } from "./indicator.js";
 import { FlowScrollbar } from "./scrollbar.js";
 export { FlowScrollbar };
@@ -176,6 +176,7 @@ export function FlowButton({
   magnetic = false,
   loading = false,
   variant = "primary",
+  iconOnly = false,
   size,
   className,
   type = "button",
@@ -185,7 +186,10 @@ export function FlowButton({
   magnetic?: boolean | "tilt";
   loading?: boolean;
   variant?: "primary" | "secondary" | "ghost" | "danger";
-  size?: "small" | "regular" | "large";
+  /** Overrides provider size (default medium). regular aliases medium. */
+  size?: FlowSize | "regular";
+  /** Square icon button. Provide an accessible name via aria-label or aria-labelledby. */
+  iconOnly?: boolean;
 }) {
   const [press, setPress] = useState<{ x: number; y: number } | null>(null);
   const { reduced, transition, size: globalSize } = useFlow("FlowButton");
@@ -220,6 +224,8 @@ export function FlowButton({
       data-pressed={pressed}
       data-reduced={reduced}
       data-size={size ?? (globalSize === "medium" ? "regular" : globalSize)}
+      data-flow-size={size === "regular" ? "medium" : size ?? globalSize}
+      data-icon-only={iconOnly || undefined}
       aria-busy={loading || button["aria-busy"]}
       disabled={blocked}
       onPointerMove={e => {

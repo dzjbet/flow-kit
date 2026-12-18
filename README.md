@@ -274,7 +274,7 @@ export function Quality() {
 
 受控值来自宿主。先在提交入口用 `new FormData(event.currentTarget)` 取值，再进入等待状态；禁用字段不参与提交。由宿主处理去重、保存、错误与草稿重置。
 
-- `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`，`size` 有 `small / regular / large`。
+- `FlowButton` 默认 `type="button"`，表单提交需显式设置 `type="submit"`。`loading` 禁用按钮并保留宽度；`variant` 有 `primary / secondary / ghost / danger`。纯图标用 `iconOnly`（默认关闭）并提供 `aria-label` 或 `aria-labelledby`，例如 `<FlowButton iconOnly size="small" aria-label="下一页" onClick={next}>›</FlowButton>`。
 - `FlowInput` 的 `ref` 指向原生输入框，`showCount` 按 `maxLength` 的 UTF-16 单位计数。业务校验与组合输入仍交给宿主。
 - [FlowSwitch](http://127.0.0.1:4319/#switch) 默认点按，`draggable` 跟手拖动，`draggable="elastic"` 增加圆点拉伸、两端吸附感和底色渐变。拖动只预览，松手按原始位移是否过半请求更新；开启时才提交 `name` 对应的 `value`（默认 `on`）。
 - `FlowSelect items` 以索引受控。传 `name` 后默认提交选中文字，可用 `formValue` 提交稳定标识。`value={-1}` 显示 `placeholder`；未选中及 `disabledIndices` 中的选项不提交。键入前缀只预览，Enter 确认。
@@ -308,7 +308,8 @@ export function Quality() {
 ```
 
 - 显式属性优先，嵌套 Provider 逐项继承。根默认 `presets.B`、`zh-CN`、`medium`。`en-US` 切换内置文案和读屏标签；业务文字、日期格式、时区与数值精度归宿主。修改时间精度时同步传匹配的时间字符串。`useFlowSettings()` 可读取当前语言、尺寸、默认项和物理配置。
-- `size` 的 `small / medium / large` 调整按钮、选择框、输入框及弹层触发器，固定刻度和拖动行距不受影响。传 `size` 或 `material` 会创建 `display: contents` 样式边界；动态切换时始终保留该边界，或在宿主现有元素上切换 `data-flow-material`。
+- `FlowSize` 为 `mini / small / medium / large`，单行基准高度分别为 **24 / 28 / 36 / 44px**，按钮直属 SVG 为 14 / 16 / 18 / 20px。桌面密集表格可用 `mini`，触屏建议 `large`。长文本和自定义内容可撑高控件。升级时注意旧档位也已缩小，移除宿主写死的高度和内边距，保留 `FlowButton size="regular"` 作为 `medium` 别名。
+- 全局或局部用 `<FlowProvider size="small">…</FlowProvider>`。`FlowButton`、`FlowSelect`（含选项）、`FlowMultiSelect`（触发器）、`FlowPagination`、`FlowInput` 可用 `size` 覆盖。输入框的数字 `size` 仍传给原生输入；`mini / small` 标签同行，其余浮动。`FlowDialog` 和 `FlowPopover` 内置按钮用 `triggerSize`。切换尺寸不触发 `onChange`，不改变 `pageSize`、固定刻度或拖动行距。传 `size` 或 `material` 会创建 `display: contents` 样式边界；动态切换时始终保留该边界。
 - `FlowPopover` 用 `trigger` 或已挂载的 `anchor` ref，外部锚点由宿主处理打开和可访问属性。`placement` 默认 `bottom`，支持 `top / left / right`，空间不足时反向或上下避让。`FlowDialog` 的 `title` 替换可视标题，`label` 保留读屏名称；`size` 支持 `small / regular / large` 或像素宽度。
 - `BottomSheet` 默认 `0 / 1 / 2`；传 `snapPoints={[0.4, 0.7, 1]}` 后 0 关闭、1 起按档位对应最大高度的比例。至少两档、正数严格递增、末项 1，与 `halfRatio` 互斥。最小档位需为标题和底部操作留足空间。
 - `FlowContextMenu` 用 `group`、非交互 `content` 和 `shortcut`。仅菜单打开且焦点在其中时响应快捷键，修饰键依次为 `Control+Alt+Shift+Meta`，例 `Control+Shift+K`；保留方向键、Home、End、Tab 和 Esc。

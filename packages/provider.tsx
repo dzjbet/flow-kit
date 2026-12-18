@@ -26,7 +26,7 @@ export type FlowDefaults = {
   timePicker?: { precision?: "minute" | "second"; loop?: boolean };
 };
 export type FlowLocale = "zh-CN" | "en-US";
-export type FlowSize = "small" | "medium" | "large";
+export type FlowSize = "mini" | "small" | "medium" | "large";
 
 const Flow = createContext<{
   reduced: boolean;
@@ -41,6 +41,7 @@ const Flow = createContext<{
 type ProviderProps = {
   config?: FlowConfig;
   locale?: FlowLocale;
+  /** Inherits the nearest provider. Default medium. mini/small/medium/large: 24/28/36/44px. */
   size?: FlowSize;
   material?: FlowMaterial;
   defaults?: FlowDefaults;

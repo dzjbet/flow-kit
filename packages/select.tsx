@@ -4,9 +4,11 @@ import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, type Rea
 import type { FlowOption } from "./filters.js";
 import { FlowButton } from "./index.js";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 type SelectBase = {
+  /** Trigger and option size. Inherits provider size (default medium). */
+  size?: FlowSize;
   label: string;
   floating?: boolean | "reveal";
   disabled?: boolean;
@@ -33,7 +35,8 @@ type IdSelect<T> = SelectBase & {
 export function FlowSelect(props: IndexSelect): ReactNode;
 export function FlowSelect<T = FlowOption>(props: IdSelect<T>): ReactNode;
 export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
-  const { transition, reduced, defaults, en } = useFlow("FlowSelect");
+  const { transition, reduced, defaults, en, size } = useFlow("FlowSelect");
+  const controlSize = props.size ?? size;
   const { label, floating = defaults.select?.floating ?? false, disabled, name,
     placeholder = en ? "Select" : "请选择", searchable = defaults.select?.searchable } = props;
   const rows = "items" in props
@@ -113,7 +116,7 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
       // Keep the measured height through exit, especially when opening upwards.
       if (!reveal) panel.style.removeProperty("max-height");
     };
-  }, [floating, open, items.length, reveal, term]);
+  }, [floating, open, items.length, reveal, term, controlSize]);
   useLayoutEffect(() => {
     if (floating && active.current && menu.current) {
       const el = menu.current;
@@ -127,7 +130,7 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
     animate(highlight, row?.offsetTop ?? 0, transition);
     animate(height, row?.offsetHeight ?? 0, transition);
     if (!open) drift.jump(0);
-  }, [floating, tactile, open, cursor, transition, highlight, height, drift, term, order]);
+  }, [floating, tactile, open, cursor, transition, highlight, height, drift, term, order, controlSize]);
   useEffect(() => {
     if (!open) return;
     function outside(e: PointerEvent) {
@@ -151,7 +154,7 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
     }
   }
   return (
-    <div ref={root} className="fk-select" data-floating={!!floating} data-reveal={reveal} data-above={above}
+    <div ref={root} className="fk-select" data-flow-size={controlSize} data-floating={!!floating} data-reveal={reveal} data-above={above}
         onKeyDown={(e) => {
           if ((e.target as HTMLElement).getAttribute("role") !== "combobox" || blocked) return;
           if (e.nativeEvent.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -210,12 +213,12 @@ export function FlowSelect<T>(props: IndexSelect | IdSelect<T>) {
             animate={{ y: 0, opacity: 1 }} transition={transition}>
             {items[value] ?? placeholder}
           </motion.span>
-        ) : items[value] ?? placeholder}
+        ) : <span>{items[value] ?? placeholder}</span>}
         <motion.span className="fk-arrow" aria-hidden initial={false}
           animate={{ rotate: open ? 225 : 45 }} transition={transition} />
       </button>}
       {"options" in props && props.clearable && props.value !== null &&
-        <span className="fk-select-clear"><FlowButton size="small" variant="ghost" disabled={disabled}
+        <span className="fk-select-clear"><FlowButton iconOnly size={controlSize} variant="ghost" disabled={disabled}
           aria-label={`${en ? "Clear " : "清空"}${label}`} onClick={() => {
             setCursor(null);
             root.current?.querySelector<HTMLElement>('[role=combobox]')?.focus();

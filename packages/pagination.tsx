@@ -2,9 +2,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { FlowIndicator } from "./indicator.js";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type Pagination = {
+  /** Button size, independent of pageSize. Inherits provider size (default medium). */
+  size?: FlowSize;
   page: number;
   pageSize: number;
   onChange: (page: number) => void;
@@ -19,13 +21,13 @@ export function pageWindow(total: number, page: number, pageSize: number) {
 }
 
 /** One-based page numbers. Changing the total never initiates a host request. */
-export function FlowPagination({ page, pageSize, total, onChange, label, disabled, sliding }: Pagination & {
+export function FlowPagination({ page, pageSize, total, onChange, label, disabled, sliding, size }: Pagination & {
   total: number;
   label?: string;
   disabled?: boolean;
   sliding?: boolean;
 }) {
-  const { transition, reduced, en } = useFlow("FlowSelector");
+  const { transition, reduced, en, size: globalSize } = useFlow("FlowSelector");
   const { count, current } = pageWindow(total, page, pageSize);
   const root = useRef<HTMLElement>(null);
   const first = Math.max(1, Math.min(current - 2, count - 4));
@@ -49,7 +51,7 @@ export function FlowPagination({ page, pageSize, total, onChange, label, disable
       nav.querySelector<HTMLButtonElement>("[aria-current]")?.focus({ preventScroll: true });
   }, [current]);
   if (!count) return null;
-  return <nav ref={root} className="fk-pagination" aria-label={label ?? (en ? "Pagination" : "分页")}
+  return <nav ref={root} className="fk-pagination" data-flow-size={size ?? globalSize} aria-label={label ?? (en ? "Pagination" : "分页")}
     onKeyDown={e => {
       const keys = { Home: 1, End: count, ArrowLeft: current - 1, ArrowRight: current + 1 };
       if (disabled || !Object.hasOwn(keys, e.key)) return;
