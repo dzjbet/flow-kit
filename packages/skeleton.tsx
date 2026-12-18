@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 /** The host owns requests. Timers only govern visibility of the placeholder. */
-export function FlowSkeleton({ loading, children, placeholder, error, delay = 120, minimum = 380, retain = false }: {
+export function FlowSkeleton({ loading, children, placeholder, error, delay = 120, minimum = 380, retain = false, size }: {
+  size?: FlowSize;
   loading: boolean;
   retain?: boolean;
   children: ReactNode;
@@ -13,7 +14,7 @@ export function FlowSkeleton({ loading, children, placeholder, error, delay = 12
   delay?: number;
   minimum?: number;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced, size: inherited } = useFlow();
   const [shown, show] = useState(false);
   const since = useRef(0);
   useEffect(() => {
@@ -30,7 +31,7 @@ export function FlowSkeleton({ loading, children, placeholder, error, delay = 12
   if (error) return <div role="alert">{error}</div>;
   return <div aria-busy={loading || shown}>
     {shown ? (
-      <div className="fk-placeholder" aria-hidden>
+      <div className="fk-placeholder" data-flow-size={size ?? inherited} aria-hidden>
         {placeholder ?? <><i /><i /><i /></>}
       </div>
     ) : (!loading || retain) && (

@@ -82,7 +82,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
     ? { ...transition, stiffness: transition.stiffness * 1.35, damping: transition.damping * 1.16 }
     : transition;
   return <>
-  <FlowScrollbar><div className="fk-table" data-flow-size={size ?? inherited} data-compact={compact} data-selectable={!!selection} data-track={track}
+  <FlowScrollbar size={size}><div className="fk-table" data-flow-size={size ?? inherited} data-compact={compact} data-selectable={!!selection} data-track={track}
     data-flowing={flowing} data-editable={!!onColumnsChange} data-moving={editor.moving}
     onKeyDown={e => {
       clearPreview();
@@ -179,7 +179,7 @@ export function FlowTable<T>({ label, rows, rowKey, columns, selection, paginati
           </Fragment>;
         })}
         {!visible.length && <tr>
-          <td colSpan={span}>{loading ? <FlowSkeleton loading delay={0}>{null}</FlowSkeleton> :
+          <td colSpan={span}>{loading ? <FlowSkeleton size={size} loading delay={0}>{null}</FlowSkeleton> :
             empty === undefined ? en ? "No data" : "暂无数据" : empty}</td>
         </tr>}
       </tbody>

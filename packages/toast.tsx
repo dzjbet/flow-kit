@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 export type FlowToast = {
   id: string;
@@ -62,13 +62,15 @@ function ToastContent({ item, dismiss, inspecting }: { item: FlowToast; dismiss:
   </div>;
 }
 
-export function ToastStack({ items, onDismiss, depth = false, compact = false }: {
+export function ToastStack({ items, onDismiss, depth = false, compact = false, size }: {
+  size?: FlowSize;
   items: readonly FlowToast[];
   onDismiss: (id: string) => void;
   depth?: boolean;
   compact?: boolean;
 }) {
-  const { transition, reduced, en } = useFlow("ToastStack");
+  const { transition, reduced, en, size: inherited } = useFlow("ToastStack");
+  const controlSize = size ?? inherited;
   const tactile = !reduced;
   const collapsible = compact && items.length > 1;
   const toggle = useRef<HTMLButtonElement>(null);
@@ -95,13 +97,13 @@ export function ToastStack({ items, onDismiss, depth = false, compact = false }:
   const dragging = items.findIndex(item => item.id === active);
   const [exit, setExit] = useState<{ id: string; direction: number } | null>(null);
   return <>
-    {collapsible && <button ref={toggle} type="button" className="fk-toast-toggle" aria-expanded={expanded}
+    {collapsible && <button ref={toggle} type="button" className="fk-toast-toggle" data-flow-size={controlSize} aria-expanded={expanded}
       onBlur={e => leave(e.currentTarget)}
       onClick={() => { clearTimeout(close.current); expand(!expanded); }}>
       {en ? expanded ? "Collapse notifications" : `Expand ${items.length} notifications` :
         expanded ? "收起通知" : `展开 ${items.length} 条通知`}
     </button>}
-    <div className="fk-toasts" aria-live="polite" aria-relevant="additions" data-folded={folded}
+    <div className="fk-toasts" data-flow-size={controlSize} aria-live="polite" aria-relevant="additions" data-folded={folded}
       onPointerEnter={e => { if (collapsible && e.pointerType === "mouse") show(); }}
       onPointerLeave={e => { if (collapsible && e.pointerType === "mouse") leave(e.currentTarget); }}
       onFocus={collapsible ? show : undefined}

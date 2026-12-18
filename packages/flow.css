@@ -277,8 +277,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-widget-title button:last-child { font-size: 18px; width: 25px }
 .fk-placeholder > i {
   display: block;
-  height: 16px;
-  margin: 12px 0;
+  height: calc(var(--fk-control-height) / 2 - 2px);
+  margin: calc(var(--fk-control-pad) - 1px) 0;
   border-radius: 8px;
   background: var(--flow-border, #dedee9);
 }
@@ -1110,20 +1110,21 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   box-sizing: border-box; padding: var(--fk-tip-padding); pointer-events: none;
 }
-.fk-toasts { position: relative; isolation: isolate; display: grid; gap: 10px }
+.fk-toasts { position: relative; isolation: isolate; display: grid; gap: var(--fk-control-radius); font-size: var(--fk-control-font) }
 .fk-toasts > .fk-toast:has(.fk-toast-content[inert]) { z-index: 0 !important; pointer-events: none }
 .fk-toast-toggle {
-  justify-self: end; border: 0; padding: 6px 10px; border-radius: 12px; cursor: pointer;
-  color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff); font-size: 13px;
+  justify-self: end; border: 0; padding: 0 var(--fk-control-pad); border-radius: var(--fk-control-radius); cursor: pointer;
+  color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff); font-size: var(--fk-control-font);
+  min-height: max(24px, var(--fk-control-height) - 4px);
 }
 .fk-toasts[data-folded=true] > .fk-toast { grid-area: 1 / 1 }
-.fk-toasts[data-folded=true] > .fk-toast[inert] { height: 32px; pointer-events: none }
+.fk-toasts[data-folded=true] > .fk-toast[inert] { height: var(--fk-control-height); pointer-events: none }
 .fk-toasts[data-folded=true] > .fk-toast[inert] .fk-toast-face { height: 100% }
 .fk-toasts[data-folded=true] > .fk-toast[inert] .fk-toast-content { visibility: hidden }
 .fk-toast { position: relative; min-width: 0 }
 .fk-toast-face {
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: calc(var(--fk-control-radius) + 6px);
   border: 1px solid var(--fk-edge);
   background: var(--fk-paper);
   box-shadow: var(--fk-panel-edge), 0 6px 22px #18153012;
@@ -1135,7 +1136,8 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-toast-face[data-tone=success] { --fk-color: var(--flow-success, #136948) }
 .fk-toast-face[data-tone=error] { --fk-color: var(--flow-error, #bd2443) }
 .fk-toast-content {
-  display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative;
+  display: flex; align-items: center; position: relative; gap: calc(var(--fk-control-pad) - 1px);
+  padding: calc(var(--fk-control-pad) - 1px) calc(var(--fk-control-pad) + 3px);
 }
 .fk-toast-content > i {
   position: absolute; bottom: 0; left: 0; width: 100%; height: 3px;
@@ -1146,10 +1148,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   content: "";
   flex: none;
   background: var(--fk-color);
-  width: 8px;
-  height: 8px;
+  width: calc(var(--fk-control-icon) - 10px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: 0 0 0 5px var(--fk-soft);
+  box-shadow: 0 0 0 calc(var(--fk-control-radius) / 2) var(--fk-soft);
 }
 .fk-toast-face button {
   flex: none;
@@ -1158,12 +1160,13 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   color: inherit;
   cursor: pointer;
   border: none;
-  font-size: 20px;
-  width: 32px;
-  height: 32px;
+  padding: 0;
+  font-size: calc(var(--fk-control-icon) + 2px);
+  width: max(24px, var(--fk-control-height) - 4px);
+  height: max(24px, var(--fk-control-height) - 4px);
 }
 html:has(dialog.fk-modal[open]) { overflow: hidden }
-.fk-toast-face .fk-toast-action { font-size: 13px; width: auto; color: var(--fk-color); padding: 0 }
+.fk-toast-face .fk-toast-action { font-size: inherit; width: auto; color: var(--fk-color) }
 .fk-dialog-trigger {
   cursor: pointer;
   font: inherit;
@@ -1189,15 +1192,19 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   max-height: 86dvh;
   overflow: auto;
   background: var(--fk-paper);
-  padding: 24px;
+  font-size: var(--fk-control-font);
+  padding: calc(var(--fk-control-height) - 12px);
   border-radius: 22px;
   box-shadow: var(--fk-panel-edge), 0 20px 80px #11112944;
 }
+.fk-dialog:where([data-flow-size=mini]) { width: 320px }
+.fk-dialog:where([data-flow-size=small]) { width: 360px }
+.fk-dialog:where([data-flow-size=large]) { width: 480px }
 .fk-dialog > strong {
   display: block;
-  padding-right: 32px;
-  margin-bottom: 20px;
-  font-size: 17px;
+  padding-right: var(--fk-control-height);
+  margin-bottom: calc(var(--fk-control-radius) * 2);
+  font-size: calc(var(--fk-control-font) + 3px);
 }
 .fk-dialog:has(> .fk-modal-actions) { display: flex; flex-direction: column; overflow: hidden }
 .fk-dialog > .fk-scroll { margin: -5px; max-width: none }
@@ -1205,6 +1212,11 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-modal-actions {
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
   gap: 10px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--fk-edge);
+}
+.fk-dialog > .fk-modal-actions {
+  gap: var(--fk-control-radius);
+  padding-top: calc(var(--fk-control-pad) + 3px);
+  margin-top: calc(var(--fk-control-pad) + 3px);
 }
 .fk-modal {
   position: fixed;
@@ -1278,6 +1290,13 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   cursor: pointer;
 }
 .fk-sheet .fk-close { top: 32px }
+.fk-dialog > .fk-close {
+  right: max(8px, var(--fk-control-height) - 20px);
+  top: max(8px, var(--fk-control-height) - 20px);
+  width: max(24px, var(--fk-control-height) - 4px);
+  height: max(24px, var(--fk-control-height) - 4px);
+  font-size: calc(var(--fk-control-icon) + 2px);
+}
 .fk-sheet-body {
   overflow: auto;
   overscroll-behavior: contain;
@@ -1371,7 +1390,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   border-radius: 8px;
 }
 .fk-wheel {
-  font-size: calc(var(--fk-control-font) + 2px);
+  font-size: calc(var(--fk-control-icon) - 2px);
   position: relative;
   overflow: hidden;
   text-align: center;
@@ -1386,7 +1405,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   position: absolute;
   inset: 40% 0;
   background: var(--fk-soft);
-  border-radius: 12px;
+  border-radius: var(--fk-control-radius);
 }
 .fk-wheel > div {
   white-space: nowrap;
@@ -1481,6 +1500,14 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-button[data-tilt=true] { perspective: 360px }
 .fk-button[data-icon-only] { flex: none }
 .fk-button[data-icon-only] .fk-button-face { width: var(--fk-control-height); padding: 0 }
+/* Keep a 24px target and baseline while tightening the visible mini surface. */
+.fk-button[data-flow-size=mini] { min-height: 24px; min-width: 24px }
+.fk-button[data-flow-size=mini] .fk-button-face {
+  min-height: 20px; padding-inline: 5px; gap: 3px; border-radius: 5px;
+}
+.fk-button[data-flow-size=mini][data-icon-only] .fk-button-face {
+  width: 20px; margin-inline: 2px; padding: 0;
+}
 .fk-button-face > svg, .fk-dialog-trigger > svg {
   width: var(--fk-control-icon); height: var(--fk-control-icon); flex: none;
 }
@@ -1618,8 +1645,9 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-list {
   position: relative;
   isolation: isolate;
+  font-size: var(--fk-control-font);
 }
-.fk-scroll-list { overflow: hidden auto; overscroll-behavior: contain; padding-inline: 10px }
+.fk-scroll-list { overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none; padding-inline: 10px }
 .fk-row,
 .fk-slot {
   position: absolute;
@@ -1631,7 +1659,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-slot {
   background: var(--fk-soft);
   border: 1px dashed var(--fk-color);
-  border-radius: 14px;
+  border-radius: calc(var(--fk-control-radius) + 4px);
 }
 .fk-row {
   padding-block: 5px;
@@ -1648,7 +1676,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
   display: flex;
   align-items: center;
   height: 100%;
-  border-radius: 14px;
+  border-radius: calc(var(--fk-control-radius) + 4px);
   background: var(--fk-paper);
   border: 1px solid var(--fk-edge);
   box-shadow:
@@ -1669,7 +1697,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-grip {
   touch-action: none;
   cursor: grab;
-  width: 46px;
+  width: calc(var(--fk-control-height) + 10px);
   flex: none;
   height: 100%;
   display: grid;

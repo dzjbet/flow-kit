@@ -288,10 +288,16 @@ function SortRow({ target, pitch, held, momentum, children }: {
 }) {
   const { transition, reduced } = useFlow("SortableList");
   const y = useMotionValue(target);
+  const previousPitch = useRef(pitch);
   const grabbed = useRef(false);
   useLayoutEffect(() => {
     const wasHeld = grabbed.current;
     grabbed.current = held;
+    if (previousPitch.current !== pitch) {
+      previousPitch.current = pitch;
+      y.jump(target);
+      return;
+    }
     if (reduced || held) {
       if (held && wasHeld && !reduced) y.set(target);
       else y.jump(target);
@@ -329,6 +335,8 @@ type Drag = {
   clientY: number;
 };
 
+const sortPitches = { mini: 48, small: 60, medium: 80, large: 96 };
+
 /** Fixed-pitch sortable list. Only a valid release or keyboard action commits. */
 export function SortableList<T>({
   items,
@@ -336,7 +344,8 @@ export function SortableList<T>({
   label,
   renderItem,
   onChange,
-  pitch = 80,
+  pitch: explicitPitch,
+  size,
   magnetic = false,
   visibleRows,
 }: {
@@ -346,6 +355,7 @@ export function SortableList<T>({
   renderItem: (item: T) => ReactNode;
   onChange: (next: T[]) => void;
   pitch?: number;
+  size?: FlowSize;
   magnetic?: boolean;
   visibleRows?: number;
 }) {
@@ -353,10 +363,13 @@ export function SortableList<T>({
   const pending = press?.pending ? press : null;
   const drag = press?.pending ? null : press;
   const [message, setMessage] = useState("");
-  const { reduced, transition, en } = useFlow("SortableList");
+  const { reduced, transition, en, size: inherited } = useFlow("SortableList");
+  const controlSize = size ?? inherited;
+  const pitch = explicitPitch ?? sortPitches[controlSize];
   const tactile = !reduced;
   const magnet = magnetic && tactile;
   const viewport = useRef<HTMLDivElement>(null);
+  const firstVisible = useRef(0);
   const list = useRef<HTMLDivElement>(null);
   const keyboardMove = useRef<{ key: string; grip: HTMLButtonElement } | null>(null);
   const help = useId();
@@ -375,7 +388,11 @@ export function SortableList<T>({
     else if (top + pitch > node.scrollTop + node.clientHeight)
       node.scrollTop = top + pitch - node.clientHeight;
   }, [keys, pitch, visibleRows]);
-  useEffect(() => setPress(null), [keys, pitch, magnetic, visibleRows]);
+  useLayoutEffect(() => {
+    if (viewport.current) viewport.current.scrollTop = firstVisible.current * pitch;
+    else firstVisible.current = 0;
+  }, [pitch, scrollable]);
+  useLayoutEffect(() => setPress(null), [keys, pitch, magnetic, visibleRows]);
   useEffect(() => {
     if (!pending) return;
     const timer = setTimeout(() => {
@@ -500,6 +517,7 @@ export function SortableList<T>({
     <div
       ref={list}
       className="fk-list"
+      data-flow-size={controlSize}
       role="list"
       style={{ height: pitch * items.length }}
     >
@@ -630,6 +648,8 @@ export function SortableList<T>({
     </div>
   );
   return scrollable
-    ? <FlowScrollbar><div ref={viewport} className="fk-scroll-list" style={{ maxHeight: visibleRows * pitch }}>{rows}</div></FlowScrollbar>
+    ? <FlowScrollbar size={controlSize}><div ref={viewport} className="fk-scroll-list"
+        onScroll={e => { firstVisible.current = e.currentTarget.scrollTop / pitch; }}
+        style={{ maxHeight: visibleRows * pitch }}>{rows}</div></FlowScrollbar>
     : rows;
 }

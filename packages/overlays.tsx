@@ -62,7 +62,7 @@ function DialogSurface({ origin, children, size }: {
   origin: { x: number; y: number; width: number; height: number } | null;
   children: ReactNode;
 }) {
-  const { transition, reduced } = useFlow("FlowDialog");
+  const { transition, reduced, size: controlSize } = useFlow("FlowDialog");
   const [present, remove] = usePresence();
   // One spring keeps the reveal, translation and shade in phase on reversals.
   const progress = useMotionValue(reduced ? 1 : 0);
@@ -88,7 +88,7 @@ function DialogSurface({ origin, children, size }: {
   const width = typeof size === "string" ? { small: 320, regular: 420, large: 680 }[size] : size;
   return <>
     {!reduced && <motion.div className="fk-shade" aria-hidden style={{ opacity: shade }} />}
-    <motion.section className="fk-dialog"
+    <motion.section className="fk-dialog" data-flow-size={controlSize}
       style={{ width, opacity: progress, x, y, scale, clipPath: origin ? clipPath : "none" }}>
       {children}
     </motion.section>
