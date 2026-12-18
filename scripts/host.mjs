@@ -122,10 +122,12 @@ try {
   await page.getByLabel("draft").fill("keep");
   await button("外观设置").click();
   await button("海洋").click();
+  await button("迷你").click();
   await page.keyboard.press("Escape");
   await expect(page.getByLabel("draft")).toHaveValue("keep");
   await page.reload();
   await expect(page.locator("#app > div")).toHaveAttribute("data-palette", "ocean");
+  await expect(page.locator("#app > div")).toHaveAttribute("data-flow-size", "mini");
   await page.goto(`${server.resolvedUrls.local[0]}?board#board-probe`);
   const card = button("card-0");
   await card.hover();

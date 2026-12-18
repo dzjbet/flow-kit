@@ -106,7 +106,7 @@ export function FlowProvider(props: ProviderProps & AppearanceProps) {
 
 function AppearanceScope(props: ProviderProps & AppearanceProps) {
   const parent = useContext(Flow);
-  const { storageKey, appearance, onAppearanceChange, children } = props;
+  const { storageKey, appearance, onAppearanceChange } = props;
   const [initial] = useState(() => ({
     ...defaultAppearance, ...props.defaultAppearance,
     config: props.defaultAppearance?.config ?? props.config ?? physics,
@@ -129,14 +129,11 @@ function AppearanceScope(props: ProviderProps & AppearanceProps) {
   }
   const size = value.size ?? props.defaultAppearance?.size ?? props.size ?? parent?.size ?? "medium";
   return <Appearance.Provider value={{ value, size, update, page: !parent }}>
-    <BaseProvider {...props} config={value.config} size={size} material={undefined}>
-      <div data-flow-material={value.material} data-palette={value.theme.palette}
-        data-theme={value.theme.dark ? "dark" : "light"} style={themeStyle(value.theme)}>{children}</div>
-    </BaseProvider>
+    <BaseProvider {...props} config={value.config} size={size} material={value.material} theme={value.theme} />
   </Appearance.Provider>;
 }
 
-function BaseProvider({ config, locale, size, material, defaults, children }: ProviderProps) {
+function BaseProvider({ config, locale, size, material, defaults, children, theme }: ProviderProps & { theme?: FlowTheme }) {
   const reduced = useReducedMotion();
   const parent = useContext(Flow);
   const settings = useMemo(() => ({
@@ -151,8 +148,9 @@ function BaseProvider({ config, locale, size, material, defaults, children }: Pr
     },
   }), [parent, config, reduced, locale, size, defaults]);
   return <Flow.Provider value={settings}>
-    {material || size ? <div style={{ display: "contents" }} data-flow-material={material}
-      data-flow-size={size}>{children}</div> : children}
+    {theme || material || size ? <div data-flow-material={material} data-flow-size={size}
+      data-palette={theme?.palette} data-theme={theme && (theme.dark ? "dark" : "light")}
+      style={theme ? themeStyle(theme) : { display: "contents" }}>{children}</div> : children}
   </Flow.Provider>;
 }
 
