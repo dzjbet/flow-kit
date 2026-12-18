@@ -47,6 +47,7 @@
 `WheelPicker` 与 `FlowSelect items` 适合短选项列表，值为选中索引。动态单选首选 `FlowSelect options`，稳定字符串 ID 与显示文字分离；`clearable` 清空回传 null。多选 `maxSelected` 计入不可见已选项，全选不得截断。远端补全用 `onSearch` 与 `filter={false}`，由宿主处理取消、过期响应和加载失败。
 `FlowSlider` 只处理整数，默认百分比，
 `snap="progressive"` 会放宽已吸附刻度的脱离范围，方向键仍按单步调整。不用于需要精确输入的价格或金额。
+只读统计用 `FlowNumber value={total}`，通过 `FlowProvider defaults={{ number: { mode: "roll" } }}` 统一配置。默认 count 400ms，敏感读数局部覆盖 `mode="instant"`。自定义布局用 `useFlowNumber`，绑定返回的 ref；计算、精确复制与提交用宿主原值。验收连续反向、跨位、离屏恢复与减少动效。
 `FlowNumberField` 和 `FlowRangeSlider` 可用小数步长，要求正步长整除区间，受控值在刻度上，缩放后为安全整数。拖动只预览，松手提交，Esc 取消。数字输入的 `wheel` 需显式开启；双端滑块传有序二元组。
 `FlowNumberField` 的 `format`、`precision` 只改变失焦显示。开启 `allowEmpty` 时区分 null 与 0。`FlowCalendar` 可内嵌，`disabledDate` 只约束端点，区间内部由宿主校验。
 `FlowTabs` 以稳定 ID 选择，`onReorder` 请求新顺序，`onClose` 后由宿主决定后继项。`FlowCommand` 的 `shortcut` 仅在需要全局快捷键时开启，`onSelect` 只接收叶子 ID。

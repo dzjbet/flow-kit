@@ -20,6 +20,7 @@ export function useReducedMotion() {
   );
 }
 export type FlowDefaults = {
+  number?: import("./number-display.js").FlowNumberOptions;
   select?: { searchable?: boolean; floating?: boolean | "reveal" };
   multiSelect?: { searchable?: boolean; selectAll?: boolean };
   numberField?: { wheel?: boolean };
@@ -144,6 +145,7 @@ function BaseProvider({ config, locale, size, material, defaults, children, them
       select: { ...parent?.defaults.select, ...defaults?.select },
       multiSelect: { ...parent?.defaults.multiSelect, ...defaults?.multiSelect },
       numberField: { ...parent?.defaults.numberField, ...defaults?.numberField },
+      number: { ...parent?.defaults.number, ...defaults?.number },
       timePicker: { ...parent?.defaults.timePicker, ...defaults?.timePicker },
     },
   }), [parent, config, reduced, locale, size, defaults]);

@@ -85,6 +85,7 @@ npm run dev
 | [评分](http://127.0.0.1:4319/#rate) `FlowRate` | `value` 为 0（未评分）或 1–5 星整数。悬停或方向键预览；点选、Enter 或空格确认 |
 | [图片预览](http://127.0.0.1:4319/#image) `FlowImagePreview` | 传 `src` 与 `alt`。双击、双指或按钮在 1–5 倍之间缩放，拖动浏览。聚焦图面后用方向键平移、`+` / `-` 缩放、`0` 还原 |
 | [数字输入](http://127.0.0.1:4319/#number) `FlowNumberField` | 横拖标签预览，松手提交。手输按 Enter 或失焦提交，非刻度值还原。↑ ↓ 微调，`wheel` 仅在聚焦时生效 |
+| [数字展示](http://127.0.0.1:4319/#readout) `FlowNumber` | 只读计数、逐位滚动、即时读数。进阶组合可调整时长，对照进位和负值 |
 | [双端滑块](http://127.0.0.1:4319/#range) `FlowRangeSlider` | `value` 为有序二元组，端点可重合、不交叉。拖动中段保持区间长度，松手提交，Esc 取消 |
 | [可拖动页签](http://127.0.0.1:4319/#workspace) `FlowTabs` | 等宽页签，稳定 ID 标识当前项。拖动手柄或 Alt + ← → 请求排序；Delete 或叉号请求关闭，由宿主指定后继项 |
 | [命令面板](http://127.0.0.1:4319/#command) `FlowCommand` | `shortcut` 启用 ⌘ / Ctrl + K。`itemName` 指定搜索框和空结果使用的名称，默认「命令」。搜索当前层的标签与关键词，↑ ↓ 跳过禁用项，Esc 逐级返回。只有叶子命令触发 `onSelect` |
@@ -283,6 +284,8 @@ export function Quality() {
 - `FlowMultiSelect` 默认开启 `searchable`、`selectAll`。`maxSelected` 统计全部已选 ID，包括筛选外和禁用项；全选会超限时禁用，不截断。`renderTag` 自定义标签，不替换朗读文本。
 - `FlowAutoComplete` 默认按文本包含匹配。`filter(option, query)` 自定义，远程查询用 `filter={false}`。`onSearch` 只接收输入，选中同时触发 `onChange(label)` 和 `onSelect(id)`。宿主管理 `loading`、`error`、`empty` 与请求取消，等待和失败时不能选旧结果。
 - `FlowNumberField` 的 `prefix` / `suffix` 放单位。`format(value)` 优先于 `precision`（0–100），只改变失焦显示，编辑与提交保留原值。开启 `allowEmpty` 后空白确认回传 `null`，从空值增加时取 `min`。步长、范围、校验约束不变。
+- 只读 `FlowNumber`：`<FlowProvider defaults={{ number: { mode: "roll", duration: 400 } }}><FlowNumber value={total} precision={2} prefix="¥" /><FlowNumber value={price} mode="instant" /></FlowProvider>`。组件 > 最近 Provider > 默认值，逐项继承。`mode` 默认 `count`，`duration` 毫秒默认 400；`grouping` 默认 true，`signed` 默认 false。`precision` 固定 0–20 位，省略时最多 20 位。`prefix` / `suffix` 为组件字符串属性；可传 `style={{ display: "inline-block", minWidth: "9ch" }}` 预留宽度。
+- `value: number` 非有限时显示 `—`，无提交事件。首屏、离屏、减少动态效果和零时长直接显示目标。滚轮分别过渡各位，符号和位数立即更新；读屏和选取使用格式化目标。需要自定义布局时，`const { ref, text, target, display } = useFlowNumber(value, options)`，把 `ref` 接到显示容器；`text` 是动画文本，`target` 是格式化目标，`display` 是中间数值。Hook 在 roll 下也提供连续数值，逐位绘制由组件负责。宿主保留精确原值，提交、计算和精确复制直接用原值；交易价格等敏感读数用 `instant`。列表用稳定记录 ID 作 key。
 - `FlowCalendar` 内嵌单日或 `range` 区间，和 `FlowDatePicker`、`FlowDateRangePicker` 共用 `min`、`max`、`disabledDate(date)`、`shortcuts=[{ label, date }]`。日期是 `YYYY-MM-DD`；禁用检查针对端点，区间内部是否允许跨越由宿主校验。快捷日期按单次选日处理。
 - `FlowSlider` 的 `min / max / step` 默认 `0 / 100 / 1`，要求递增整数范围且正步长可整除跨度，宿主值应落在有效步点上。`marks` 只保留有效步点，指针在跨度 2% 内吸附；`snap="progressive"` 在宿主接受刻度后将脱离半径放宽到 3.5%，最近刻度改变时重新判断。`snap={false}` 关闭吸附。键盘始终按步长精调。`formatValue` 只变更读数与朗读，提交值始终为原始整数。
 

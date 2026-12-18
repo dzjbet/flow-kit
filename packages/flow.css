@@ -1738,6 +1738,13 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-held .fk-grip {
   color: var(--fk-color);
 }
+.fk-readout { font-variant-numeric: tabular-nums; white-space: nowrap }
+.fk-readout-value { position: relative; display: inline-block }
+.fk-readout-target { position: absolute; inset: 0; color: transparent; z-index: 1 }
+.fk-readout-value > [aria-hidden] { user-select: none }
+.fk-roll { display: inline-block; overflow: hidden; vertical-align: bottom; height: 1lh }
+.fk-roll > span { display: block; position: relative }
+.fk-roll > span > span { position: absolute; top: 100%; left: 0 }
 .fk-sr {
   position: absolute;
   clip-path: inset(50%);

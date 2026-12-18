@@ -23,6 +23,7 @@ export { FlowAppearance, FlowThemeToggle, FlowThemePicker, FlowMaterialPicker, F
 export { WheelPicker } from "./wheel.js";
 export { FlowSlider } from "./slider.js";
 export { FlowNumberField, FlowRangeSlider } from "./numbers.js";
+export { FlowNumber, useFlowNumber, type FlowNumberOptions } from "./number-display.js";
 export { FlowTabs, type FlowTab } from "./tabs.js";
 export { FlowCommand, type CommandItem } from "./command.js";
 export { FlowPopover } from "./popover.js";

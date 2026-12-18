@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { FlowTimeline } from "../packages";
+import { FlowButton, FlowNumber, FlowTimeline } from "../packages";
+
+function Readout() {
+  const [value, set] = useState(1);
+  return <div className="workspace-demo">
+    <strong style={{ fontSize: 36 }}><FlowNumber value={value} suffix=" 次" /></strong>
+    <FlowButton onClick={() => set(value === 1 ? 10 : 1)}>切换次数</FlowButton>
+  </div>;
+}
 
 function Timeline() {
   const [cursor, seek] = useState(30);
@@ -83,6 +91,16 @@ function Options() {
 }
 
 export const workspace = [
+  {
+    id: "readout", name: "数字展示", api: "FlowNumber", icon: AudioLines, example: Readout,
+    detail: "模拟播放次数从 1 增至 10，再次点击回到 1。首屏直接显示原值，连续点击时从当前位置转向。",
+    hint: "Enter 或空格切换 · 进阶组合对照滚轮、递增和即时读数",
+    code: `const [value, set] = useState(1);
+  return <div style={{ display: "grid", gap: 20 }}>
+    <strong style={{ fontSize: 36 }}><FlowNumber value={value} suffix=" 次" /></strong>
+    <FlowButton onClick={() => set(value === 1 ? 10 : 1)}>切换次数</FlowButton>
+  </div>;`,
+  },
   {
     id: "timeline", name: "时间轴", api: "FlowTimeline", icon: Timer, example: Timeline,
     detail: "围绕游标放大时间轴，横向滚动浏览全曲。", hint: "上轨定位 · 下轨移动选段或调整端点",

@@ -82,7 +82,7 @@ const channels = [
       entry("cascader"), entry("tree-select"), entry("autocomplete"), entry("upload"), entry("transfer"),
       entry("rate"), entry("appearance"),
     ] },
-    { title: "数据展示", items: [entry("basic-table"), entry("pagination"), entry("filters"), entry("steps"), entry("skeleton")] },
+    { title: "数据展示", items: [entry("readout"), entry("basic-table"), entry("pagination"), entry("filters"), entry("steps"), entry("skeleton")] },
     { title: "布局与交互", items: [
       entry("expand", "card", "嵌套展开"), entry("split"), entry("scrollbar"), entry("workspace"), entry("sort", "tree", "列表排序"), entry("actions"),
     ] },
