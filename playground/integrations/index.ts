@@ -1,4 +1,6 @@
 import { Integration as select } from "./select";
+import { Integration as input } from "./input";
+import inputCode from "./input.tsx?raw";
 import { Integration as appearance } from "./appearance";
 import appearanceCode from "./appearance.tsx?raw";
 import selectCode from "./select.tsx?raw";
@@ -31,6 +33,8 @@ type Integration = {
 };
 
 export const integrations: Record<string, Integration | undefined> = {
+  input: { Example: input, source: inputCode, parameter: "紧凑",
+    api: "size 支持 mini / small / medium（默认）/ large，对应 24 / 28 / 36 / 44px。紧凑模式下标签同行。切换局部尺寸保留输入，数字 size 透传原生输入框，预览按钮单独指定 medium。" },
   appearance: { Example: appearance, source: appearanceCode, parameter: "允许保存",
     api: "默认用 storageKey 记住本机外观。进阶示例以 appearance 和 onAppearanceChange 控制草稿，inline 内嵌；Esc 或取消不保存。外观编辑器还可拆成配色、明暗、动效、材质单独使用。" },
   time: { Example: time, source: timeCode, parameter: "英文",

@@ -20,6 +20,25 @@ test("lab API and copied source reflect live configuration on narrow screens", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("local form sizing preserves native input size, edits and independent dialog controls", async ({ page }) => {
+  await integration(page, "input");
+  const input = page.getByRole("textbox", { name: "歌单" });
+  const preview = page.locator(".fk-dialog-trigger", { hasText: "预览" });
+  await expect(input).toHaveAttribute("size", "24");
+  await input.fill("晚风");
+  for (const [mode, height] of [["开", "28px"], ["关", "44px"]]) {
+    await page.getByRole("button", { name: `紧凑${mode}` }).click();
+    await expect(input).toHaveValue("晚风");
+    await expect(page.locator(".fk-input")).toHaveCSS("height", height);
+    await expect(page.locator(".fk-multi-trigger")).toHaveCSS("height", height);
+    await expect(preview).toHaveCSS("height", "36px");
+    await preview.click();
+    await expect(page.getByRole("button", { name: "返回编辑" })).toHaveCSS("height", height);
+    await page.keyboard.press("Escape");
+    await expect(preview).toBeFocused();
+  }
+});
+
 test("nested provider inherits physics, scopes locale and keeps local overrides and focus", async ({ page }) => {
   await integration(page, "time");
   const trigger = page.getByRole("button", { name: /Reminder/ });
