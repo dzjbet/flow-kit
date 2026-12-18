@@ -1,8 +1,10 @@
 "use client";
 import { useLayoutEffect, useRef, type ReactElement } from "react";
+import type { FlowSize } from "./provider.js";
 
 /** The single child remains the native scroll port, including its role, focus and ref. */
-export function FlowScrollbar({ children, className = "" }: {
+export function FlowScrollbar({ children, className = "", size }: {
+  size?: FlowSize;
   children: ReactElement;
   className?: string;
 }) {
@@ -132,7 +134,7 @@ export function FlowScrollbar({ children, className = "" }: {
   }, [children.type, children.key]);
   return <div ref={frame} className={`fk-scroll ${className}`}>
     {children}
-    <div className="fk-scroll-y" aria-hidden hidden><span /></div>
-    <div className="fk-scroll-x" aria-hidden hidden><span /></div>
+    <div className="fk-scroll-y" data-flow-size={size} aria-hidden hidden><span /></div>
+    <div className="fk-scroll-x" data-flow-size={size} aria-hidden hidden><span /></div>
   </div>;
 }

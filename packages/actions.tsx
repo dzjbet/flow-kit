@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, type FlowSize } from "./provider.js";
 
 type Action = { label: string; onClick: () => void };
-const width = 88;
+const widths = { mini: 64, small: 72, medium: 88, large: 104 };
 const extra = 32;
 
-function RevealButton({ action, direction, active, x, elastic, close }: {
+function RevealButton({ action, direction, active, x, elastic, close, width }: {
+  width: number;
   action: Action;
   direction: number;
   active: boolean;
@@ -31,19 +32,29 @@ function RevealButton({ action, direction, active, x, elastic, close }: {
 }
 
 /** Slide a non-interactive summary to expose an explicit action on either side. */
-export function SwipeActions({ label, children, left, right, elastic = false }: {
+export function SwipeActions({ label, children, left, right, elastic = false, size }: {
+  size?: FlowSize;
   label: string;
   children: ReactNode;
   left: Action;
   right: Action;
   elastic?: boolean;
 }) {
-  const { transition, reduced } = useFlow();
+  const { transition, reduced, size: inherited } = useFlow();
+  const controlSize = size ?? inherited;
+  const width = widths[controlSize];
   const stretch = elastic && !reduced;
   const [side, setSide] = useState(0);
   const x = useMotionValue(0);
   const face = useRef<HTMLDivElement>(null);
   const grab = useRef<{ id: number; start: number; origin: number } | null>(null);
+  const previousWidth = useRef(width);
+  useLayoutEffect(() => {
+    if (width === previousWidth.current) return;
+    previousWidth.current = width;
+    grab.current = null;
+    x.jump(side * width);
+  }, [width, side, x]);
   function reveal(next: number) {
     grab.current = null;
     setSide(next);
@@ -54,7 +65,7 @@ export function SwipeActions({ label, children, left, right, elastic = false }: 
     window.addEventListener("blur", close);
     return () => window.removeEventListener("blur", close);
   }, [transition]);
-  return <div className="fk-actions"
+  return <div className="fk-actions" data-flow-size={controlSize}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reveal(0); }}
     onKeyDown={e => {
       if (e.key === "Escape") {
@@ -101,7 +112,7 @@ export function SwipeActions({ label, children, left, right, elastic = false }: 
       {children}
     </motion.div>
     {[left, right].map((action, i) => <RevealButton key={i} action={action} direction={i ? -1 : 1}
-      active={side === (i ? -1 : 1)} x={x} elastic={stretch}
+      active={side === (i ? -1 : 1)} x={x} elastic={stretch} width={width}
       close={() => { face.current?.focus(); reveal(0); }} />)}
   </div>;
 }

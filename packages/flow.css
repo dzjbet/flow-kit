@@ -207,7 +207,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 :where(.fk-scroll > :first-child) { overflow: auto; min-width: 0; min-height: 0 }
 .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y) {
   position: absolute; z-index: 3; pointer-events: none;
-  opacity: .28; border-radius: 12px; --fk-grip-size: 4px;
+  opacity: .28; border-radius: 12px; --fk-grip-size: var(--fk-scroll-width, 4px);
 }
 .fk-scroll-y { inset: 3px 0 3px auto; width: 14px }
 .fk-scroll-x { inset: auto 3px 0; height: 14px }
@@ -227,11 +227,11 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-scroll:is([data-scrolling], :focus-within) > :is(.fk-scroll-x, .fk-scroll-y) { opacity: .76 }
 @media (hover: hover) {
   .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y):hover {
-    opacity: 1; --fk-grip-size: 7px; background-color: color-mix(in srgb, currentColor 5%, transparent);
+    opacity: 1; --fk-grip-size: calc(var(--fk-scroll-width, 4px) + 3px); background-color: color-mix(in srgb, currentColor 5%, transparent);
   }
 }
 .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] {
-  opacity: 1; --fk-grip-size: 9px; background-color: color-mix(in srgb, currentColor 8%, transparent);
+  opacity: 1; --fk-grip-size: calc(var(--fk-scroll-width, 4px) + 5px); background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] > span { cursor: grabbing }
 .fk-scroll > :is(.fk-scroll-x, .fk-scroll-y)[data-held] > span::before { box-shadow: var(--fk-raised), 0 2px 4px #14102e30 }
@@ -341,7 +341,10 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-page-small, .fk-page-large { display: block; width: 54px; aspect-ratio: 1; flex: none }
 .fk-page-large { width: 148px; max-width: 100%; margin: 4px auto 16px }
 .fk-page-cover, .fk-page-cover > * { display: block; width: 100%; height: 100%; overflow: hidden; object-fit: cover }
-.fk-actions { position: relative; overflow: hidden; isolation: isolate; border-radius: 14px }
+.fk-actions {
+  position: relative; overflow: hidden; isolation: isolate;
+  border-radius: calc(var(--fk-control-radius) + 4px); font-size: var(--fk-control-font);
+}
 .fk-actions > button {
   position: absolute; top: 0; bottom: 0; border: 0; cursor: pointer;
   font: inherit; color: var(--flow-accent, #6850ed); background: var(--flow-soft, #f1efff);
@@ -349,7 +352,7 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 }
 .fk-action-face {
   position: relative; z-index: 1; background: var(--flow-surface, white);
-  touch-action: pan-y; padding: 18px; cursor: grab; user-select: none;
+  touch-action: pan-y; padding: calc(var(--fk-control-height) / 2); cursor: grab; user-select: none;
   border: 1px solid var(--flow-border, #dedee9); border-radius: inherit; outline-offset: -4px;
 }
 .fk-floating {
@@ -717,18 +720,22 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
   color: var(--fk-color);
 }
 [data-flow-size=mini] {
+  --fk-scroll-width: 2px;
   --fk-control-height: 24px; --fk-control-font: 12px; --fk-control-icon: 14px;
   --fk-control-pad: 7px; --fk-control-radius: 6px;
 }
 [data-flow-size=small] {
+  --fk-scroll-width: 3px;
   --fk-control-height: 28px; --fk-control-font: 13px; --fk-control-icon: 16px;
   --fk-control-pad: 9px; --fk-control-radius: 7px;
 }
 [data-flow-size=medium] {
+  --fk-scroll-width: 4px;
   --fk-control-height: 36px; --fk-control-font: 14px; --fk-control-icon: 18px;
   --fk-control-pad: 13px; --fk-control-radius: 10px;
 }
 [data-flow-size=large] {
+  --fk-scroll-width: 6px;
   --fk-control-height: 44px; --fk-control-font: 16px; --fk-control-icon: 20px;
   --fk-control-pad: 17px; --fk-control-radius: 12px;
 }
@@ -1087,20 +1094,21 @@ html[data-fk-theme-effect=fade]::view-transition-new(root) { animation: fk-cross
 .fk-tip-anchor { display: inline-flex; vertical-align: middle }
 .fk-tip-measure, .fk-tooltip {
   width: max-content; max-width: min(260px, 100vw - 16px);
-  font-size: 13px; line-height: 1.5; box-sizing: border-box;
+  font-size: max(12px, var(--fk-control-font) - 1px); line-height: 1.5; box-sizing: border-box;
 }
 .fk-popover.fk-tip-measure {
-  background: transparent; box-shadow: none; overflow: visible; padding: 8px 12px; pointer-events: none;
+  --fk-tip-padding: calc((var(--fk-control-height) - 20px) / 2) calc(var(--fk-control-pad) - 1px);
+  background: transparent; box-shadow: none; overflow: visible; padding: var(--fk-tip-padding); pointer-events: none;
 }
 .fk-tip-measure::before { content: attr(data-text); visibility: hidden }
 .fk-tooltip {
-  position: fixed; top: 0; left: 0; pointer-events: auto; border-radius: 10px;
+  position: fixed; top: 0; left: 0; pointer-events: auto; border-radius: var(--fk-control-radius);
   background: #23232e; color: white; box-shadow: var(--fk-panel-edge), 0 8px 22px #17153324;
 }
 .fk-tooltip i { position: absolute; top: 0; left: 0; width: 8px; height: 8px; background: inherit }
 .fk-tooltip span {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  box-sizing: border-box; padding: 8px 12px; pointer-events: none;
+  box-sizing: border-box; padding: var(--fk-tip-padding); pointer-events: none;
 }
 .fk-toasts { position: relative; isolation: isolate; display: grid; gap: 10px }
 .fk-toasts > .fk-toast:has(.fk-toast-content[inert]) { z-index: 0 !important; pointer-events: none }
@@ -1479,7 +1487,7 @@ html:has(dialog.fk-modal[open]) { overflow: hidden }
 .fk-button[data-variant=primary] .fk-spinner { color: var(--flow-on-primary, white) }
 .fk-button[data-variant=danger] .fk-spinner { color: var(--flow-on-danger, white) }
 .fk-spinner {
-  position: absolute; inset: 0; margin: auto; width: 15px; height: 15px;
+  position: absolute; inset: 0; margin: auto; width: calc(var(--fk-control-icon) - 3px); aspect-ratio: 1;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
 }
 .fk-button-face {

@@ -2,20 +2,20 @@
 import { cloneElement, createContext, useContext, useEffect, useId, useLayoutEffect, useMemo,
   useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useIsPresent, useMotionValue, useTransform } from "motion/react";
-import { useFlow } from "./provider.js";
+import { useFlow, useFlowSettings, type FlowSize } from "./provider.js";
 import { useFloating, type FloatingBox } from "./floating.js";
 
-type Tip = { text: string; placement?: "top" | "bottom" };
+type Tip = { text: string; placement?: "top" | "bottom"; size?: FlowSize };
 type Target = Tip & { anchor: RefObject<HTMLSpanElement | null> };
 type Props = Tip & { delay?: number; children: ReactElement<{ "aria-describedby"?: string }> };
 
-function Bubble({ anchor, text, placement = "top", keep, leave }: Target & { keep: () => void; leave: () => void }) {
+function Bubble({ anchor, text, size, placement = "top", keep, leave }: Target & { keep: () => void; leave: () => void }) {
   const [box, place] = useState<FloatingBox>();
   const ref = useFloating(anchor, placement, place);
   const present = useIsPresent();
   // Measure at natural size independently of the moving surface, so resizing cannot feed back into placement.
   return <div ref={ref} popover="manual" className="fk-popover fk-tip-measure" data-text={text}
-    aria-hidden={!present} inert={!present}>
+    data-flow-size={size} aria-hidden={!present} inert={!present}>
     {box && <Surface box={box} text={text} keep={keep} leave={leave} />}
   </div>;
 }
@@ -106,17 +106,20 @@ export function FlowTooltip(props: Props) {
   return useContext(Group) ? trigger : <FlowTooltipGroup>{trigger}</FlowTooltipGroup>;
 }
 
-function Trigger({ children, text, placement, delay = 320 }: Props) {
+function Trigger({ children, text, placement, size, delay = 320 }: Props) {
   const group = useContext(Group)!;
   const id = useId();
   const anchor = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => group.update({ anchor, text, placement }), [group, text, placement]);
+  const inherited = useFlowSettings().size;
+  const target = useMemo(() => ({ anchor, text, placement, size: size ?? inherited }),
+    [text, placement, size, inherited]);
+  useLayoutEffect(() => group.update(target), [group, target]);
   useLayoutEffect(() => () => { if (group.owns(anchor)) group.close(); }, [group]);
   return <span ref={anchor} className="fk-tip-anchor"
-    onPointerEnter={e => { if (e.pointerType !== "touch") group.enter({ anchor, text, placement }, delay); }}
+    onPointerEnter={e => { if (e.pointerType !== "touch") group.enter(target, delay); }}
     onPointerLeave={() => { if (group.owns(anchor)) group.leave(); }}
     onPointerDown={group.close} onBlur={() => { if (group.owns(anchor)) group.leave(); }}
-    onFocus={e => { if (e.target.matches(":focus-visible")) group.enter({ anchor, text, placement }, 0); }}>
+    onFocus={e => { if (e.target.matches(":focus-visible")) group.enter(target, 0); }}>
     {cloneElement(children, { "aria-describedby": [children.props["aria-describedby"], id].filter(Boolean).join(" ") })}
     <span hidden id={id}>{text}</span>
   </span>;
