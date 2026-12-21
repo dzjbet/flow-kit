@@ -638,7 +638,8 @@ function AgentGuide() {
   const [index, select] = useState(0);
   const prompt = prompts[index];
   return <>
-    <p>选一个场景，把提示词和你的需求一起发给 AI 编程助手。初始化和检查命令需要 FlowKit 0.12.0 或更高版本。</p>
+    <p><strong>动效与交互手感是 FlowKit 的核心。</strong> 先看演示或源码，观察按下、跟随、反向和收尾。只换配色、圆角或加通用过渡，无法还原操作手感。</p>
+    <p>选一个场景，把提示词和需求一起发给 AI。仅借鉴交互无需安装；初始化和检查命令需要 FlowKit 0.12.0 或更高版本。</p>
     <FlowSelector label="提示词场景" indicator="stretch" items={prompts.map(p => p.label)}
       value={index} onChange={select} />
     <p>{prompt.hint}</p>

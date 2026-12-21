@@ -39,11 +39,13 @@ function init() {
 ## FlowKit UI
 
 新增、修改、评审页面前，先读 node_modules/@flowkit-ui/react/AGENTS.md 和 flow-interaction Skill。
+动效与交互手感是 FlowKit 的核心。先体验对应演示或查看源码，覆盖范围内每一处交互。仅换肤或统一添加过渡不足以验收。
 以完整操作验收，不要只换按钮、输入框。先梳理页面层级、滚动容器、导航、编辑、浮层、提交和返回焦点。
 复用现有 FlowProvider 和品牌语义色，统一材质、弹簧、键盘与减少动效。外观面板用 FlowAppearance。
-优先组合 FlowKit；自研说明缺口。弹层保持挂载，列表共享移动高亮，拖拽跟手、取消可回滚。
+优先复用、组合 FlowKit；自研说明缺口，沿用同样的交互。按钮按下收紧、释放回弹；弹层从触发处展开、保持挂载完成退场并回焦；拖拽跟手、相邻让位、取消可回滚。
+下拉、列表与支持行预览的表格优先用同一块共享高亮连续跟随，保留选中标记和稳定命中区。途中反向从当前位置和速度转向，稳定收尾。
 预览不提交，宿主管理真实值、权限、请求、失败和确认。保留宿主业务约束。
-交付前运行 npx @flowkit-ui/react check，实测一条任务的成功、取消、失败、窄屏和键盘路径，报告未测项。
+交付前运行 npx @flowkit-ui/react check，实测快速反向、按住移出、关闭途中重开等适用操作及成功、取消、失败、窄屏和键盘路径。报告参考对象、已测动效、最终值与焦点、取舍原因和未测项。
 入口示例：flowkit/FlowRoot.tsx；已有 Provider 时合并配置，不重复包裹。
 ${end}`;
   for (const [path, directory] of agent === "all" ? Object.values(targets) : [targets[agent]]) {

@@ -2,7 +2,9 @@
 
 [中文](README.md) · An interaction lab, controlled React components and a portable OpenCode skill.
 
-[AI integration guide](https://toolj.top/flowkit/#ai) · Copy a Chinese prompt for a full migration, focused integration or daily work.
+**Motion and interaction feel are central to FlowKit.** Try the demos or read the source first. Watch how a [button](https://toolj.top/flowkit/#press) compresses and rebounds, a [dropdown](https://toolj.top/flowkit/#select) redirects one moving highlight, and a [dialog](https://toolj.top/flowkit/#dialog) opens, exits and restores focus. Prefer the same shared highlight for lists and tables with row previews. Keep rows still and selection distinct.
+
+[AI integration guide](https://toolj.top/flowkit/#ai) · Copy a Chinese prompt for a full migration, focused integration, daily work or **interaction reference only**. The last option works with any stack and requires no installation. Follow the [interaction guide](skills/flow-interaction/SKILL.md) across all controls. Test rapid reversals, cancellation, keyboard use, narrow screens and reduced motion. Report tradeoffs and untested paths. Styling and generic transitions alone cannot demonstrate interaction quality.
 
 Released under the [MIT License](LICENSE). Commercial use, modification and redistribution are allowed with the copyright and permission notices retained.
 

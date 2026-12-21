@@ -2,7 +2,7 @@
 
 ## 默认交互
 
-实验室、测试页面、可复制示例与宿主共用以下默认值：
+先体验对应演示或查看源码，按 `SKILL.md` 逐项验证即时反馈、连续反向与取消恢复。实验室、测试页面、可复制示例与宿主共用以下默认值：
 
 - 模态弹窗用 `FlowDialog`，就地设置用 `FlowPopover`。让组件接收 `open` 完成进退场，避免关闭时直接卸载。
 - 单选用 `FlowSelect floating="reveal"`，多选用 `FlowMultiSelect`，面板内常驻列表用 `FlowSelector vertical`。
@@ -68,7 +68,7 @@
 `FlowDock` 和 `FlowButton magnetic="tilt"` 移动视觉层，命中区保持稳定；悬停、方向键预览不执行操作。
 `ToastStack depth` 适合新消息追加在末尾的列表，优先保证消息可读和操作可达。
 导航与分段默认先试 `stretch`；多级 `FlowDisclosure spatial` 各层独立受控，Esc 由内向外收起。
-`FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；短表可用 `selection.track` 跟踪已选行，悬停不移动行。
+`FlowTable` 用稳定 ID 维护选择，用原始数据比较，用 `cell` 格式化展示；短表优先用 `selection.track` 跟踪已选行。需要行预览时另用共享高亮跟随指针或键盘焦点，途中反向连续转向，移出保留选中标记，悬停不移动行。
 `FlowFilters ink` 固定条件位置，`FlowMultiSelect tags` 只折叠显示，`FlowPagination sliding` 只移动数字。
 先过滤，再全量排序，最后分页。本页全选只改变可选择的可见 ID。服务端用独立 `FlowPagination`，或传 `pagination.total` 仅展示当前页，`sort` 和 `onSortChange` 一次请求排序及页码，`loading` 隔离旧行。
 不要重复分页。`FlowSearch` 区分输入和查询，宿主处理过期响应。`FlowFilters` 与 `FlowMultiSelect`

@@ -2,7 +2,9 @@
 
 [English](README.en.md) · 交互动效实验室、React 组件和可独立使用的 OpenCode Skill。
 
-[AI 接入指南](https://toolj.top/flowkit/#ai) · 选择全面重构、精简接入或日常开发，一键复制给编程助手。
+**动效与交互手感是 FlowKit 的核心。** 使用组件或仅借鉴时，先体验对应演示或查看源码。观察[按钮](https://toolj.top/flowkit/#press)按下收紧、释放回弹，[下拉框](https://toolj.top/flowkit/#select)的同一块高亮如何跟随指针连续转向，以及[弹窗](https://toolj.top/flowkit/#dialog)如何展开、退场与回焦。列表和支持行预览的表格也优先使用共享高亮，保持行和选中标记稳定。
+
+[AI 接入指南](https://toolj.top/flowkit/#ai) · 全面重构、精简接入、日常开发、**仅借鉴交互**。最后一种无需安装，适用于其他技术栈。按[交互规范](skills/flow-interaction/SKILL.md)检查范围内每处反馈，实测快速反向、取消恢复、键盘、窄屏与减少动效，报告取舍与未测项。仅换肤或统一添加过渡不足以验收。
 
 采用 [MIT 许可证](https://gitee.com/Mdzj/flow-kit/blob/master/LICENSE)，允许商用、修改和再分发，请保留版权及许可声明。
 
@@ -229,7 +231,7 @@ npm install motion@12 /path/to/flow-kit/flowkit-ui-react-0.11.0.tgz
 ```md
 新增、修改或审查 UI（含测试页面和示例）前，先读取并遵守 `node_modules/@flowkit-ui/react/AGENTS.md`。
 优先复用已有组件，再组合或扩展。确需自研时参考最相近的组件，遵循「响应快、过程连续、收尾稳定」。
-默认使用 FlowKit 的弹窗进退场、下拉与列表跟随高亮、按钮按压反馈，无需用户逐次指定。
+先体验对应演示或查看源码。弹窗进退场、下拉与列表及可预览表格的共享高亮、按钮按压回弹都是默认要求。自研也要实测连续反向、取消恢复，说明未测项。
 ```
 
 若 Agent 无法访问依赖目录，将规则正文合并到宿主规则中，升级 FlowKit 时同步更新。保留宿主原有规则。

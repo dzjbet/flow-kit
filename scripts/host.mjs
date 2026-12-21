@@ -27,6 +27,8 @@ try {
   cli("init", "--agent=all");
   const merged = read("AGENTS.md");
   expect(merged).toMatch(/^host rules[\s\S]*FlowKit UI/);
+  expect(merged).toContain("共享高亮");
+  expect(merged).toContain("途中反向");
   expect(read(".cursor/rules/flowkit.mdc")).toContain("alwaysApply: true");
   expect(read("CLAUDE.md")).toContain("FlowKit UI");
   for (const dir of [".agents", ".claude", ".cursor", ".opencode"])
